@@ -13,3 +13,4 @@ Commands: `npm start` (Expo dev server, QR for Expo Go), `npm run web`
 (http://localhost:8081), `npm test`, `npm run lint`, `npm run typecheck`.
 See the [root README](../README.md).
 # advocate_app
+# advocate_app
