@@ -1,0 +1,119 @@
+import { Link } from 'expo-router';
+import { ListChecks, ListPlus, SearchX } from 'lucide-react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+
+import { Button, Card, EmptyState, Notice, TextField } from '@/components/ui';
+import { ChoiceChips, Pager, QueryState, practiceStyles as s, ClearFiltersButton } from '@/features/practice/components';
+import { useDebouncedValue, usePage } from '@/features/practice/hooks';
+
+import { RowList, TaskRow } from '../components';
+import { useTasks, useToggleTask } from '../queries';
+import { taskRoutes } from '../routes';
+import { TASK_PRIORITIES, type TaskPriority } from '../types';
+
+type StatusFilter = 'active' | 'open' | 'in_progress' | 'completed' | 'all';
+type DueFilter = '' | 'today' | 'week' | 'overdue' | 'upcoming' | 'none';
+
+/** Advocate tasks: search, status / priority / due filters, complete toggle and pages. */
+export function TasksView() {
+  const { t } = useTranslation();
+  const [search, setSearch] = useState('');
+  const q = useDebouncedValue(search);
+  const [status, setStatus] = useState<StatusFilter>('active');
+  const [priority, setPriority] = useState<'' | TaskPriority>('');
+  const [due, setDue] = useState<DueFilter>('');
+  const [page, setPage] = usePage(JSON.stringify([q, status, priority, due]));
+  const query = useTasks({ q, status, priority, due, page });
+  const toggle = useToggleTask();
+  const data = query.data;
+  const filtered = Boolean(q || status !== 'active' || priority || due);
+  const clearFilters = () => {
+    setSearch('');
+    setStatus('active');
+    setPriority('');
+    setDue('');
+  };
+
+  return (
+    <View style={s.gap} testID="tasks-view">
+      <Link href={taskRoutes.newTask()} asChild>
+        <Button title={t('tasks.add')} icon={ListPlus} testID="new-task" />
+      </Link>
+      <Card>
+        <TextField
+          label={t('tasks.search')}
+          placeholder={t('tasks.searchPlaceholder')}
+          value={search}
+          onChangeText={setSearch}
+          autoCorrect={false}
+          returnKeyType="search"
+        />
+        <ChoiceChips<StatusFilter>
+          label={t('tasks.fields.status')}
+          value={status}
+          onChange={setStatus}
+          testID="task-status-filter"
+          options={[
+            { value: 'active', label: t('tasks.filters.active') },
+            { value: 'open', label: t('tasks.status.open') },
+            { value: 'in_progress', label: t('tasks.status.in_progress') },
+            { value: 'completed', label: t('tasks.status.completed') },
+            { value: 'all', label: t('tasks.filters.all') },
+          ]}
+        />
+        <ChoiceChips<'' | TaskPriority>
+          label={t('tasks.fields.priority')}
+          value={priority}
+          onChange={setPriority}
+          testID="task-priority-filter"
+          options={[{ value: '', label: t('tasks.filters.anyPriority') }, ...TASK_PRIORITIES.map((v) => ({ value: v, label: t(`practice.priority.${v}`) }))]}
+        />
+        <ChoiceChips<DueFilter>
+          label={t('tasks.filters.due')}
+          value={due}
+          onChange={setDue}
+          testID="task-due-filter"
+          options={[
+            { value: '', label: t('tasks.filters.anyDue') },
+            { value: 'overdue', label: t('tasks.filters.overdue') },
+            { value: 'today', label: t('tasks.filters.today') },
+            { value: 'week', label: t('tasks.filters.week') },
+            { value: 'upcoming', label: t('tasks.filters.upcoming') },
+            { value: 'none', label: t('tasks.filters.none') },
+          ]}
+        />
+      </Card>
+
+      {toggle.isError ? <Notice tone="danger" message={t('practice.saveError')} /> : null}
+      <QueryState isPending={query.isPending} isError={query.isError} error={query.error} retrying={query.isFetching} onRetry={() => void query.refetch()} />
+      {data ? (
+        data.items.length === 0 ? (
+          <Card>
+            {filtered ? (
+              <EmptyState icon={SearchX} title={t('tasks.noMatchesTitle')} description={t('practice.noMatches')} action={<ClearFiltersButton onPress={clearFilters} />} />
+            ) : (
+              <EmptyState icon={ListChecks} title={t('tasks.emptyTitle')} description={t('tasks.emptyDescription')} />
+            )}
+          </Card>
+        ) : (
+          <Card padding="none" style={s.listCard}>
+            <RowList label={t('tasks.title')} testID="task-list">
+              {data.items.map((task, index) => (
+                <TaskRow
+                  key={task.uuid}
+                  task={task}
+                  first={index === 0}
+                  pending={toggle.isPending && toggle.variables?.uuid === task.uuid}
+                  onToggle={(done) => toggle.mutate({ uuid: task.uuid, done })}
+                />
+              ))}
+            </RowList>
+          </Card>
+        )
+      ) : null}
+      {data ? <Pager pagination={data.pagination} onChange={setPage} /> : null}
+    </View>
+  );
+}
