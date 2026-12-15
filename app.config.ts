@@ -74,12 +74,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        // Phase 15 (D12): the splash follows the system scheme with the token backgrounds.
-        backgroundColor: tokens.color.background,
+        // Deep ink in both schemes, the colour the animated splash starts on, so the hand-over
+        // from the native splash is seamless.
+        backgroundColor: tokens.palette.sidebar,
         image: './assets/images/splash-icon.png',
         imageWidth: 76,
         dark: {
-          backgroundColor: tokens.colorDark.background,
+          backgroundColor: tokens.palette.sidebar,
           image: './assets/images/splash-icon.png',
         },
       },

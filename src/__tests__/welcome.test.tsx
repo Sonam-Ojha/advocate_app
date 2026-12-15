@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 import { act } from 'react';
 
 import WelcomeScreen from '@/app/(auth)/welcome';
 import i18n from '@/lib/i18n';
 import { AppProviders } from '@/providers/AppProviders';
-import { mockFetchRoutes, testQueryClient } from '@/test/utils';
+import { getActiveScheme, resetThemeForTests, setThemePreference } from '@/theme/scheme';
+import { testQueryClient } from '@/test/utils';
 
 jest.mock('expo-router', () => ({
   Link: ({ children }: { children: React.ReactNode }) => children,
@@ -13,16 +14,6 @@ jest.mock('expo-router', () => ({
   DefaultTheme: { dark: false, colors: {}, fonts: {} },
   DarkTheme: { dark: true, colors: {}, fonts: {} },
 }));
-
-const health = {
-  success: true,
-  data: {
-    status: 'ok',
-    version: 'v1',
-    checks: { database: { status: 'ok' }, cache: { status: 'ok' }, redis: { status: 'ok' } },
-    timestamp: '2026-12-08T00:00:00Z',
-  },
-};
 
 function renderWelcome() {
   return render(
@@ -37,24 +28,31 @@ describe('WelcomeScreen', () => {
     await act(() => i18n.changeLanguage('en'));
   });
 
-  it('shows live API status from /api/v1/health', async () => {
-    const fetchMock = mockFetchRoutes({ '/health': health });
+  it('shows only the brand and the sign-in / create-account actions', async () => {
     await renderWelcome();
-
-    await waitFor(() => expect(screen.getByTestId('status-database')).toHaveTextContent('OK'));
-    expect(screen.getByTestId('status-api')).toHaveTextContent('OK');
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringMatching(/\/api\/v1\/health$/), expect.anything());
+    expect(await screen.findByTestId('welcome-sign-in')).toBeTruthy();
+    expect(screen.getByTestId('welcome-register')).toBeTruthy();
+    // No language picker, system status or layout info on the signed-out screen.
+    expect(screen.queryByText('English')).toBeNull();
+    expect(screen.queryByTestId('status-api')).toBeNull();
+    expect(screen.queryByTestId('layout-info')).toBeNull();
   });
 
-  it('reports an unreachable API honestly', async () => {
-    await renderWelcome(); // default fetch mock rejects
-    expect(await screen.findByTestId('status-unreachable')).toBeTruthy();
+  it('starts in English', () => {
+    expect(i18n.language).toBe('en');
+  });
+
+  it('is drawn light while signed out, even with a dark preference', async () => {
+    setThemePreference('dark', { remember: false });
+    await renderWelcome();
+    await screen.findByTestId('welcome-sign-in');
+    expect(getActiveScheme()).toBe('light');
+    resetThemeForTests();
   });
 
   it('renders in Hindi', async () => {
-    mockFetchRoutes({ '/health': health });
     await act(() => i18n.changeLanguage('hi'));
     await renderWelcome();
-    expect(await screen.findByText('LegalWorkspace में आपका स्वागत है')).toBeTruthy();
+    expect(await screen.findByText('चलिए शुरू करते हैं')).toBeTruthy();
   });
 });

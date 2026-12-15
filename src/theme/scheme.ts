@@ -19,6 +19,8 @@ export type ColorScheme = 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'lw.theme';
 
 let preference: ThemePreference = 'system';
+/** A scheme forced regardless of the preference (light on the signed-out screens). */
+let override: ColorScheme | null = null;
 let systemScheme: ColorScheme = readSystemScheme();
 let active: ColorScheme = resolve();
 const listeners = new Set<() => void>();
@@ -32,6 +34,7 @@ function readSystemScheme(): ColorScheme {
 }
 
 function resolve(): ColorScheme {
+  if (override) return override;
   return preference === 'system' ? systemScheme : preference;
 }
 
@@ -78,6 +81,17 @@ export async function restoreSavedTheme(): Promise<void> {
   } catch {
     // Storage unavailable: follow the system.
   }
+}
+
+/**
+ * Forces a scheme whatever the preference (null: back to the preference). The signed-out screens
+ * (welcome, sign-in, registration) are always drawn light. The ThemeProvider calls it while it
+ * renders, so it does not notify listeners: the provider reads the new scheme in the same render
+ * and re-mounts everything below it.
+ */
+export function setSchemeOverride(next: ColorScheme | null): void {
+  override = next;
+  active = resolve();
 }
 
 /** The system switched between light and dark (followed only for the `system` preference). */
@@ -131,6 +145,7 @@ export function useThemePreference(): ThemePreference {
 /** Tests: back to the defaults. */
 export function resetThemeForTests(): void {
   preference = 'system';
+  override = null;
   systemScheme = 'light';
   update();
 }

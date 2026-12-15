@@ -439,7 +439,10 @@
       "documents": "Case documents kept private and shared only when you choose",
       "chat": "Secure messages between advocates and their clients"
     },
-    "starting": "Opening your account…"
+    "starting": "Opening your account…",
+    "getStarted": "Let's get started",
+    "getStartedBody": "Sign in or create an account to manage your cases.",
+    "secureNote": "Your data is private and encrypted"
   },
   "roles": {
     "super_admin": "Super Admin",

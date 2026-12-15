@@ -20,12 +20,19 @@ export function detectDeviceLocale(): string {
   for (const locale of getLocales()) {
     if (isSupportedLocale(locale.languageCode)) return locale.languageCode;
   }
+  return defaultLocale();
+}
+
+/** The app's start language (English unless EXPO_PUBLIC_DEFAULT_LOCALE says otherwise). */
+export function defaultLocale(): string {
   return isSupportedLocale(env.defaultLocale) ? env.defaultLocale : FALLBACK_LOCALE;
 }
 
+// Start in the default language, not the device's; a language the person picked in the app is
+// restored by restoreSavedLocale().
 void i18n.use(initReactI18next).init({
   resources,
-  lng: detectDeviceLocale(),
+  lng: defaultLocale(),
   fallbackLng: FALLBACK_LOCALE,
   supportedLngs: SUPPORTED_LOCALES.map((l) => l.code),
   defaultNS: 'common',
@@ -42,7 +49,7 @@ export async function restoreSavedLocale(): Promise<void> {
       await i18n.changeLanguage(saved);
     }
   } catch {
-    // Storage unavailable: keep the device language.
+    // Storage unavailable: keep the default language.
   }
 }
 

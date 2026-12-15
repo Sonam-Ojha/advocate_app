@@ -1,4 +1,5 @@
 import { Stack, useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -19,21 +20,28 @@ export default function AuthLayout() {
   }, [status, router]);
 
   return (
-    <Stack
-      screenOptions={{
-        headerShadowVisible: false,
-        // The brand and the title are on the page itself (AuthForm); the header only carries Back.
-        headerTitle: () => null,
-        headerStyle: { backgroundColor: tokens.color.background },
-        headerTintColor: tokens.color.primary,
-        headerTitleStyle: { fontFamily: fontFamilyFor('semibold', i18n.language), color: tokens.color.foreground },
-        contentStyle: { backgroundColor: tokens.color.background },
-      }}
-    >
-      <Stack.Screen name="welcome" options={{ headerShown: false }} />
-      <Stack.Screen name="sign-in" options={{ title: t('auth.signInTitle') }} />
-      <Stack.Screen name="register" options={{ title: t('auth.registerTitle') }} />
-      <Stack.Screen name="forgot-password" options={{ title: t('auth.forgotTitle') }} />
-    </Stack>
+    <>
+      {/* Light status bar text over the violet brand header. */}
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShadowVisible: false,
+          // The brand and the title are on the page itself (AuthForm); the header only carries Back,
+          // drawn in white over the brand gradient.
+          headerTitle: () => null,
+          headerTransparent: true,
+          headerStyle: { backgroundColor: 'transparent' },
+          headerTintColor: tokens.palette.surface,
+          headerBackButtonDisplayMode: 'minimal',
+          headerTitleStyle: { fontFamily: fontFamilyFor('semibold', i18n.language), color: tokens.color.foreground },
+          contentStyle: { backgroundColor: tokens.color.background },
+        }}
+      >
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+        <Stack.Screen name="sign-in" options={{ title: t('auth.signInTitle') }} />
+        <Stack.Screen name="register" options={{ title: t('auth.registerTitle') }} />
+        <Stack.Screen name="forgot-password" options={{ title: t('auth.forgotTitle') }} />
+      </Stack>
+    </>
   );
 }

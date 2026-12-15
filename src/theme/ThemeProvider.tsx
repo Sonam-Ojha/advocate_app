@@ -11,7 +11,9 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 
-import { followSystemScheme, setThemePreference, useColorSchemeValue, useThemePreference, type ColorScheme, type ThemePreference } from './scheme';
+import { AuthContext } from '@/features/auth/context';
+
+import { followSystemScheme, setSchemeOverride, setThemePreference, useColorSchemeValue, useThemePreference, type ColorScheme, type ThemePreference } from './scheme';
 import { tokens } from './tokens';
 
 export interface ThemeContextValue {
@@ -53,6 +55,12 @@ export function navigationTheme(scheme: ColorScheme): Theme {
 }
 
 export function ThemeProvider({ children, onSchemeChange }: { children: ReactNode; onSchemeChange?: (scheme: ColorScheme) => void }) {
+  // Signed out (welcome, sign-in, registration): always light. The context is read directly so the
+  // provider also works without an AuthProvider (tests).
+  const signedOut = useContext(AuthContext)?.status === 'unauthenticated';
+  // Set during render, before the scheme is read, so the signed-out screens never flash dark.
+  setSchemeOverride(signedOut ? 'light' : null);
+
   const scheme = useColorSchemeValue();
   const preference = useThemePreference();
 
