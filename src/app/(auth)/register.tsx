@@ -12,6 +12,7 @@ import { authApi } from '@/features/auth/api';
 import { AuthForm } from '@/features/auth/AuthForm';
 import { useAuth } from '@/features/auth/context';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
+import { AdvocateProfileStep } from '@/features/auth/AdvocateProfileStep';
 import { invitationTokenFrom } from '@/features/auth/invitation';
 import { OtpCodeField } from '@/features/auth/OtpCodeField';
 import type { RegistrableRole, TokenSession } from '@/features/auth/types';
@@ -24,7 +25,8 @@ import { themedStyles } from '@/theme/themedStyles';
 type Method = 'mobile' | 'email';
 
 /**
- * Create account: advocates only. Advocates start immediately; verification is optional.
+ * Create account: advocates only, in two steps (owner rule 2026-12-15): the mobile number and OTP make the account, then
+ * the profile step asks for the name, an optional email, the Bar enrolment number, the State Bar Council and a photo.
  * Clients never sign up on their own (owner rule 2026-12-15): a client registers only from their advocate's case invitation,
  * by opening `/register?invitation=TOKEN` or choosing "Invited by your advocate?" and pasting the link. The server checks the
  * invitation (open, not used, the mobile number or email it was sent to) and refuses a client registration without one.
@@ -42,14 +44,16 @@ export default function RegisterScreen() {
   const [invitationInput, setInvitationInput] = useState(typeof params.invitation === 'string' ? params.invitation : '');
   const [invitationError, setInvitationError] = useState<string | null>(null);
   const invitation = invitationTokenFrom(invitationInput);
-  const verificationRequired = auth?.advocate_verification_required ?? false;
   const minPassword = auth?.password_min_length ?? 8;
 
   // Advocate sign-up by default; the invited-client form only with an invitation (link opened, or "Invited by your advocate?").
   const [invited, setInvited] = useState(invitationInput !== '');
   const role: RegistrableRole = invited ? 'client' : 'advocate';
   const [choice, setChoice] = useState<Method>('mobile');
-  const method: Method = !otpEnabled ? 'email' : !emailEnabled ? 'mobile' : choice;
+  // Advocates sign up with the mobile number and OTP only; an invited client may also use email.
+  const method: Method = !invited ? 'mobile' : !otpEnabled ? 'email' : !emailEnabled ? 'mobile' : choice;
+  // Step 2 for a new advocate: the account exists; sign in on this device once the profile is saved.
+  const [newAdvocate, setNewAdvocate] = useState<TokenSession | null>(null);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -57,8 +61,6 @@ export default function RegisterScreen() {
   const [confirmation, setConfirmation] = useState('');
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
-  const [enrollment, setEnrollment] = useState('');
-  const [council, setCouncil] = useState('');
 
   const otp = useOtpRequest('register');
   // An invitation matched by email waits for the verified address (#196): go to the invitation screen after signing in.
@@ -68,7 +70,10 @@ export default function RegisterScreen() {
     return signIn(session);
   };
   const registerEmail = useMutation({ mutationFn: authApi.registerEmail, onSuccess: onRegistered });
-  const registerMobile = useMutation({ mutationFn: authApi.registerMobile, onSuccess: onRegistered });
+  const registerMobile = useMutation({
+    mutationFn: authApi.registerMobile,
+    onSuccess: (session: TokenSession) => (role === 'advocate' ? setNewAdvocate(session) : onRegistered(session)),
+  });
   const active = method === 'email' ? registerEmail : registerMobile;
   const error = active.error ?? (method === 'mobile' ? otp.error : null);
   const errors = fieldErrors(error);
@@ -78,8 +83,6 @@ export default function RegisterScreen() {
     name,
     role,
     locale: i18n.language,
-    enrollment_number: role === 'advocate' ? enrollment.trim() || null : null,
-    bar_council: role === 'advocate' ? council.trim() || null : null,
     ...(role === 'client' && invitation ? { invitation_token: invitation } : {}),
   });
 
@@ -92,6 +95,7 @@ export default function RegisterScreen() {
     }
     if (method === 'email') registerEmail.mutate({ ...common(), email, password, password_confirmation: confirmation });
     else if (!otp.sent) otp.send(phone);
+    else if (role === 'advocate') registerMobile.mutate({ role, locale: i18n.language, phone: otp.sent.phone, code });
     else registerMobile.mutate({ ...common(), phone: otp.sent.phone, code, email: email.trim() || null });
   };
 
@@ -110,10 +114,18 @@ export default function RegisterScreen() {
     registerMobile.reset();
   };
 
+  if (newAdvocate) {
+    return (
+      <AuthForm title={t('auth.profileStep.title')} description={t('auth.profileStep.subtitle')} testID="register-profile-screen">
+        <AdvocateProfileStep session={newAdvocate} onDone={(session) => signIn(session)} />
+      </AuthForm>
+    );
+  }
+
   return (
     <AuthForm
       title={t('auth.registerTitle')}
-      description={t('auth.registerSubtitle')}
+      description={invited ? t('auth.registerSubtitle') : t('auth.advocateOnly.subtitle')}
       testID="register-screen"
       footer={
         <View style={styles.footer}>
@@ -124,7 +136,7 @@ export default function RegisterScreen() {
         </View>
       }
     >
-      {!emailEnabled && !otpEnabled ? (
+      {(!emailEnabled && !otpEnabled) || (!invited && !otpEnabled) ? (
         <Notice tone="warning" message={t('auth.methodsDisabled')} />
       ) : (
         <View style={styles.form}>
@@ -154,7 +166,7 @@ export default function RegisterScreen() {
             />
           ) : null}
 
-          {emailEnabled && otpEnabled ? (
+          {invited && emailEnabled && otpEnabled ? (
             <SegmentedControl
               label={t('auth.methodLabel')}
               value={method}
@@ -166,7 +178,9 @@ export default function RegisterScreen() {
             />
           ) : null}
 
-          <TextField label={t('auth.name')} value={name} onChangeText={setName} error={errors.name} autoComplete="name" textContentType="name" />
+          {invited ? (
+            <TextField label={t('auth.name')} value={name} onChangeText={setName} error={errors.name} autoComplete="name" textContentType="name" />
+          ) : null}
 
           {method === 'email' ? (
             <>
@@ -202,18 +216,12 @@ export default function RegisterScreen() {
           ) : (
             <>
               <TextField label={t('auth.phone')} hint={t('auth.phoneHint')} value={phone} onChangeText={setPhone} error={errors.phone} keyboardType="phone-pad" autoComplete="tel" />
-              <TextField label={t('auth.emailOptional')} value={email} onChangeText={setEmail} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+              {invited ? (
+                <TextField label={t('auth.emailOptional')} value={email} onChangeText={setEmail} error={errors.email} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+              ) : null}
             </>
           )}
 
-          {role === 'advocate' ? (
-            <View style={styles.professional}>
-              <Text weight="semibold">{t('auth.professionalTitle')}</Text>
-              <Text variant="small">{verificationRequired ? t('auth.professionalRequired') : t('auth.professionalOptional')}</Text>
-              <TextField label={t('auth.enrollmentNumber')} value={enrollment} onChangeText={setEnrollment} error={errors.enrollment_number} autoCapitalize="characters" />
-              <TextField label={t('auth.barCouncil')} value={council} onChangeText={setCouncil} error={errors.bar_council} />
-            </View>
-          ) : null}
 
           {advocateOpen || invited ? (
             <Button
@@ -239,12 +247,5 @@ export default function RegisterScreen() {
 
 const styles = themedStyles(() => StyleSheet.create({
   form: { gap: tokens.space.md },
-  professional: {
-    gap: tokens.space.sm + 4,
-    padding: tokens.space.md,
-    borderRadius: tokens.radius.control,
-    borderWidth: 1,
-    borderColor: tokens.color.border,
-  },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: tokens.space.xs },
 }));

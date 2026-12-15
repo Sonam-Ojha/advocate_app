@@ -121,7 +121,22 @@
       "invitedLink": "Invited by your advocate? Register as a client",
       "invitedTitle": "Client registration (by invitation)",
       "invitedBody": "Clients can register only with the invitation link their advocate sent for their case. Use the mobile number or email address it was sent to.",
-      "backToAdvocate": "I am an advocate"
+      "backToAdvocate": "I am an advocate",
+      "subtitle": "Enter your mobile number. We send a one-time code to create your account."
+    },
+    "profileStep": {
+      "title": "Your profile",
+      "subtitle": "Your account is ready. Add your details so clients and colleagues know you.",
+      "name": "Advocate name",
+      "photo": "Profile photo",
+      "photoHint": "Optional. Shown on your profile.",
+      "choosePhoto": "Choose photo",
+      "changePhoto": "Change photo",
+      "takePhoto": "Take photo",
+      "photoDenied": "Photo access is off. Allow it in your device settings to add a photo.",
+      "nameRequired": "Enter your name.",
+      "professionalRequired": "Enter your Bar enrolment number and State Bar Council.",
+      "submit": "Save and continue"
     }
   },
   "account": {

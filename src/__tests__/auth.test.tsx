@@ -105,32 +105,43 @@ describe('mobile sign-in', () => {
     expect(await screen.findByText('The mobile number format is invalid.')).toBeTruthy();
   });
 
-  it('registers an advocate with a mobile number without professional verification', async () => {
+  it('registers an advocate with the mobile number and OTP only, then saves the profile step', async () => {
+    const created = makeUser(['advocate'], { name: 'Advocate' });
+    const profiled = makeUser(['advocate'], { name: 'Meera Joshi', email: 'meera@example.test' });
     const fetchMock = mockApi({
       'POST /auth/otp/send': ok({ phone: '+919876543210', expires_in: 600, resend_in: 60 }),
-      'POST /auth/register/mobile': { status: 201, body: { success: true, data: tokenSession(makeUser(['advocate'])) } },
+      'POST /auth/register/mobile': { status: 201, body: { success: true, data: tokenSession(created) } },
+      'PATCH /account/profile': ok(profiled),
+      'PATCH /account/advocate-profile': ok(profiled),
     });
     await renderRouter(routes(rootLayoutFor(null)), { initialUrl: '/register' });
 
+    // Step 1: only the mobile number (no name, email or professional fields).
     expect(screen.getByTestId('advocate-only-note')).toBeTruthy();
-    expect(screen.getByText(/Verification is not needed/)).toBeTruthy();
-    await fireEvent.changeText(screen.getByLabelText('Full name'), 'Meera Joshi');
+    expect(screen.queryByLabelText('Full name')).toBeNull();
+    expect(screen.queryByLabelText('Email address (optional)')).toBeNull();
+    expect(screen.queryByLabelText('Bar enrolment number')).toBeNull();
     await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
     await fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
     await fireEvent.changeText(await screen.findByTestId('otp-code'), '123456');
-    expect(screen.queryByTestId('otp-test-mode')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Verify and create account' }));
 
+    expect(requestBody(fetchMock, '/auth/register/mobile')).toMatchObject({ role: 'advocate', phone: '+919876543210', code: '123456', locale: 'en' });
+    expect(requestBody(fetchMock, '/auth/register/mobile')).not.toHaveProperty('name');
+
+    // Step 2: the profile (name, optional email, enrolment number, State Bar Council); the name is needed.
+    expect(await screen.findByTestId('advocate-profile-step')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('profile-step-submit'));
+    expect(await screen.findByText('Enter your name.')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('profile-name'), 'Meera Joshi');
+    await fireEvent.changeText(screen.getByTestId('profile-email'), 'meera@example.test');
+    await fireEvent.changeText(screen.getByTestId('profile-enrollment'), 'D/123/2020');
+    await fireEvent.changeText(screen.getByTestId('profile-council'), 'Bar Council of Delhi');
+    await fireEvent.press(screen.getByTestId('profile-step-submit'));
+
     await waitFor(() => expect(screen).toHavePathname('/advocate'));
-    expect(requestBody(fetchMock, '/auth/register/mobile')).toMatchObject({
-      name: 'Meera Joshi',
-      role: 'advocate',
-      phone: '+919876543210',
-      code: '123456',
-      enrollment_number: null,
-      bar_council: null,
-      locale: 'en',
-    });
+    expect(requestBody(fetchMock, '/account/profile')).toEqual({ name: 'Meera Joshi', email: 'meera@example.test' });
+    expect(requestBody(fetchMock, '/account/advocate-profile')).toEqual({ enrollment_number: 'D/123/2020', bar_council: 'Bar Council of Delhi' });
   });
 
   it('resets the password in the app with the emailed code, never through the website (#198)', async () => {

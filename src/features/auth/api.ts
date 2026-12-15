@@ -73,7 +73,8 @@ export const authApi = {
 
   registerEmail: (body: RegistrationFields & { email: string; password: string; password_confirmation: string }) =>
     post<TokenSession>('/auth/register/email', { ...body, device_name: deviceName() }),
-  registerMobile: (body: RegistrationFields & { phone: string; code: string; email?: string | null }) =>
+  /** An advocate may send the number and code only (name and details follow on the profile step); a client sends a name. */
+  registerMobile: (body: Omit<RegistrationFields, 'name'> & { name?: string; phone: string; code: string; email?: string | null }) =>
     post<TokenSession>('/auth/register/mobile', { ...body, device_name: deviceName() }),
 
   /** The server emails a code (app, #198); `test_code` only in local test mode. */

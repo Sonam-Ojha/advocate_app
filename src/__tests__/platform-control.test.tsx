@@ -270,12 +270,12 @@ describe('registration switches', () => {
     expect(await screen.findByTestId('advocate-only-note')).toBeTruthy();
     expect(screen.queryByRole('radio', { name: 'A client' })).toBeNull();
     expect(screen.queryByTestId('invitation-field')).toBeNull();
-    expect(screen.getByLabelText('Bar enrolment number')).toBeTruthy();
+    expect(screen.queryByLabelText('Full name')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('invited-client-link'));
     expect(await screen.findByTestId('invited-client-notice')).toBeTruthy();
     expect(screen.getByText(/Paste the link your advocate sent you/)).toBeTruthy();
-    expect(screen.queryByLabelText('Bar enrolment number')).toBeNull();
+    expect(screen.getByLabelText('Full name')).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Full name'), 'Asha Rao');
     await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
     await fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
