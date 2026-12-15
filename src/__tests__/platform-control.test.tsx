@@ -244,13 +244,14 @@ describe('feature board', () => {
 });
 
 describe('registration switches', () => {
-  it('closes sign-up when both switches are off, except for a client with an invitation link', async () => {
+  it('closes advocate sign-up when the switch is off, but an invited client can still register', async () => {
     const fetchMock = mockApiHandler(({ method, path }) => (method === 'GET' && path === '/config' ? config({ registration: { advocates: false, clients: false } }) : undefined));
     await renderRouter(routes(null), { initialUrl: '/register' });
     expect(await screen.findByTestId('registration-closed')).toBeTruthy();
-    expect(screen.queryByRole('radio', { name: 'An advocate' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'A client', checked: true })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Send code' })).toBeNull();
 
+    await fireEvent.press(screen.getByTestId('invited-client-link'));
+    expect(await screen.findByTestId('invitation-field')).toBeTruthy();
     // Without an invitation link nothing is sent.
     await fireEvent.changeText(screen.getByLabelText('Full name'), 'Asha Rao');
     await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
@@ -263,15 +264,26 @@ describe('registration switches', () => {
     expect(requestsTo(fetchMock, 'POST', '/auth/otp/send')).toHaveLength(0);
   });
 
-  it('offers the client role only with an invitation link when client sign-up is closed', async () => {
-    mockApiHandler(({ method, path }) => (method === 'GET' && path === '/config' ? config({ registration: { advocates: true, clients: false } }) : undefined));
+  it('offers advocate sign-up only; a client needs an invitation link even when client sign-up is switched on', async () => {
+    const fetchMock = mockApiHandler(({ method, path }) => (method === 'GET' && path === '/config' ? config({ registration: { advocates: true, clients: true } }) : undefined));
     await renderRouter(routes(null), { initialUrl: '/register' });
-    expect(await screen.findByRole('radio', { name: 'An advocate', checked: true })).toBeTruthy();
-    expect(await screen.findByText('New client accounts need an invitation link from your advocate.')).toBeTruthy();
+    expect(await screen.findByTestId('advocate-only-note')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'A client' })).toBeNull();
     expect(screen.queryByTestId('invitation-field')).toBeNull();
-    await fireEvent.press(screen.getByRole('radio', { name: 'A client' }));
-    expect(await screen.findByTestId('invitation-field')).toBeTruthy();
+    expect(screen.getByLabelText('Bar enrolment number')).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('invited-client-link'));
+    expect(await screen.findByTestId('invited-client-notice')).toBeTruthy();
     expect(screen.getByText(/Paste the link your advocate sent you/)).toBeTruthy();
+    expect(screen.queryByLabelText('Bar enrolment number')).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('Full name'), 'Asha Rao');
+    await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send code' }));
+    expect(await screen.findByText('Paste the invitation link your advocate sent you.')).toBeTruthy();
+    expect(requestsTo(fetchMock, 'POST', '/auth/otp/send')).toHaveLength(0);
+
+    await fireEvent.press(screen.getByTestId('advocate-signup-link'));
+    expect(await screen.findByTestId('advocate-only-note')).toBeTruthy();
   });
 
   it('registers an invited client with the token from the pasted link', async () => {
@@ -281,7 +293,7 @@ describe('registration switches', () => {
       return undefined;
     });
     await renderRouter(routes(null), { initialUrl: '/register?invitation=https%3A%2F%2Fexample.test%2Finvite%2FAb12Cd34Ef56Gh78Ij90Kl12Mn34Op56Qr78St90Uv12Wx34' });
-    expect(await screen.findByRole('radio', { name: 'A client', checked: true })).toBeTruthy();
+    expect(await screen.findByTestId('invited-client-notice')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Email' }));
     await fireEvent.changeText(screen.getByLabelText('Full name'), 'Asha Rao');
     await fireEvent.changeText(screen.getByLabelText('Email address'), 'asha@example.test');

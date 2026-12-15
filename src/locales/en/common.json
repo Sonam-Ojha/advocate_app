@@ -114,6 +114,14 @@
       "hintOptional": "Optional. If your advocate sent you an invitation link, paste it here and your cases are added to your account.",
       "required": "Paste the invitation link your advocate sent you.",
       "invalid": "This does not look like an invitation link. Paste the whole link your advocate sent you."
+    },
+    "advocateOnly": {
+      "note": "New accounts here are for advocates. Clients join when their advocate invites them to a case.",
+      "closed": "Advocate sign-up is closed right now. If your advocate invited you to a case, register with your invitation link.",
+      "invitedLink": "Invited by your advocate? Register as a client",
+      "invitedTitle": "Client registration (by invitation)",
+      "invitedBody": "Clients can register only with the invitation link their advocate sent for their case. Use the mobile number or email address it was sent to.",
+      "backToAdvocate": "I am an advocate"
     }
   },
   "account": {

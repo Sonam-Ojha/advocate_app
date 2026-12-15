@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link, useLocalSearchParams } from 'expo-router';
-import { Briefcase, Mail, Smartphone, UserPlus, UserRound } from 'lucide-react-native';
+import { Mail, Smartphone, UserPlus } from 'lucide-react-native';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
@@ -18,33 +18,26 @@ import type { RegistrableRole, TokenSession } from '@/features/auth/types';
 import { useOtpRequest } from '@/features/auth/useOtpRequest';
 import { clientInvitationRoutes } from '@/features/clientInvitation/routes';
 import { usePublicConfig } from '@/features/system/queries';
-import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { tokens } from '@/theme/tokens';
 import { themedStyles } from '@/theme/themedStyles';
 
 type Method = 'mobile' | 'email';
 
-const ROLE_OPTIONS = [
-  { value: 'advocate' as const, labelKey: 'auth.roleAdvocate', hintKey: 'auth.roleAdvocateHint', icon: Briefcase },
-  { value: 'client' as const, labelKey: 'auth.roleClient', hintKey: 'auth.roleClientHint', icon: UserRound },
-];
-
 /**
- * Advocate / client self-registration. Advocates start immediately; verification is optional.
- * Phase 18 (KNOWN_ISSUES #186): a client may paste their advocate's invitation link (or open `/register?invitation=TOKEN`); the
- * server checks it and accepts it with the registration. With an invitation a client can register while client sign-up is closed.
+ * Create account: advocates only. Advocates start immediately; verification is optional.
+ * Clients never sign up on their own (owner rule 2026-12-15): a client registers only from their advocate's case invitation,
+ * by opening `/register?invitation=TOKEN` or choosing "Invited by your advocate?" and pasting the link. The server checks the
+ * invitation (open, not used, the mobile number or email it was sent to) and refuses a client registration without one.
  */
 export default function RegisterScreen() {
   const { t, i18n } = useTranslation();
   const { signIn } = useAuth();
-  const layout = useDeviceLayout();
   const config = usePublicConfig().data;
   const auth = config?.auth;
   const emailEnabled = auth?.email_password_enabled ?? true;
   const otpEnabled = auth?.mobile_otp_enabled ?? true;
   // Phase 18 (D6): the console's registration switches close sign-ups per role.
   const advocateOpen = (auth?.advocate_self_registration ?? true) && (config?.app?.registration.advocates ?? true);
-  const clientOpen = config?.app?.registration.clients ?? true;
   const params = useLocalSearchParams<{ invitation?: string }>();
   const [invitationInput, setInvitationInput] = useState(typeof params.invitation === 'string' ? params.invitation : '');
   const [invitationError, setInvitationError] = useState<string | null>(null);
@@ -52,9 +45,9 @@ export default function RegisterScreen() {
   const verificationRequired = auth?.advocate_verification_required ?? false;
   const minPassword = auth?.password_min_length ?? 8;
 
-  // The client role is always offered: with client sign-up closed it needs an invitation link.
-  const [chosenRole, setRole] = useState<RegistrableRole>(!advocateOpen || invitationInput !== '' ? 'client' : 'advocate');
-  const role: RegistrableRole = !advocateOpen ? 'client' : chosenRole;
+  // Advocate sign-up by default; the invited-client form only with an invitation (link opened, or "Invited by your advocate?").
+  const [invited, setInvited] = useState(invitationInput !== '');
+  const role: RegistrableRole = invited ? 'client' : 'advocate';
   const [choice, setChoice] = useState<Method>('mobile');
   const method: Method = !otpEnabled ? 'email' : !emailEnabled ? 'mobile' : choice;
 
@@ -93,13 +86,21 @@ export default function RegisterScreen() {
   const submit = () => {
     if (role === 'client') {
       const problem =
-        invitationInput.trim() !== '' && !invitation ? t('auth.invitation.invalid') : !clientOpen && !invitation ? t('auth.invitation.required') : null;
+        invitationInput.trim() === '' ? t('auth.invitation.required') : !invitation ? t('auth.invitation.invalid') : null;
       setInvitationError(problem);
       if (problem) return;
     }
     if (method === 'email') registerEmail.mutate({ ...common(), email, password, password_confirmation: confirmation });
     else if (!otp.sent) otp.send(phone);
     else registerMobile.mutate({ ...common(), phone: otp.sent.phone, code, email: email.trim() || null });
+  };
+
+  const switchMode = (next: boolean) => {
+    setInvited(next);
+    setInvitationError(null);
+    otp.reset();
+    registerEmail.reset();
+    registerMobile.reset();
   };
 
   const switchMethod = (next: Method) => {
@@ -127,42 +128,19 @@ export default function RegisterScreen() {
         <Notice tone="warning" message={t('auth.methodsDisabled')} />
       ) : (
         <View style={styles.form}>
-          {!advocateOpen && !clientOpen ? <Notice tone="warning" message={t('auth.registrationClosed.all')} testID="registration-closed" /> : null}
+          {!advocateOpen && !invited ? <Notice tone="warning" message={t('auth.advocateOnly.closed')} testID="registration-closed" /> : null}
           {message ? <Notice tone="danger" message={message} /> : null}
 
-          <View style={styles.fieldset}>
-            <Text variant="label">{t('auth.roleLabel')}</Text>
-            <View style={[styles.roles, layout.width >= 480 && styles.rolesRow]} accessibilityRole="radiogroup" accessibilityLabel={t('auth.roleLabel')}>
-              {ROLE_OPTIONS.filter((option) => option.value === 'client' || advocateOpen).map((option) => {
-                const selected = role === option.value;
-                const Icon = option.icon;
-                return (
-                  <Pressable
-                    key={option.value}
-                    accessibilityRole="radio"
-                    accessibilityLabel={t(option.labelKey)}
-                    accessibilityHint={t(option.hintKey)}
-                    accessibilityState={{ checked: selected, selected }}
-                    onPress={() => setRole(option.value)}
-                    style={[styles.role, selected && styles.roleSelected]}
-                  >
-                    <Icon size={20} color={selected ? tokens.color.primary : tokens.color.muted} />
-                    <View style={styles.roleText}>
-                      <Text weight="semibold">{t(option.labelKey)}</Text>
-                      <Text variant="small">{t(option.hintKey)}</Text>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {!advocateOpen && clientOpen ? <Text variant="small">{t('auth.advocateRegistrationClosed')}</Text> : null}
-            {!clientOpen && advocateOpen ? <Text variant="small">{t('auth.registrationClosed.clients')}</Text> : null}
-          </View>
+          {invited ? (
+            <Notice tone="info" title={t('auth.advocateOnly.invitedTitle')} message={t('auth.advocateOnly.invitedBody')} testID="invited-client-notice" />
+          ) : (
+            <Text variant="small" testID="advocate-only-note">{t('auth.advocateOnly.note')}</Text>
+          )}
 
           {role === 'client' ? (
             <TextField
               label={t('auth.invitation.label')}
-              hint={clientOpen ? t('auth.invitation.hintOptional') : t('auth.invitation.hint')}
+              hint={t('auth.invitation.hint')}
               value={invitationInput}
               onChangeText={(value) => {
                 setInvitationInput(value);
@@ -237,13 +215,22 @@ export default function RegisterScreen() {
             </View>
           ) : null}
 
-          <Button
-            title={method === 'email' ? t('auth.submitRegister') : otp.sent ? t('auth.registerWithCode') : t('auth.sendCode')}
-            icon={method === 'mobile' && !otp.sent ? Smartphone : UserPlus}
-            loading={active.isPending || otp.sending}
-            block
-            onPress={submit}
-          />
+          {advocateOpen || invited ? (
+            <Button
+              title={method === 'email' ? t('auth.submitRegister') : otp.sent ? t('auth.registerWithCode') : t('auth.sendCode')}
+              icon={method === 'mobile' && !otp.sent ? Smartphone : UserPlus}
+              loading={active.isPending || otp.sending}
+              block
+              onPress={submit}
+            />
+          ) : null}
+
+          {invited && advocateOpen ? (
+            <Button variant="ghost" size="sm" title={t('auth.advocateOnly.backToAdvocate')} onPress={() => switchMode(false)} testID="advocate-signup-link" />
+          ) : null}
+          {!invited ? (
+            <Button variant="ghost" size="sm" title={t('auth.advocateOnly.invitedLink')} onPress={() => switchMode(true)} testID="invited-client-link" />
+          ) : null}
         </View>
       )}
     </AuthForm>
@@ -252,21 +239,6 @@ export default function RegisterScreen() {
 
 const styles = themedStyles(() => StyleSheet.create({
   form: { gap: tokens.space.md },
-  fieldset: { gap: tokens.space.sm },
-  roles: { gap: tokens.space.sm },
-  rolesRow: { flexDirection: 'row' },
-  role: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: tokens.space.sm + 4,
-    padding: tokens.space.sm + 4,
-    borderRadius: tokens.radius.control,
-    borderWidth: 1,
-    borderColor: tokens.color.border,
-    backgroundColor: tokens.color.surface,
-  },
-  roleSelected: { borderColor: tokens.color.primary, backgroundColor: tokens.color.primarySoft },
-  roleText: { flex: 1, gap: tokens.space.xxs },
   professional: {
     gap: tokens.space.sm + 4,
     padding: tokens.space.md,

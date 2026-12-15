@@ -40,7 +40,7 @@ describe('accepting an invitation in the app', () => {
     });
     await renderRouter(routes(null), { initialUrl: `/register?invitation=${TOKEN}` });
 
-    expect(await screen.findByRole('radio', { name: 'A client', checked: true })).toBeTruthy();
+    expect(await screen.findByTestId('invited-client-notice')).toBeTruthy();
     await fireEvent.press(screen.getByRole('radio', { name: 'Email' }));
     await fireEvent.changeText(screen.getByLabelText('Full name'), 'Asha Rao');
     await fireEvent.changeText(screen.getByLabelText('Email address'), 'asha@example.test');

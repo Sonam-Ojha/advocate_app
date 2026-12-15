@@ -112,7 +112,7 @@ describe('mobile sign-in', () => {
     });
     await renderRouter(routes(rootLayoutFor(null)), { initialUrl: '/register' });
 
-    expect(screen.getByRole('radio', { name: 'An advocate', checked: true })).toBeTruthy();
+    expect(screen.getByTestId('advocate-only-note')).toBeTruthy();
     expect(screen.getByText(/Verification is not needed/)).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText('Full name'), 'Meera Joshi');
     await fireEvent.changeText(screen.getByLabelText('Mobile number'), '9876543210');
