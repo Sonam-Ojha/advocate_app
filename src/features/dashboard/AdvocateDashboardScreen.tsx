@@ -17,7 +17,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -45,13 +45,11 @@ import { todayIso } from '@/features/practice/format';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
 import type { DashboardWidgetPreference } from '@/features/preferences/types';
-import { useHeaderAction } from '@/features/shell/headerAction';
 import { Text } from '@/components/Text';
 import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
 
-import { ADVOCATE_WIDGETS, layoutFor, splitColumns } from './customize';
-import { DashboardCustomizer } from './DashboardCustomizer';
+import { ADVOCATE_WIDGETS, fixedLayout, splitColumns } from './customize';
 import { formatToday } from './format';
 import { AiShortcuts, ExpenseSummary, IncomeSummary, LockedWidget, MessagesSummary, TodayHearings } from './NewWidgets';
 import { AdvocateCases, AdvocateClients, AdvocateDocuments, AdvocateHearings, AdvocateTasks, ViewAll } from './PracticeWidgets';
@@ -113,9 +111,8 @@ function actionRoutes() {
 }
 
 /**
- * Advocate dashboard (Phase 04; customizable in Phase 15, D3/D4). Widgets are drawn in the order the
- * person saved (GET /account/preferences), hidden ones are left out and ones they may not use are
- * shown locked with the server's reason. Data comes from GET /dashboard/advocate; widgets of modules
+ * Advocate dashboard (Phase 04). The layout is fixed (owner rule 2026-12-16: no customizing): every widget in
+ * registry order, ones the person may not use shown locked with the server's reason (GET /account/preferences). Data comes from GET /dashboard/advocate; widgets of modules
  * that are not built yet show an honest notice. One column on phones, two on tablets.
  */
 export function AdvocateDashboardScreen() {
@@ -124,14 +121,11 @@ export function AdvocateDashboardScreen() {
   const query = useAdvocateDashboard();
   const preferences = usePreferences();
   const { can } = useCurrentPractice();
-  const [editing, setEditing] = useState(false);
   const [notePicker, setNotePicker] = useState(false);
   const data = query.data;
   const wide = layout.columns > 1;
   const prefs = preferences.data;
 
-  const toggleEditing = useCallback(() => setEditing((value) => !value), []);
-  useHeaderAction(prefs ? { key: 'customize', label: t(editing ? 'customize.close' : 'customize.open'), icon: SlidersHorizontal, onPress: toggleEditing, active: editing } : null);
 
   const subtitle = [formatToday(i18n.language), data?.practice ? t('dashboard.practiceLabel', { name: data.practice.name }) : null].filter(Boolean).join(' · ');
 
@@ -211,7 +205,7 @@ export function AdvocateDashboardScreen() {
     }
   };
 
-  const visible = layoutFor(prefs?.dashboard.widgets, ADVOCATE_WIDGETS).filter((entry) => entry.visible);
+  const visible = fixedLayout(prefs?.dashboard.widgets, ADVOCATE_WIDGETS);
   const cards = data ? visible.map(render).filter((node) => node !== null) : [];
   const columns = splitColumns(cards);
   const recentCases = data?.widgets.cases.status === 'ready' ? data.widgets.cases.data.recent : [];
@@ -222,16 +216,6 @@ export function AdvocateDashboardScreen() {
         <View style={[styles.flex, wide && styles.flexWide]}>
           <ScreenHeader title={data ? t('dashboard.welcome', { name: data.user.name }) : t('dashboard.advocateTitle')} description={subtitle} />
         </View>
-        {prefs && data ? (
-          <Button
-            title={editing ? t('customize.close') : t('customize.open')}
-            icon={SlidersHorizontal}
-            variant={editing ? 'primary' : 'secondary'}
-            size="sm"
-            onPress={toggleEditing}
-            testID="dashboard-customize"
-          />
-        ) : null}
       </View>
       {data ? (
         <Badge tone={VERIFICATION_TONE[data.verification_status]} icon={ShieldCheck} label={t(`account.verificationStatus.${data.verification_status}`)} testID="verification-badge" />
@@ -243,7 +227,7 @@ export function AdvocateDashboardScreen() {
       {query.isPending ? <SkeletonDashboard columns={wide ? 2 : 1} testID="dashboard-loading" /> : null}
       {query.isError ? <DashboardError onRetry={() => void query.refetch()} retrying={query.isFetching} error={query.error} /> : null}
 
-      {data && !editing ? (
+      {data ? (
         <>
           <DashboardAnnouncements role="advocate" />
           <OnboardingChecklist role="advocate" />
@@ -251,11 +235,7 @@ export function AdvocateDashboardScreen() {
         </>
       ) : null}
 
-      {data && editing && prefs ? (
-        <DashboardCustomizer preferences={prefs} registry={ADVOCATE_WIDGETS} withQuickActions onDone={() => setEditing(false)} />
-      ) : data ? (
-        <WidgetColumns wide={wide} single={cards} left={columns.left} right={columns.right} />
-      ) : null}
+      {data ? <WidgetColumns wide={wide} single={cards} left={columns.left} right={columns.right} /> : null}
 
       <BottomSheet visible={notePicker} onClose={() => setNotePicker(false)} title={t('dashboard.notePicker.title')} description={t('dashboard.notePicker.description')} testID="note-picker">
         {recentCases.map((item) => (

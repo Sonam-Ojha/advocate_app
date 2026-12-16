@@ -1,6 +1,6 @@
 /**
  * Preferences contract (Phase 15, D2–D4, D6; docs/PHASE_15_PLAN.md section 3).
- * GET / PATCH /account/preferences, POST /account/preferences/reset, PATCH /account/onboarding.
+ * GET / PATCH /account/preferences, PATCH /account/onboarding.
  * Keep in sync with the backend and the web copy.
  */
 import type { FontSizeChoice } from '@/lib/fontScale';
@@ -89,24 +89,20 @@ export interface OnboardingState {
 export interface Preferences {
   theme: ThemePreference;
   font_size: FontSizeChoice;
-  dashboard: { widgets: DashboardWidgetPreference[]; is_default: boolean };
-  quick_actions: { selected: string[]; catalogue: QuickActionCatalogueItem[]; is_default: boolean };
+  dashboard: { widgets: DashboardWidgetPreference[] };
+  quick_actions: { selected: string[]; catalogue: QuickActionCatalogueItem[] };
   onboarding: OnboardingState;
 }
 
 export interface PreferencesUpdate {
   theme?: ThemePreference;
   font_size?: FontSizeChoice;
-  dashboard?: { widgets: { key: string; visible: boolean }[] };
-  quick_actions?: { selected: string[] };
 }
-
-export type PreferencesResetSection = 'dashboard' | 'quick_actions' | 'all';
 
 export type OnboardingAction = 'dismiss' | 'resume' | 'replay' | 'complete' | 'seen';
 
 /** Coach-mark tips (contextual hints), stored as seen in `onboarding.seen_tips`. */
-export type TipKey = 'ai_button' | 'chat' | 'search' | 'customize' | 'intro';
+export type TipKey = 'ai_button' | 'chat' | 'search' | 'intro';
 
 /** `auth/me` → `preferences` (applied at start-up). */
 export interface UserPreferencesSummary {

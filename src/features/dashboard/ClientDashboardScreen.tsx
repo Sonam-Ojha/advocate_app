@@ -1,10 +1,10 @@
 import { Briefcase, CalendarClock, FileText, Gauge, MessagesSquare, Scale, SlidersHorizontal, Wallet, type LucideIcon } from 'lucide-react-native';
-import { useCallback, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
-import { Button, ScreenHeader, SkeletonDashboard } from '@/components/ui';
+import { ScreenHeader, SkeletonDashboard } from '@/components/ui';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 
 import { documentRoutes } from '@/features/documents/routes';
@@ -15,12 +15,10 @@ import { OnboardingChecklist } from '@/features/onboarding/OnboardingChecklist';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
 import type { DashboardWidgetPreference } from '@/features/preferences/types';
-import { useHeaderAction } from '@/features/shell/headerAction';
 import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
 
-import { CLIENT_WIDGETS, layoutFor, splitColumns } from './customize';
-import { DashboardCustomizer } from './DashboardCustomizer';
+import { CLIENT_WIDGETS, fixedLayout, splitColumns } from './customize';
 import { formatToday } from './format';
 import { ClientCaseStatusChart, LockedWidget, MessagesSummary } from './NewWidgets';
 import { ClientAdvocates, ClientMyCases, ClientNextHearing, ClientSharedDocuments, ViewAll } from './PracticeWidgets';
@@ -38,22 +36,19 @@ const WIDGET_ICONS: Record<string, LucideIcon> = {
 };
 
 /**
- * Client dashboard (Phase 04; customizable in Phase 15, D3). Cases linked through accepted
+ * Client dashboard (Phase 04; fixed layout since 2026-12-16). Cases linked through accepted
  * invitations, the next hearing date, status counts, the advocate, shared documents, fees,
- * messages, notifications and account setup, in the order the person saved.
+ * messages, notifications and account setup, in registry order.
  */
 export function ClientDashboardScreen() {
   const { t, i18n } = useTranslation();
   const layout = useDeviceLayout();
   const query = useClientDashboard();
   const preferences = usePreferences();
-  const [editing, setEditing] = useState(false);
   const data = query.data;
   const prefs = preferences.data;
   const wide = layout.columns > 1;
 
-  const toggleEditing = useCallback(() => setEditing((value) => !value), []);
-  useHeaderAction(prefs ? { key: 'customize', label: t(editing ? 'customize.close' : 'customize.open'), icon: SlidersHorizontal, onPress: toggleEditing, active: editing } : null);
 
   const render = (entry: DashboardWidgetPreference): ReactNode => {
     if (!data) return null;
@@ -94,7 +89,7 @@ export function ClientDashboardScreen() {
     }
   };
 
-  const visible = layoutFor(prefs?.dashboard.widgets, CLIENT_WIDGETS).filter((entry) => entry.visible);
+  const visible = fixedLayout(prefs?.dashboard.widgets, CLIENT_WIDGETS);
   const cards = data ? visible.map(render).filter((node) => node !== null) : [];
   const columns = splitColumns(cards);
 
@@ -107,15 +102,12 @@ export function ClientDashboardScreen() {
             description={`${formatToday(i18n.language)} · ${t('dashboard.clientIntro')}`}
           />
         </View>
-        {prefs && data ? (
-          <Button title={editing ? t('customize.close') : t('customize.open')} icon={SlidersHorizontal} variant={editing ? 'primary' : 'secondary'} size="sm" onPress={toggleEditing} testID="dashboard-customize" />
-        ) : null}
       </View>
 
       {query.isPending ? <SkeletonDashboard columns={wide ? 2 : 1} testID="dashboard-loading" /> : null}
       {query.isError ? <DashboardError onRetry={() => void query.refetch()} retrying={query.isFetching} error={query.error} /> : null}
 
-      {data && !editing ? (
+      {data ? (
         <>
           <DashboardAnnouncements role="client" />
           <OnboardingChecklist role="client" />
@@ -123,11 +115,7 @@ export function ClientDashboardScreen() {
         </>
       ) : null}
 
-      {data && editing && prefs ? (
-        <DashboardCustomizer preferences={prefs} registry={CLIENT_WIDGETS} withQuickActions={false} onDone={() => setEditing(false)} />
-      ) : data ? (
-        <WidgetColumns wide={wide} single={cards} left={columns.left} right={columns.right} />
-      ) : null}
+      {data ? <WidgetColumns wide={wide} single={cards} left={columns.left} right={columns.right} /> : null}
     </Screen>
   );
 }

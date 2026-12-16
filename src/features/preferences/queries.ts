@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth/context';
 import { dashboardKeys } from '@/features/dashboard/queries';
 import { apiRequest } from '@/lib/api/client';
 
-import type { OnboardingAction, Preferences, PreferencesResetSection, PreferencesUpdate, TipKey } from './types';
+import type { OnboardingAction, Preferences, PreferencesUpdate, TipKey } from './types';
 
 export const preferenceKeys = {
   all: ['preferences'] as const,
@@ -34,18 +34,6 @@ export function useUpdatePreferences() {
     onSuccess: (preferences) => {
       queryClient.setQueryData(preferenceKeys.all, preferences);
       if (user) setUser({ ...user, preferences: { theme: preferences.theme, font_size: preferences.font_size } });
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-    },
-  });
-}
-
-/** POST /account/preferences/reset. */
-export function useResetPreferences() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (section: PreferencesResetSection) => apiRequest<Preferences>('/account/preferences/reset', { method: 'POST', body: { section } }),
-    onSuccess: (preferences) => {
-      queryClient.setQueryData(preferenceKeys.all, preferences);
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
     },
   });

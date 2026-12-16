@@ -11,12 +11,6 @@ import { SectionStack } from '@/navigation/SectionStack';
 import * as deviceLayout from '@/navigation/deviceLayout';
 import { makeUser, mockApi, requestBody, rootLayoutFor } from '@/test/utils';
 
-/** JSON body of the first request with this method to a URL ending in `suffix`. */
-function bodyOf(api: jest.Mock, method: string, suffix: string): Record<string, unknown> | undefined {
-  const call = api.mock.calls.find(([url, init]) => String(url).endsWith(suffix) && (init as RequestInit | undefined)?.method === method);
-  return call ? JSON.parse(String((call[1] as RequestInit).body)) : undefined;
-}
-
 const ok = <T,>(data: T) => ({ body: { success: true, data } });
 const ready = <T,>(data: T): Widget<T> => ({ status: 'ready', module: null, data });
 const unavailable = <T,>(module: DashboardModule): Widget<T> => ({ status: 'unavailable', module, data: null });
@@ -58,7 +52,6 @@ function preferences(overrides: Partial<Preferences> = {}): Preferences {
     font_size: 'default',
     dashboard: {
       widgets: [widget('active_cases'), widget('unread_messages'), widget('pending_fees', true, false, 'subscription'), widget('quick_actions'), widget('notifications', false)],
-      is_default: false,
     },
     quick_actions: {
       selected: ['record_income', 'add_case_note', 'new_case'],
@@ -69,7 +62,6 @@ function preferences(overrides: Partial<Preferences> = {}): Preferences {
         { key: 'record_payment', available: false, module: null, reason: 'permission' },
         { key: 'new_message', available: true, module: null, reason: null },
       ],
-      is_default: false,
     },
     onboarding: {
       role: 'advocate',
@@ -77,7 +69,7 @@ function preferences(overrides: Partial<Preferences> = {}): Preferences {
       progress: { done: 0, total: 0 },
       dismissed_at: null,
       completed_at: '2026-12-10T09:00:00+00:00',
-      seen_tips: ['intro', 'customize', 'search', 'ai_button', 'chat'],
+      seen_tips: ['intro', 'search', 'ai_button', 'chat'],
     },
     ...overrides,
   } as Preferences;
@@ -109,91 +101,32 @@ function drawnOrder(): string[] {
 
 afterEach(() => jest.restoreAllMocks());
 
-describe('dashboard customization', () => {
-  it('draws widgets in the saved order, skips hidden ones and explains locked ones', async () => {
-    // One column (a phone) so the drawing order is the saved order.
+describe('fixed dashboard (no customizing)', () => {
+  it('draws every widget in the registry order, ignores a saved layout and explains locked ones', async () => {
+    // One column (a phone) so the drawing order is the registry order.
     jest.spyOn(deviceLayout, 'useDeviceLayout').mockReturnValue(deviceLayout.getDeviceLayout(390, 844));
     mockApi({ 'GET /dashboard/advocate': ok(advocateData()), 'GET /account/preferences': ok(preferences()) });
     await renderRouter(routes(), { initialUrl: '/advocate' });
-    await screen.findByTestId('dashboard-customize');
+    await screen.findByTestId('quick-actions');
 
-    expect(drawnOrder()).toEqual(['widget-cases', 'widget-unread_messages', 'widget-locked-pending_fees']);
-    expect(screen.queryByTestId('widget-notifications')).toBeNull();
+    expect(drawnOrder()).toEqual(['widget-cases', 'widget-locked-pending_fees', 'widget-unread_messages', 'widget-notifications']);
     const locked = screen.getByTestId('widget-locked-pending_fees');
     expect(within(locked).getByText('Not in your plan')).toBeTruthy();
     // Unread messages come from the dashboard payload.
     expect(within(screen.getByTestId('widget-unread_messages')).getByText('Ravi Kumar')).toBeTruthy();
   });
 
-  it('moves, hides and saves the layout with PATCH /account/preferences', async () => {
-    const api = mockApi({
-      'GET /dashboard/advocate': ok(advocateData()),
-      'GET /account/preferences': ok(preferences()),
-      'PATCH /account/preferences': ok(preferences()),
-    });
+  it('has no Customize button', async () => {
+    mockApi({ 'GET /dashboard/advocate': ok(advocateData()), 'GET /account/preferences': ok(preferences()) });
     await renderRouter(routes(), { initialUrl: '/advocate' });
-    await fireEvent.press(await screen.findByTestId('dashboard-customize'));
-    expect(screen.getByTestId('dashboard-customizer')).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId('move-down-active_cases'));
-    await fireEvent.press(screen.getByTestId('move-top-quick_actions'));
-    await fireEvent(screen.getByTestId('toggle-unread_messages'), 'valueChange', false);
-    await fireEvent(screen.getByTestId('toggle-notifications'), 'valueChange', true);
-    // Quick actions: drop "Add case note", add "New message", move "New case" up.
-    await fireEvent(screen.getByTestId('toggle-action-add_case_note'), 'valueChange', false);
-    await fireEvent(screen.getByTestId('toggle-action-new_message'), 'valueChange', true);
-    await fireEvent.press(screen.getByTestId('action-up-new_case'));
-    await fireEvent.press(screen.getByTestId('customize-save'));
-
-    await waitFor(() => expect(bodyOf(api, 'PATCH', '/account/preferences')).toBeTruthy());
-    expect(bodyOf(api, 'PATCH', '/account/preferences')).toEqual({
-      dashboard: {
-        widgets: [
-          { key: 'quick_actions', visible: true },
-          { key: 'unread_messages', visible: false },
-          { key: 'active_cases', visible: true },
-          { key: 'pending_fees', visible: true },
-          { key: 'notifications', visible: true },
-        ],
-      },
-      quick_actions: { selected: ['new_case', 'record_income', 'new_message'] },
-    });
-    expect(await screen.findByText('Dashboard saved.')).toBeTruthy();
-    expect(screen.queryByTestId('dashboard-customizer')).toBeNull();
-  });
-
-  it('resets the layout after confirmation', async () => {
-    const api = mockApi({
-      'GET /dashboard/advocate': ok(advocateData()),
-      'GET /account/preferences': ok(preferences()),
-      'POST /account/preferences/reset': ok(preferences({ dashboard: { widgets: [widget('notifications'), widget('active_cases')], is_default: true } })),
-    });
-    await renderRouter(routes(), { initialUrl: '/advocate' });
-    await fireEvent.press(await screen.findByTestId('dashboard-customize'));
-    await fireEvent.press(screen.getByTestId('customize-reset'));
-    expect(screen.getByText('Reset the dashboard layout?')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('customize-reset-dialog-confirm'));
-
-    await waitFor(() => expect(requestBody(api, '/account/preferences/reset')).toEqual({ section: 'dashboard' }));
-    expect(await screen.findByText('Dashboard layout reset.')).toBeTruthy();
-    const rows = screen.getAllByTestId(/^customize-widget-/).map((node) => node.props.testID);
-    expect(rows).toEqual(['customize-widget-notifications', 'customize-widget-active_cases']);
-  });
-
-  it('cancels without saving', async () => {
-    jest.spyOn(deviceLayout, 'useDeviceLayout').mockReturnValue(deviceLayout.getDeviceLayout(390, 844));
-    const api = mockApi({ 'GET /dashboard/advocate': ok(advocateData()), 'GET /account/preferences': ok(preferences()) });
-    await renderRouter(routes(), { initialUrl: '/advocate' });
-    await fireEvent.press(await screen.findByTestId('dashboard-customize'));
-    await fireEvent.press(screen.getByTestId('move-down-active_cases'));
-    await fireEvent.press(screen.getByTestId('customize-cancel'));
-    expect(drawnOrder()[0]).toBe('widget-cases');
-    expect(api.mock.calls.some(([, init]) => (init as RequestInit | undefined)?.method === 'PATCH')).toBe(false);
+    await screen.findByTestId('quick-actions');
+    expect(screen.queryByTestId('dashboard-customize')).toBeNull();
+    expect(screen.queryByLabelText('Customize')).toBeNull();
   });
 });
 
 describe('quick actions', () => {
-  it('follow the saved selection and order and open the right screens', async () => {
+  it('follow the server selection and open the right screens', async () => {
     mockApi({ 'GET /dashboard/advocate': ok(advocateData()), 'GET /account/preferences': ok(preferences()) });
     await renderRouter(routes(), { initialUrl: '/advocate' });
     const card = await screen.findByTestId('quick-actions');
@@ -233,11 +166,10 @@ describe('quick actions', () => {
     await renderRouter(routes(), { initialUrl: '/advocate' });
     const card = await screen.findByTestId('quick-actions');
     expect(within(card).getAllByTestId(/^action-/)).toHaveLength(1);
-    expect(screen.queryByTestId('dashboard-customize')).toBeNull();
   });
 });
 
-describe('client dashboard customization', () => {
+describe('client dashboard', () => {
   function clientData(): ClientDashboardData {
     return {
       user: { name: 'Ravi Kumar' },
@@ -255,13 +187,13 @@ describe('client dashboard customization', () => {
     } as ClientDashboardData;
   }
 
-  it('orders client widgets, draws the status chart and has no quick actions', async () => {
+  it('draws the client widgets and the status chart, with no quick actions or Customize', async () => {
     mockApi({
       'GET /dashboard/client': ok(clientData()),
       'GET /account/preferences': ok(
         preferences({
-          dashboard: { widgets: [widget('case_status'), widget('my_cases'), widget('next_hearing', false)], is_default: false },
-          quick_actions: { selected: [], catalogue: [], is_default: true },
+          dashboard: { widgets: [widget('case_status'), widget('my_cases'), widget('next_hearing', false)] },
+          quick_actions: { selected: [], catalogue: [] },
         }),
       ),
     });
@@ -275,11 +207,7 @@ describe('client dashboard customization', () => {
     );
     const chart = await screen.findByTestId('case-status-chart');
     expect(chart.props.accessibilityLabel).toMatch(/Active/);
-    expect(screen.queryByTestId('widget-next_hearing')).toBeNull();
     expect(screen.queryByTestId('quick-actions')).toBeNull();
-
-    await fireEvent.press(screen.getByTestId('dashboard-customize'));
-    expect(screen.queryByTestId('customize-quick-actions')).toBeNull();
-    expect(screen.getByTestId('customize-widget-case_status')).toBeTruthy();
+    expect(screen.queryByTestId('dashboard-customize')).toBeNull();
   });
 });

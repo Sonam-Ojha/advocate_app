@@ -57,8 +57,8 @@ function prefs(state: OnboardingState): Preferences {
   return {
     theme: 'system',
     font_size: 'default',
-    dashboard: { widgets: [{ key: 'active_cases', visible: true, available: true, module: null, reason: null }], is_default: true },
-    quick_actions: { selected: [], catalogue: [], is_default: true },
+    dashboard: { widgets: [{ key: 'active_cases', visible: true, available: true, module: null, reason: null }], },
+    quick_actions: { selected: [], catalogue: [], },
     onboarding: state,
   };
 }
@@ -176,20 +176,20 @@ describe('coach-mark tips', () => {
     const api = mockApi({
       'GET /dashboard/advocate': ok(dashboard()),
       'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro'] }))),
-      'PATCH /account/onboarding': ok(prefs(onboarding({ seen_tips: ['intro', 'customize'] }))),
+      'PATCH /account/onboarding': ok(prefs(onboarding({ seen_tips: ['intro', 'search'] }))),
     });
     await renderRouter(routes(), { initialUrl: '/advocate' });
-    expect(await screen.findByTestId('coach-customize')).toBeTruthy();
-    expect(screen.queryByTestId('coach-search')).toBeNull();
+    expect(await screen.findByTestId('coach-search')).toBeTruthy();
+    expect(screen.queryByTestId('coach-customize')).toBeNull();
     await fireEvent.press(screen.getByTestId('coach-got-it'));
-    await waitFor(() => expect(screen.getByTestId('coach-search')).toBeTruthy());
-    expect(patches(api)).toEqual([{ action: 'seen', tip: 'customize' }]);
+    await waitFor(() => expect(screen.queryByTestId('coach-search')).toBeNull());
+    expect(patches(api)).toEqual([{ action: 'seen', tip: 'search' }]);
   });
 
   it('points at the AI button only for advocates who may use it', async () => {
     mockApi({
       'GET /dashboard/advocate': ok(dashboard()),
-      'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro', 'customize', 'search'] }))),
+      'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro', 'search'] }))),
     });
     await renderRouter(routes(), { initialUrl: '/advocate' });
     expect(await screen.findByTestId('coach-ai_button')).toBeTruthy();

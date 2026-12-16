@@ -1,6 +1,6 @@
 /**
  * Contextual tips (Phase 15, D6 "coach marks"): one small callout at a time on the dashboard,
- * pointing at the floating AI button, chat, search or "Customize". "Got it" marks the tip seen on
+ * pointing at the floating AI button, chat or search. "Got it" marks the tip seen on
  * the server (`onboarding.seen_tips`); tips are replayed with the onboarding from Help & support.
  */
 import { ArrowDownRight, ArrowUpRight, Lightbulb } from 'lucide-react-native';
@@ -17,14 +17,14 @@ import { tokens } from '@/theme/tokens';
 
 import { INTRO_TIP } from './IntroSlides';
 
-export type CoachTip = 'customize' | 'search' | 'ai_button' | 'chat';
+export type CoachTip = 'search' | 'ai_button' | 'chat';
 
 /** Which tips apply, in order; the AI tip only for advocates who may use the assistant. */
 export function tipsFor(role: AppRole, canAi: boolean): CoachTip[] {
-  return role === 'advocate' ? ['customize', 'search', ...(canAi ? (['ai_button'] as CoachTip[]) : []), 'chat'] : ['search', 'customize', 'chat'];
+  return role === 'advocate' ? ['search', ...(canAi ? (['ai_button'] as CoachTip[]) : []), 'chat'] : ['search', 'chat'];
 }
 
-const POINTS: Record<CoachTip, 'up' | 'down'> = { customize: 'up', search: 'up', ai_button: 'down', chat: 'down' };
+const POINTS: Record<CoachTip, 'up' | 'down'> = { search: 'up', ai_button: 'down', chat: 'down' };
 
 export function CoachMarks({ role }: { role: AppRole }) {
   const { t } = useTranslation();
