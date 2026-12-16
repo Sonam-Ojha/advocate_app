@@ -1,4 +1,4 @@
-import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
@@ -9,7 +9,7 @@ import type { AdvocateDashboardData, ClientDashboardData, DashboardModule, Widge
 import type { Preferences } from '@/features/preferences/types';
 import { SectionStack } from '@/navigation/SectionStack';
 import * as deviceLayout from '@/navigation/deviceLayout';
-import { makeUser, mockApi, requestBody, rootLayoutFor } from '@/test/utils';
+import { makeUser, mockApi, rootLayoutFor } from '@/test/utils';
 
 const ok = <T,>(data: T) => ({ body: { success: true, data } });
 const ready = <T,>(data: T): Widget<T> => ({ status: 'ready', module: null, data });
@@ -109,11 +109,11 @@ describe('fixed dashboard (no customizing)', () => {
     await renderRouter(routes(), { initialUrl: '/advocate' });
     await screen.findByTestId('quick-actions');
 
-    expect(drawnOrder()).toEqual(['widget-cases', 'widget-locked-pending_fees', 'widget-unread_messages', 'widget-notifications']);
+    expect(drawnOrder()).toEqual(['widget-cases', 'widget-locked-pending_fees']);
+    // Messages are in the Chat tab, not on the dashboard.
+    expect(screen.queryByTestId('widget-unread_messages')).toBeNull();
     const locked = screen.getByTestId('widget-locked-pending_fees');
     expect(within(locked).getByText('Not in your plan')).toBeTruthy();
-    // Unread messages come from the dashboard payload.
-    expect(within(screen.getByTestId('widget-unread_messages')).getByText('Ravi Kumar')).toBeTruthy();
   });
 
   it('has no Customize button', async () => {
@@ -126,11 +126,11 @@ describe('fixed dashboard (no customizing)', () => {
 });
 
 describe('quick actions', () => {
-  it('follow the server selection and open the right screens', async () => {
+  it('put the important ones first and open the right screens', async () => {
     mockApi({ 'GET /dashboard/advocate': ok(advocateData()), 'GET /account/preferences': ok(preferences()) });
     await renderRouter(routes(), { initialUrl: '/advocate' });
     const card = await screen.findByTestId('quick-actions');
-    expect(within(card).getAllByTestId(/^action-/).map((node) => node.props.testID)).toEqual(['action-record_income', 'action-add_case_note', 'action-new_case']);
+    expect(within(card).getAllByTestId(/^action-/).map((node) => node.props.testID)).toEqual(['action-new_case', 'action-record_income', 'action-add_case_note']);
 
     await fireEvent.press(screen.getByTestId('action-record_income'));
     expect(screen).toHavePathname('/advocate/settings/finance/entries/new');

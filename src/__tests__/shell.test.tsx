@@ -16,7 +16,7 @@ import AdvocateDisplay from '@/app/advocate/settings/display';
 import AdvocateNotifications from '@/app/advocate/settings/notifications';
 import { Text } from '@/components/Text';
 import { bottomBarHeight, FAB_GAP, FAB_MARGIN, FAB_SIZE, fabLayout, framesOverlap } from '@/features/shell/fab';
-import { moreLinks } from '@/features/shell/MoreLinks';
+import { moreItems, moreSections } from '@/features/shell/MoreMenu';
 import { setAuthToken } from '@/lib/api/client';
 import { saveSession } from '@/lib/auth/tokenStorage';
 import { FONT_SCALES, FONT_SIZE_STORAGE_KEY, getFontSize, restoreSavedFontSize, setFontSize } from '@/lib/fontScale';
@@ -72,24 +72,53 @@ describe('More tab', () => {
     }
   });
 
-  it('lists Hearings, Documents, Community, Groups, Chat settings, Notifications, Appearance, Search, App lock and Help for advocates', () => {
+  it('groups the More menu into categories', () => {
     const t = (key: string) => key;
-    expect(moreLinks('advocate', {}, t).map((link) => link.key)).toEqual(['hearings', 'documents', 'community', 'groups', 'chat-settings', 'notifications', 'display', 'search', 'security', 'help']);
-    expect(moreLinks('advocate', {}, t).map((link) => link.href)).toEqual([
+    const advocate = moreSections('advocate', {}, t, ['ai.assistant.use']);
+    expect(advocate.map((section) => [section.key, section.items.map((item) => item.key)])).toEqual([
+      ['account', ['verification', 'sign-in', 'security']],
+      ['practice', ['hearings', 'documents', 'chambers', 'finance', 'subscription', 'network']],
+      ['communication', ['community', 'groups', 'chat-settings', 'notification-settings']],
+      ['app', ['display']],
+      ['help', ['help', 'support', 'feature-board', 'announcements']],
+      ['privacy', ['appeals', 'delete-account']],
+    ]);
+    expect(moreItems('advocate', {}, t).map((item) => item.href)).toEqual([
+      '/advocate/settings/verification',
+      '/advocate/settings/sign-in',
+      '/advocate/settings/security',
       '/advocate/hearings',
       '/advocate/documents',
+      '/advocate/settings/chambers',
+      '/advocate/settings/finance',
+      '/advocate/settings/subscription',
+      '/advocate/settings/network',
       '/advocate/chat?tab=community',
       '/advocate/chat?tab=groups',
       '/advocate/chat/settings',
-      '/advocate/settings/notifications',
+      '/advocate/settings/notification-settings',
       '/advocate/settings/display',
-      '/search',
-      '/advocate/settings/security',
       '/advocate/settings/help',
+      '/advocate/settings/support',
+      '/advocate/settings/feature-board',
+      '/advocate/settings/announcements',
+      '/advocate/settings/appeals',
+      '/advocate/settings/delete-account',
     ]);
-    expect(moreLinks('client', {}, t).map((link) => link.key)).toEqual(['documents', 'chat-settings', 'notifications', 'display', 'search', 'security', 'help']);
-    // Switched-off features disappear from the menu.
-    expect(moreLinks('advocate', { messaging: false }, t).map((link) => link.key)).toEqual(['hearings', 'documents', 'notifications', 'display', 'search', 'security', 'help']);
+    expect(moreSections('client', {}, t).map((section) => [section.key, section.items.map((item) => item.key)])).toEqual([
+      ['account', ['invitation', 'sign-in', 'security']],
+      ['practice', ['documents']],
+      ['communication', ['chat-settings', 'notification-settings']],
+      ['app', ['display']],
+      ['help', ['help', 'support', 'feature-board', 'announcements']],
+      ['privacy', ['appeals', 'delete-account']],
+    ]);
+    // Switched-off features disappear from the menu; the Legal AI assistant needs its permission.
+    const keys = moreItems('advocate', { messaging: false, network: false }, t).map((item) => item.key);
+    expect(keys).not.toContain('community');
+    expect(keys).not.toContain('chat-settings');
+    expect(keys).not.toContain('network');
+    expect(keys).not.toContain('legal-ai');
   });
 
   it('opens the display and notifications screens inside the More stack', async () => {
@@ -187,7 +216,7 @@ describe('floating buttons', () => {
     expect(action?.bottom).toBe(bottomBarHeight(34) + FAB_MARGIN);
   });
 
-  it('renders both buttons on the phone chat screen at the computed places', async () => {
+  it('shows no floating buttons on the phone chat screen (the AI button is on the home screen only)', async () => {
     jest.spyOn(deviceLayout, 'useDeviceLayout').mockReturnValue(deviceLayout.getDeviceLayout(375, 667));
     mockApi({ 'GET /chat/conversations?filter=all&page=1': ok({ items: [], pagination: { page: 1, per_page: 15, total: 0, last_page: 1 }, unread: { conversations: 0, messages: 0 } }) });
     await renderRouter(
@@ -200,14 +229,11 @@ describe('floating buttons', () => {
       },
       { initialUrl: '/advocate/chat' },
     );
-    const action = await screen.findByTestId('fab-action');
-    const ai = screen.getByTestId('fab-ai');
-    const actionStyle = StyleSheet.flatten(action.props.style);
-    const aiStyle = StyleSheet.flatten(ai.props.style);
-    expect(actionStyle.bottom).toBe(Number(aiStyle.bottom) + FAB_SIZE + FAB_GAP);
-    expect(actionStyle.right).toBe(aiStyle.right);
+    // The new-chat "+" sits in the chat hero, so nothing floats on this screen.
+    const action = await screen.findByTestId('chat-hero-action');
     expect(action.props.accessibilityLabel).toBe('New chat');
-    expect(ai.props.accessibilityLabel).toBe('Open the Legal AI assistant');
+    expect(screen.queryByTestId('fab-ai')).toBeNull();
+    expect(screen.queryByTestId('fab-action')).toBeNull();
   });
 
   it('shows no AI button to an advocate without the AI permission', async () => {
@@ -287,8 +313,8 @@ describe('profile drawer', () => {
     expect(screen.getByTestId('drawer-role')).toHaveTextContent('Advocate');
     expect(screen.queryByTestId('drawer-link-admin')).toBeNull();
 
-    await fireEvent.press(within(screen.getByTestId('drawer-font-size')).getByText('Large'));
-    expect(getFontSize()).toBe('large');
+    // Language and text size live in More → Display, not in the drawer.
+    expect(screen.queryByTestId('drawer-font-size')).toBeNull();
 
     await fireEvent.press(screen.getByTestId('drawer-sign-out'));
     await waitFor(() => expect(screen).toHavePathname('/welcome'));

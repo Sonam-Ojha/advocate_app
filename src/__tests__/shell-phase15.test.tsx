@@ -85,9 +85,11 @@ describe('profile drawer (D9)', () => {
     const subscription = screen.getByTestId('drawer-subscription');
     expect(within(subscription).getByText('Free trial · Pro')).toBeTruthy();
     expect(within(subscription).getByText('5 days left')).toBeTruthy();
-    for (const key of ['settings', 'help', 'search', 'notifications']) expect(screen.getByTestId(`drawer-link-${key}`)).toBeTruthy();
+    for (const key of ['hearings', 'documents']) expect(screen.getByTestId(`drawer-link-${key}`)).toBeTruthy();
+    // Already in the tab bar or More (owner request 2026-12-16).
+    for (const key of ['dashboard', 'cases', 'clients', 'chat', 'notifications', 'search', 'ai', 'settings', 'help']) expect(screen.queryByTestId(`drawer-link-${key}`)).toBeNull();
     expect(screen.queryByTestId('drawer-link-admin')).toBeNull();
-    expect(screen.getByTestId('drawer-font-size')).toBeTruthy();
+    expect(screen.queryByTestId('drawer-font-size')).toBeNull();
 
     // Theme: applied at once and saved to the account.
     await fireEvent.press(within(screen.getByTestId('drawer-theme')).getByText('Dark'));
@@ -97,14 +99,6 @@ describe('profile drawer (D9)', () => {
     );
   });
 
-  it('opens help & support from the drawer', async () => {
-    mockApi({});
-    await renderRouter(routes(aiAdvocate()), { initialUrl: '/advocate' });
-    await screen.findByText('home-stub');
-    await fireEvent.press(screen.getByTestId('open-profile-drawer'));
-    await fireEvent.press(await screen.findByTestId('drawer-link-help'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/help'));
-  });
 });
 
 describe('floating AI button (D9)', () => {

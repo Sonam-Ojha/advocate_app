@@ -5,7 +5,7 @@ import RegisterScreen from '@/app/(auth)/register';
 import ClientInvitation from '@/app/client/settings/invitation';
 import { invitationTokenFrom } from '@/features/auth/invitation';
 import type { AuthUser, TokenSession } from '@/features/auth/types';
-import { accountLinks } from '@/features/shell/AccountLinks';
+import { moreItems } from '@/features/shell/MoreMenu';
 import { SectionStack } from '@/navigation/SectionStack';
 import i18n from '@/lib/i18n';
 import { apiFailure, makeUser, mockApiHandler, requestsTo, rootLayoutFor } from '@/test/utils';
@@ -100,8 +100,8 @@ describe('accepting an invitation in the app', () => {
     expect(screen.getByTestId('invitation-accept')).toBeDisabled();
 
     const t = i18n.t.bind(i18n);
-    expect(accountLinks('client', t).find((link) => link.key === 'invitation')?.href).toBe('/client/settings/invitation');
-    expect(accountLinks('advocate', t).map((link) => link.key)).not.toContain('invitation');
+    expect(moreItems('client', {}, t).find((link) => link.key === 'invitation')?.href).toBe('/client/settings/invitation');
+    expect(moreItems('advocate', {}, t).map((link) => link.key)).not.toContain('invitation');
   });
 });
 

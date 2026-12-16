@@ -4,7 +4,7 @@ import ClientMore from '@/app/client/settings/index';
 import Verification from '@/app/advocate/settings/verification';
 import type { AuthUser } from '@/features/auth/types';
 import { notificationHref } from '@/features/notifications/push';
-import { accountLinks } from '@/features/shell/AccountLinks';
+import { moreItems } from '@/features/shell/MoreMenu';
 import type { VerificationRequest, VerificationState } from '@/features/verification/types';
 import i18n from '@/lib/i18n';
 import { SectionStack } from '@/navigation/SectionStack';
@@ -149,15 +149,15 @@ describe('advocate verification', () => {
 
   it('is for advocates only: clients get no verification link and verification notifications open nothing for them', async () => {
     const t = (key: string) => i18n.t(key);
-    expect(accountLinks('advocate', t).map((link) => link.key)).toEqual(['announcements', 'support', 'feedback', 'feature-board', 'invite', 'verification', 'appeals', 'delete-account']);
-    expect(accountLinks('client', t).map((link) => link.key)).toEqual(['announcements', 'support', 'feedback', 'feature-board', 'invite', 'invitation', 'appeals', 'delete-account']);
+    expect(moreItems('advocate', {}, t).map((link) => link.key)).toContain('verification');
+    expect(moreItems('client', {}, t).map((link) => link.key)).not.toContain('verification');
     expect(notificationHref({ type: 'verification', request: 'ver-1' }, 'advocate')).toBe('/advocate/settings/verification');
     expect(notificationHref({ type: 'verification', request: 'ver-1' }, 'client')).toBeNull();
 
     mockApiHandler(() => undefined);
     await renderRouter(routes(makeUser(['client'], { permissions: ['portal.client.access'] })), { initialUrl: '/client/settings' });
-    const links = await screen.findByTestId('account-links');
-    expect(within(links).getByText('Support')).toBeTruthy();
+    const help = await screen.findByTestId('more-section-help');
+    expect(within(help).getByText('Support')).toBeTruthy();
     expect(screen.queryByTestId('account-link-verification')).toBeNull();
   });
 });

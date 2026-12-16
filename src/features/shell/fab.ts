@@ -71,6 +71,9 @@ export interface ScreenAction {
   label: string;
   icon: LucideIcon;
   onPress: () => void;
+  /** Show the label beside the icon (e.g. at the top of a list; icon only while scrolling down). */
+  extended?: boolean;
+  testID?: string;
 }
 
 let action: ScreenAction | null = null;

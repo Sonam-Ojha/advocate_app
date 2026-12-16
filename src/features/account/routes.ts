@@ -9,5 +9,8 @@ export function accountRoutes(role: AppRole) {
   return {
     home: href(`/${role}/settings`),
     deletion: href(`/${role}/settings/delete-account`),
+    profile: href(`/${role}/settings/profile`),
+    devices: href(`/${role}/settings/sign-in`),
+    notificationSettings: href(`/${role}/settings/notification-settings`),
   };
 }

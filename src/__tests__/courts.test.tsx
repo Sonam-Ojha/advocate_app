@@ -1,4 +1,3 @@
-import { render } from '@testing-library/react-native';
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { act } from 'react';
 import { Text } from 'react-native';
@@ -10,7 +9,6 @@ import HearingsLayout from '@/app/advocate/hearings/_layout';
 import CourtRoom from '@/app/advocate/hearings/courts/[uuid]';
 import HearingsIndex from '@/app/advocate/hearings/index';
 import type { AuthUser } from '@/features/auth/types';
-import { CourtTrackerWidget } from '@/features/courts/CourtWidget';
 import { describePosition, formatAgo } from '@/features/courts/format';
 import { buildReport } from '@/features/courts/screens/CourtRoomScreen';
 import type { BoardRoom, CaseCourtRecord, CauseListItem, CourtEntry, CourtroomUpdate, CourtStatus, CourtTracking } from '@/features/courts/types';
@@ -453,24 +451,3 @@ describe('advocate: court record of a case', () => {
   });
 });
 
-describe('advocate dashboard: court tracker widget', () => {
-  it('renders today’s matters with their position and the source note', async () => {
-    await render(
-      <CourtTrackerWidget
-        data={{
-          date: todayIso(),
-          listed_today: 1,
-          rooms_reporting_today: 1,
-          reporting_state: 'allowed',
-          items: [makeCauseItem({ current: makeUpdate(), state: 'now', ahead: 0 })],
-        }}
-      />,
-    );
-    expect(screen.getByTestId('court-listed-today')).toHaveTextContent('1');
-    const item = within(screen.getByTestId('court-widget-item'));
-    expect(item.getByText(/Item 15 · Sharma v. State of UP/)).toBeTruthy();
-    expect(item.getByTestId('board-position')).toHaveTextContent('Being heard now');
-    expect(item.getByTestId('source-community')).toBeTruthy();
-    expect(screen.getByText('Board updates are reported by advocates in court, not by the court.')).toBeTruthy();
-  });
-});

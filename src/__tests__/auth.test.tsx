@@ -12,6 +12,9 @@ import AdvocateLayout from '@/app/advocate/_layout';
 import AdvocateSettingsScreen from '@/app/advocate/settings';
 import ClientLayout from '@/app/client/_layout';
 import ClientSettingsScreen from '@/app/client/settings';
+import { SectionStack } from '@/navigation/SectionStack';
+import AdvocateSignInSettings from '@/app/advocate/settings/sign-in';
+import ClientProfileSettings from '@/app/client/settings/profile';
 import Index from '@/app/index';
 import type { AuthUser, TokenSession } from '@/features/auth/types';
 import { setAuthToken } from '@/lib/api/client';
@@ -38,10 +41,14 @@ function routes(root: () => React.JSX.Element) {
     '(auth)/forgot-password': ForgotPasswordScreen,
     'advocate/_layout': AdvocateLayout,
     'advocate/index': () => <Text>advocate-home</Text>,
-    'advocate/settings': AdvocateSettingsScreen,
+    'advocate/settings/_layout': SectionStack,
+    'advocate/settings/index': AdvocateSettingsScreen,
+    'advocate/settings/sign-in': AdvocateSignInSettings,
     'client/_layout': ClientLayout,
     'client/index': () => <Text>client-home</Text>,
-    'client/settings': ClientSettingsScreen,
+    'client/settings/_layout': SectionStack,
+    'client/settings/index': ClientSettingsScreen,
+    'client/settings/profile': ClientProfileSettings,
   };
 }
 
@@ -239,6 +246,7 @@ describe('account settings', () => {
     await renderRouter(routes(rootLayoutFor(makeUser(['advocate']))), { initialUrl: '/advocate/settings' });
 
     expect(screen.getByTestId('verification-status')).toHaveTextContent('Not verified');
+    await fireEvent.press(screen.getByTestId('more-sign-in'));
     expect(await screen.findByText('Old tablet')).toBeTruthy();
     expect(screen.getByText('This device')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign out Old tablet' })).toBeTruthy();
@@ -247,11 +255,11 @@ describe('account settings', () => {
   it('saves the language choice to the profile', async () => {
     const user = makeUser(['client']);
     const fetchMock = mockApi({ 'GET /account/devices': ok([]), 'PATCH /account/profile': ok({ ...user, locale: 'hi' }) });
-    await renderRouter(routes(rootLayoutFor(user)), { initialUrl: '/client/settings' });
+    await renderRouter(routes(rootLayoutFor(user)), { initialUrl: '/client/settings/profile' });
 
     await fireEvent.press(screen.getByTestId('locale-hi'));
     await waitFor(() => expect(requestBody(fetchMock, '/account/profile')).toEqual({ locale: 'hi' }));
-    expect((await screen.findAllByText('सेटिंग्स')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('प्रोफ़ाइल')).length).toBeGreaterThan(0);
   });
 
   it('tells a Super Admin to use the web panel', async () => {

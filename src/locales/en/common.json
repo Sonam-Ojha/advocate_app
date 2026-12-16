@@ -435,6 +435,16 @@
       "title": "Add a note to which case?",
       "description": "Pick a recent case, or open the case list.",
       "allCases": "All cases"
+    },
+    "stats": {
+      "cases": "Total cases",
+      "casesActive": "{{count}} active",
+      "hearings": "Hearings this week",
+      "hearingsToday": "{{count}} today",
+      "clients": "Clients",
+      "clientsPortal": "{{count}} on the app",
+      "tasks": "Open tasks",
+      "tasksDueToday": "{{count}} due today"
     }
   },
   "errors": {
@@ -641,7 +651,9 @@
       "noCases": "Create a case for this client to see it here.",
       "archiveConfirm": "Archive this client? Their client portal access ends; their cases stay.",
       "restoreConfirm": "Restore this client?",
-      "archivedNotice": "This client is archived. Restore the client to edit details, add cases or send an invitation."
+      "archivedNotice": "This client is archived. Restore the client to edit details, add cases or send an invitation.",
+      "count_one": "{{count}} client",
+      "count_other": "{{count}} clients"
     },
     "invite": {
       "title": "Client portal",
@@ -745,7 +757,10 @@
       "restoreConfirm": "Restore this case?",
       "archivedNotice": "This case is archived and hidden from the client portal. Restore it to make changes.",
       "detailSections": "Case sections",
-      "nextHearingHint": "Moves the next scheduled hearing (or schedules one); clearing it cancels that hearing."
+      "nextHearingHint": "Moves the next scheduled hearing (or schedules one); clearing it cancels that hearing.",
+      "count_one": "{{count}} case",
+      "count_other": "{{count}} cases",
+      "showArchived": "Show archived"
     },
     "notes": {
       "title": "Notes",
@@ -3488,7 +3503,19 @@
     },
     "more": {
       "groups": "Groups",
-      "helpAndAccount": "Help and account"
+      "sections": {
+        "account": "Account",
+        "practice": "Practice",
+        "cases": "Your case",
+        "communication": "Messages and alerts",
+        "app": "App settings",
+        "help": "Help and support",
+        "privacy": "Privacy"
+      },
+      "items": {
+        "signIn": "Password and devices",
+        "notificationSettings": "Notification settings"
+      }
     }
   },
   "chat": {
@@ -3813,6 +3840,14 @@
       "blocked": "Blocked people",
       "noBlocked": "You have not blocked anyone.",
       "unblock": "Unblock"
+    },
+    "hero": {
+      "unreadFrom_one": "{{count}} unread from {{name}}",
+      "unreadFrom_other": "{{count}} unread from {{name}}",
+      "unreadChats_one": "{{count}} unread chat",
+      "unreadChats_other": "{{count}} unread chats",
+      "caughtUp": "You're all caught up",
+      "community": "Talk with fellow advocates"
     }
   },
   "community": {
@@ -4109,7 +4144,7 @@
         },
         "find": {
           "title": "Find anything fast",
-          "body": "Search from the top bar, and arrange your dashboard the way you work."
+          "body": "Search for cases, clients and documents from the top bar."
         }
       },
       "client": {
@@ -4131,42 +4166,8 @@
         }
       }
     },
-    "checklist": {
-      "title": "Getting started",
-      "description": "A few steps to set up your workspace. Each opens the real screen.",
-      "allDone": "Everything is set up. Well done!",
-      "progress": "{{done}} of {{total}} done",
-      "finish": "Finish",
-      "continue": "Next step",
-      "hide": "Hide checklist"
-    },
-    "steps": {
-      "advocate": {
-        "welcome": "Read the welcome",
-        "profile": "Complete your profile",
-        "dashboard_tour": "Look around the dashboard",
-        "first_client": "Add your first client",
-        "first_case": "Create your first case",
-        "first_hearing": "Schedule a hearing",
-        "first_document": "Upload a document",
-        "ai_intro": "Try the Legal AI assistant",
-        "chat_intro": "Open chat",
-        "notification_settings": "Choose your notifications"
-      },
-      "client": {
-        "profile": "Complete your profile",
-        "case_access": "Open your cases",
-        "hearing_info": "Check your next hearing",
-        "advocate_chat": "Message your advocate",
-        "documents_notifications": "See shared documents"
-      }
-    },
     "tips": {
       "gotIt": "Got it",
-      "customize": {
-        "title": "Make it yours",
-        "body": "Tap Customize to show, hide and reorder widgets and quick actions."
-      },
       "search": {
         "title": "Search everything",
         "body": "Use the magnifier at the top to find cases, people, documents and more."
@@ -4252,11 +4253,9 @@
       }
     },
     "onboarding": {
-      "title": "Introduction and checklist",
-      "description": "See the introduction again or bring back the getting-started checklist.",
+      "title": "Introduction",
+      "description": "See the introduction again.",
       "replay": "Replay the introduction",
-      "resume": "Show the checklist again",
-      "resumed": "The checklist is back on your dashboard.",
       "failed": "Could not update. Check your connection and try again."
     },
     "guidelines": {

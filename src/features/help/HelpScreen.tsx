@@ -4,7 +4,7 @@
  * replaying or resuming the onboarding. Phase 16: support tickets and feedback inside the app.
  */
 import { Link, router, Stack } from 'expo-router';
-import { ChevronDown, ChevronUp, CircleHelp, Lightbulb, LifeBuoy, Mail, PlayCircle, RotateCcw, ShieldCheck } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, CircleHelp, Lightbulb, LifeBuoy, Mail, PlayCircle, ShieldCheck } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,7 +17,7 @@ import { useBranding } from '@/features/branding/context';
 import { requestIntroReplay } from '@/features/onboarding/steps';
 import { Section } from '@/features/practice/components';
 import { feedbackRoutes } from '@/features/feedback/routes';
-import { useOnboardingAction, usePreferences } from '@/features/preferences/queries';
+import { useOnboardingAction } from '@/features/preferences/queries';
 import { roleOf, shellRoutes } from '@/features/shell/routes';
 import { supportRoutes } from '@/features/support/routes';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
@@ -65,11 +65,9 @@ export function HelpScreen() {
   const { supportEmail, appName } = useBranding();
   const layout = useDeviceLayout();
   const toast = useToast();
-  const preferences = usePreferences();
   const onboarding = useOnboardingAction();
   const role = roleOf(user);
   if (!role) return null;
-  const state = preferences.data?.onboarding;
 
   const replay = () => {
     onboarding.mutate(
@@ -84,18 +82,6 @@ export function HelpScreen() {
     );
   };
 
-  const resume = () => {
-    onboarding.mutate(
-      { action: 'resume' },
-      {
-        onSuccess: () => {
-          toast.show({ message: t('help.onboarding.resumed'), tone: 'success' });
-          router.navigate(shellRoutes(role).home);
-        },
-        onError: () => toast.show({ message: t('help.onboarding.failed'), tone: 'danger' }),
-      },
-    );
-  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['left', 'right', 'bottom']} testID="help-screen">
@@ -111,9 +97,6 @@ export function HelpScreen() {
           </Section>
 
           <Section title={t('help.onboarding.title')} description={t('help.onboarding.description')} testID="help-onboarding">
-            {state?.dismissed_at && !state.completed_at ? (
-              <Button title={t('help.onboarding.resume')} icon={RotateCcw} variant="secondary" onPress={resume} loading={onboarding.isPending} testID="help-resume" />
-            ) : null}
             <Button title={t('help.onboarding.replay')} icon={PlayCircle} onPress={replay} loading={onboarding.isPending} testID="help-replay" />
           </Section>
 

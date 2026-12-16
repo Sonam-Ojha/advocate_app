@@ -329,9 +329,9 @@ describe('subscription screen', () => {
     billingApi(access());
     await open('/advocate/settings', advocate(access()));
 
-    const section = await screen.findByTestId('subscription-section');
-    expect(within(section).getByText('Active')).toBeTruthy();
-    await fireEvent.press(within(section).getByTestId('open-subscription'));
+    const row = await screen.findByTestId('more-subscription');
+    expect(await within(row).findByText('Active')).toBeTruthy();
+    await fireEvent.press(row);
     expect(await screen.findByTestId('subscription-screen')).toBeTruthy();
     expect(screen).toHavePathname('/advocate/settings/subscription');
 

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
@@ -127,47 +127,18 @@ describe('first-run introduction', () => {
   it('is not shown again once seen', async () => {
     mockApi({ 'GET /dashboard/advocate': ok(dashboard()), 'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro'] }))) });
     await renderRouter(routes(), { initialUrl: '/advocate' });
-    await screen.findByTestId('onboarding-checklist');
+    await screen.findByTestId('coach-search');
     expect(screen.queryByTestId('onboarding-intro')).toBeNull();
   });
 });
 
 describe('getting-started checklist', () => {
-  it('shows progress and opens the real screen of an action step', async () => {
-    const api = mockApi({ 'GET /dashboard/advocate': ok(dashboard()), 'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro'] }))) });
+  it('is not shown on the dashboard', async () => {
+    mockApi({ 'GET /dashboard/advocate': ok(dashboard()), 'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro'] }))) });
     await renderRouter(routes(), { initialUrl: '/advocate' });
-    const list = await screen.findByTestId('onboarding-checklist');
-    expect(within(list).getByText('1 of 3 done')).toBeTruthy();
-    expect(screen.getByTestId('onboarding-progress').props.accessibilityValue).toMatchObject({ now: 1, max: 3 });
-
-    await fireEvent.press(screen.getByTestId('onboarding-step-first_case'));
-    expect(screen).toHavePathname('/advocate/cases/new');
-    // An action step is finished by the action itself, never marked by the app.
-    expect(patches(api)).toEqual([]);
-  });
-
-  it('marks a "seen" step when it is opened', async () => {
-    const api = mockApi({
-      'GET /dashboard/advocate': ok(dashboard()),
-      'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro'] }))),
-      'PATCH /account/onboarding': ok(prefs(onboarding({ seen_tips: ['intro', 'ai_intro'] }))),
-    });
-    await renderRouter(routes(), { initialUrl: '/advocate' });
-    await fireEvent.press(await screen.findByTestId('onboarding-step-ai_intro'));
-    await waitFor(() => expect(patches(api)).toEqual([{ action: 'seen', tip: 'ai_intro' }]));
-    expect(screen).toHavePathname('/advocate/settings/ai');
-  });
-
-  it('can be hidden', async () => {
-    const api = mockApi({
-      'GET /dashboard/advocate': ok(dashboard()),
-      'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro'] }))),
-      'PATCH /account/onboarding': ok(prefs(onboarding({ seen_tips: ['intro'], dismissed_at: '2026-12-11T10:00:00+00:00' }))),
-    });
-    await renderRouter(routes(), { initialUrl: '/advocate' });
-    await fireEvent.press(await screen.findByTestId('onboarding-dismiss'));
-    await waitFor(() => expect(screen.queryByTestId('onboarding-checklist')).toBeNull());
-    expect(patches(api)).toEqual([{ action: 'dismiss' }]);
+    await screen.findByTestId('advocate-dashboard');
+    expect(screen.queryByText('Getting started')).toBeNull();
+    expect(screen.queryByText('Hide checklist')).toBeNull();
   });
 });
 

@@ -392,7 +392,7 @@ describe('practice selection', () => {
 
     // Settings: the switcher (two practices) and the way to Chambers.
     const switcher = await screen.findByTestId('practice-switcher');
-    expect(screen.getByTestId('open-chambers')).toBeTruthy();
+    expect(screen.getByTestId('more-chambers')).toBeTruthy();
     expect(within(switcher).getByRole('radio', { name: 'Asha Verma (independent)' }).props.accessibilityState.checked).toBe(true);
     // Requests before the switch name no practice (the API uses the default one).
     expect(calls(mock, 'GET', '/practices').every((call) => headerOf(call, 'X-Practice') === null)).toBe(true);
@@ -430,7 +430,7 @@ describe('practice selection', () => {
       return undefined;
     });
     await open('/advocate');
-    expect(await screen.findByTestId('widget-chambers')).toBeTruthy();
+    expect(await screen.findByTestId('dashboard-stats')).toBeTruthy();
     expect(screen.queryByTestId('practice-switcher')).toBeNull();
   });
 
@@ -561,7 +561,7 @@ describe('chambers home', () => {
   it('opens Chambers from Settings', async () => {
     mockApi();
     await open('/advocate/settings');
-    await fireEvent.press(await screen.findByTestId('open-chambers'));
+    await fireEvent.press(await screen.findByTestId('more-chambers'));
     expect(await screen.findByTestId('chambers-screen')).toBeTruthy();
     expect(screen).toHavePathname('/advocate/settings/chambers');
   });
@@ -942,39 +942,9 @@ describe('assignment', () => {
   });
 });
 
-// ── Dashboard widget ─────────────────────────────────────────────────────
+// ── Dashboard ─────────────────────────────────────────────────────
 
-describe('dashboard chambers widget', () => {
-  it('shows invitations to answer, memberships and the current chamber’s workload', async () => {
-    setSelectedPractice('ch-1');
-    const mock = mockApi(({ method, path }) => {
-      if (method === 'GET' && path === '/dashboard/advocate') {
-        return ok(
-          dashboard('Verma Chambers', {
-            invitations: [{ uuid: 'inv-1', chamber: { uuid: 'ch-9', name: 'Mishra Chambers' }, role: 'junior_advocate', expires_at: '2026-12-15T10:00:00+00:00' }],
-            memberships: [{ uuid: 'ch-1', name: 'Verma Chambers', role: 'owner' }],
-            current: { uuid: 'ch-1', name: 'Verma Chambers', members: 3, pending_invitations: 1, workload },
-          }),
-        );
-      }
-      if (method === 'POST' && path === '/chamber-invitations/inv-1/accept') return ok({ practice: chamberPractice({ uuid: 'ch-9' }) });
-      return undefined;
-    });
-    await open('/advocate');
-
-    const widget = within(await screen.findByTestId('widget-chambers'));
-    expect(widget.getByText('1 invitation waiting')).toBeTruthy();
-    expect(widget.getByText('Mishra Chambers')).toBeTruthy();
-    expect(widget.getByTestId('membership-ch-1')).toBeTruthy();
-    expect(widget.getByTestId('workload-u-2')).toBeTruthy();
-    expect(widget.getByTestId('stat-current-members')).toHaveTextContent(/3/);
-
-    const before = calls(mock, 'GET', '/dashboard/advocate').length;
-    await fireEvent.press(widget.getByTestId('accept-inv-1'));
-    await waitFor(() => expect(calls(mock, 'POST', '/chamber-invitations/inv-1/accept')).toHaveLength(1));
-    await waitFor(() => expect(calls(mock, 'GET', '/dashboard/advocate').length).toBeGreaterThan(before));
-  });
-
+describe('dashboard in a chamber', () => {
   it('hides quick actions the user may not use in the selected practice', async () => {
     setSelectedPractice('ch-1');
     mockApi(({ method, path }) => {
@@ -983,11 +953,11 @@ describe('dashboard chambers widget', () => {
       return undefined;
     });
     await open('/advocate');
-    expect(await screen.findByTestId('widget-chambers')).toBeTruthy();
+    expect(await screen.findByTestId('dashboard-stats')).toBeTruthy();
     await waitFor(() => expect(screen.queryByTestId('action-new_case')).toBeNull());
     expect(screen.getByTestId('action-schedule_hearing')).toBeTruthy();
     expect(screen.getByTestId('action-upload_document')).toBeTruthy();
-    expect(within(screen.getByTestId('widget-chambers')).getByText(/not in a chamber yet/)).toBeTruthy();
+    expect(screen.queryByTestId('widget-chambers')).toBeNull();
   });
 });
 

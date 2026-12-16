@@ -1,17 +1,11 @@
 import { Link, type Href } from 'expo-router';
 import {
-  BellOff,
-  Bell,
   CalendarPlus,
-  CheckCheck,
-  Circle,
-  CircleCheck,
   Clock,
   FolderPlus,
   ListPlus,
   Sparkles,
   Upload,
-  UserCheck,
   MessageSquarePlus,
   UserCog,
   UserPlus,
@@ -23,19 +17,20 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type DimensionValue, type PressableProps } from 'react-native';
+import { Pressable, StyleSheet, View, type PressableProps, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
 import { Text } from '@/components/Text';
-import { Badge, Button, Card, IconTile, Notice, SkeletonDashboard, type Tone } from '@/components/ui';
+import { Badge, Card, IconTile, SkeletonDashboard, type Tone } from '@/components/ui';
 import { ErrorState, loadErrorKind, serverMessage } from '@/components/ui/States';
 import { tokens } from '@/theme/tokens';
 
-import { formatDateTime } from './format';
-import { useMarkAllNotificationsRead } from './queries';
-import type { AccountSetupData, NotificationsData, QuickAction, QuickActionKey, Widget } from './types';
+import type { QuickAction, QuickActionKey, Widget } from './types';
+import { softTone } from '@/components/ui/tones';
 import { themedStyles } from '@/theme/themedStyles';
+
+import { solidTone } from './StatTiles';
 
 const c = tokens.color;
 
@@ -118,125 +113,6 @@ export function ModuleWidgetCard<T = Record<string, unknown>>({
   );
 }
 
-/** Latest account notifications (real data) with "Mark all as read". */
-export function NotificationsWidget({ widget }: { widget: Widget<NotificationsData> }) {
-  const { t, i18n } = useTranslation();
-  const markAll = useMarkAllNotificationsRead();
-  const data = widget.status === 'ready' ? widget.data : { unread_count: 0, items: [] };
-  const unread = data.unread_count;
-
-  return (
-    <DashboardWidget
-      icon={Bell}
-      title={t('dashboard.notifications.title')}
-      description={unread > 0 ? t('dashboard.notifications.unread', { count: unread }) : t('dashboard.notifications.description')}
-      action={
-        unread > 0 ? (
-          <Button
-            title={t('dashboard.notifications.markAllRead')}
-            variant="ghost"
-            size="sm"
-            icon={CheckCheck}
-            loading={markAll.isPending}
-            onPress={() => markAll.mutate()}
-            style={styles.alignStart}
-          />
-        ) : null
-      }
-      testID="widget-notifications"
-    >
-      {markAll.isError ? <Notice tone="danger" message={t('errors.genericBody')} /> : null}
-      {data.items.length === 0 ? (
-        <View style={styles.emptyList}>
-          <BellOff size={20} color={c.muted} />
-          <Text variant="label">{t('dashboard.notifications.empty')}</Text>
-          <Text variant="small" style={styles.center}>
-            {t('dashboard.notifications.emptyBody')}
-          </Text>
-        </View>
-      ) : (
-        <View>
-          {data.items.map((item, index) => (
-            <View
-              key={item.id}
-              style={[styles.notification, index > 0 && styles.divider]}
-              accessible
-              accessibilityLabel={`${item.read ? '' : `${t('dashboard.notifications.unreadLabel')}: `}${item.title}. ${item.body}`}
-              testID={`notification-${item.id}`}
-            >
-              <View style={[styles.dot, !item.read && styles.dotUnread]} />
-              <View style={styles.flex}>
-                <Text variant="label" weight={item.read ? 'medium' : 'semibold'}>
-                  {item.title}
-                </Text>
-                {item.body ? <Text variant="small">{item.body}</Text> : null}
-                {item.created_at ? <Text variant="caption">{formatDateTime(item.created_at, i18n.language)}</Text> : null}
-              </View>
-            </View>
-          ))}
-        </View>
-      )}
-    </DashboardWidget>
-  );
-}
-
-/** Account setup checklist built from the user's real profile, linking to Settings. */
-export function AccountSetupWidget({ widget, settingsHref }: { widget: Widget<AccountSetupData>; settingsHref: Href }) {
-  const { t } = useTranslation();
-  if (widget.status !== 'ready') return null;
-  const { completed, total, items } = widget.data;
-  const percent = total === 0 ? 100 : Math.round((completed / total) * 100);
-  const progress = t('dashboard.setup.progress', { completed, total });
-
-  return (
-    <DashboardWidget
-      icon={UserCheck}
-      tone="success"
-      title={t('dashboard.setup.title')}
-      description={t('dashboard.setup.description')}
-      testID="widget-account-setup"
-    >
-      <View style={styles.progressRow}>
-        <Text variant="label">{progress}</Text>
-        <Text variant="small">{percent}%</Text>
-      </View>
-      <View
-        style={styles.track}
-        accessibilityRole="progressbar"
-        accessibilityLabel={t('dashboard.setup.title')}
-        accessibilityValue={{ min: 0, max: total, now: completed, text: progress }}
-        testID="setup-progress"
-      >
-        <View style={[styles.fill, { width: `${percent}%` }]} />
-      </View>
-      <View style={styles.checklist}>
-        {items.map((item) => (
-          <View
-            key={item.key}
-            style={styles.checkItem}
-            accessible
-            accessibilityLabel={`${t(`dashboard.setup.items.${item.key}`)} (${item.done ? t('dashboard.setup.done') : t('dashboard.setup.todo')})`}
-          >
-            {item.done ? <CircleCheck size={18} color={c.successStrong} /> : <Circle size={18} color={c.muted} />}
-            <Text variant="small" tone={item.done ? 'muted' : 'default'} style={styles.flex}>
-              {t(`dashboard.setup.items.${item.key}`)}
-            </Text>
-          </View>
-        ))}
-      </View>
-      {completed < total ? (
-        <Link href={settingsHref} asChild>
-          <Button title={t('dashboard.setup.open')} variant="secondary" size="sm" style={styles.alignStart} />
-        </Link>
-      ) : (
-        <Text variant="label" tone="success">
-          {t('dashboard.setup.complete')}
-        </Text>
-      )}
-    </DashboardWidget>
-  );
-}
-
 const ACTION_ICONS: Record<QuickActionKey, LucideIcon> = {
   add_task: ListPlus,
   edit_profile: UserCog,
@@ -251,6 +127,23 @@ const ACTION_ICONS: Record<QuickActionKey, LucideIcon> = {
   record_expense: TrendingDown,
   record_payment: IndianRupee,
   create_reminder: AlarmClock,
+};
+
+/** Colour of each quick link (soft tile, strong icon box). */
+const ACTION_TONES: Partial<Record<QuickActionKey, Tone>> = {
+  new_case: 'primary',
+  add_client: 'success',
+  schedule_hearing: 'warning',
+  add_task: 'accent',
+  upload_document: 'danger',
+  ask_legal_ai: 'primary',
+  record_income: 'success',
+  record_expense: 'danger',
+  record_payment: 'success',
+  create_reminder: 'warning',
+  add_case_note: 'accent',
+  new_message: 'primary',
+  edit_profile: 'accent',
 };
 
 /** Short reason on a disabled tile: the server's reason, or "Later phase" for a module not built yet. */
@@ -281,7 +174,8 @@ export function QuickActions({
   perRow: 2 | 3;
 }) {
   const { t } = useTranslation();
-  const width: DimensionValue = perRow === 3 ? '31.5%' : '48%';
+  // flexBasis + flexGrow so exactly `perRow` tiles share a row whatever the gap (a fixed % width plus the gap overflowed).
+  const width: ViewStyle = { flexBasis: perRow === 3 ? '28%' : '40%', flexGrow: 1 };
 
   return (
     <Card padding="lg" testID="quick-actions">
@@ -297,20 +191,21 @@ export function QuickActions({
           const label = t(`dashboard.quickActions.${action.key}`);
           const href = routes[action.key];
           const handler = handlers[action.key];
+          const tone = ACTION_TONES[action.key] ?? 'primary';
           if (action.available && handler) {
             return (
-              <LinkTile key={action.key} accessibilityRole="button" accessibilityLabel={label} width={width} onPress={handler} testID={`action-${action.key}`}>
-                <IconTile icon={Icon} size="sm" />
-                <Text variant="label">{label}</Text>
+              <LinkTile key={action.key} accessibilityRole="button" accessibilityLabel={label} width={width} tone={tone} onPress={handler} testID={`action-${action.key}`}>
+                <ActionIcon icon={Icon} tone={tone} />
+                <Text variant="label" weight="semibold">{label}</Text>
               </LinkTile>
             );
           }
           if (action.available && href) {
             return (
               <Link key={action.key} href={href} asChild>
-                <LinkTile accessibilityRole="link" accessibilityLabel={label} width={width} testID={`action-${action.key}`}>
-                  <IconTile icon={Icon} size="sm" />
-                  <Text variant="label">{label}</Text>
+                <LinkTile accessibilityRole="link" accessibilityLabel={label} width={width} tone={tone} testID={`action-${action.key}`}>
+                  <ActionIcon icon={Icon} tone={tone} />
+                  <Text variant="label" weight="semibold">{label}</Text>
                 </LinkTile>
               </Link>
             );
@@ -318,7 +213,7 @@ export function QuickActions({
           return (
             <View
               key={action.key}
-              style={[styles.tile, styles.tileDisabled, { width }]}
+              style={[styles.tile, styles.tileDisabled, width]}
               accessible
               accessibilityRole="button"
               // aria-disabled works on native and in react-native-web (which ignores accessibilityState on a View).
@@ -344,8 +239,22 @@ export function QuickActions({
  * (like `Button`), because on the web `Link asChild` drops a style function
  * passed to the child, which left the tile unstyled.
  */
-function LinkTile({ width, style: _linkStyle, ...props }: PressableProps & { width: DimensionValue }) {
-  return <Pressable {...props} style={({ pressed }) => [styles.tile, { width }, pressed && styles.tilePressed]} />;
+function LinkTile({ width, tone, style: _linkStyle, ...props }: PressableProps & { width: ViewStyle; tone: Tone }) {
+  return (
+    <Pressable
+      {...props}
+      style={({ pressed }) => [styles.tile, styles.tileColour, width, { backgroundColor: softTone[tone].background }, pressed && styles.tilePressed]}
+    />
+  );
+}
+
+/** White icon on the tone's strong colour. */
+function ActionIcon({ icon: Icon, tone }: { icon: LucideIcon; tone: Tone }) {
+  return (
+    <View style={[styles.actionIcon, { backgroundColor: solidTone(tone) }]}>
+      <Icon size={18} color={c.surface} />
+    </View>
+  );
 }
 
 export function DashboardLoading() {
@@ -393,7 +302,6 @@ const styles = themedStyles(() => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm + 4 },
   headerText: { flex: 1, gap: tokens.space.xxs },
   flex: { flex: 1 },
-  center: { textAlign: 'center' },
   alignStart: { alignSelf: 'flex-start' },
   unavailable: {
     gap: tokens.space.sm,
@@ -404,16 +312,7 @@ const styles = themedStyles(() => StyleSheet.create({
     borderColor: c.border,
     backgroundColor: c.background,
   },
-  emptyList: { alignItems: 'center', gap: tokens.space.xs, paddingVertical: tokens.space.md },
-  notification: { flexDirection: 'row', gap: tokens.space.sm + 4, paddingVertical: tokens.space.sm + 4 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
-  dot: { width: 8, height: 8, borderRadius: tokens.radius.pill, marginTop: 6 },
-  dotUnread: { backgroundColor: c.primary },
-  progressRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  track: { height: 8, borderRadius: tokens.radius.pill, backgroundColor: c.surfaceMuted, overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: tokens.radius.pill, backgroundColor: c.success },
-  checklist: { gap: tokens.space.sm + 2 },
-  checkItem: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 2 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm + 4 },
   tile: {
     gap: tokens.space.sm,
@@ -424,7 +323,9 @@ const styles = themedStyles(() => StyleSheet.create({
     borderColor: c.border,
     backgroundColor: c.surface,
   },
-  tilePressed: { backgroundColor: c.primarySoft, borderColor: c.primary },
+  tilePressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  tileColour: { borderWidth: 0, borderRadius: 16, boxShadow: tokens.shadow.card },
+  actionIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileDisabled: { borderStyle: 'dashed', backgroundColor: c.background },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.md },
   column: { gap: tokens.space.md },

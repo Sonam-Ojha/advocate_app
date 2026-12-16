@@ -6,25 +6,13 @@ import type { AdvocateWidgetKey, ClientWidgetKey, DashboardWidgetPreference } fr
 
 /** Registry order (used until the preferences have loaded, or when they cannot be loaded). */
 export const ADVOCATE_WIDGETS: AdvocateWidgetKey[] = [
-  'today_hearings',
   'upcoming_hearings',
   'active_cases',
-  'pending_tasks',
-  'recent_clients',
-  'court_tracker',
-  'income_summary',
-  'expense_summary',
   'pending_fees',
-  'recent_documents',
-  'unread_messages',
-  'notifications',
   'quick_actions',
-  'ai_shortcuts',
-  'chambers',
-  'account_setup',
 ];
 
-export const CLIENT_WIDGETS: ClientWidgetKey[] = ['next_hearing', 'my_cases', 'case_status', 'my_advocate', 'shared_documents', 'my_fees', 'unread_messages', 'notifications', 'account_setup'];
+export const CLIENT_WIDGETS: ClientWidgetKey[] = ['next_hearing', 'my_cases', 'case_status', 'my_advocate', 'shared_documents', 'my_fees'];
 
 /**
  * The layout to draw now that the dashboard is not customizable (owner rule 2026-12-16): every known widget, visible, in

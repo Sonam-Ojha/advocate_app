@@ -2,9 +2,9 @@ import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/te
 import { Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
-import AdvocateSettingsScreen from '@/app/advocate/settings';
+import AdvocateSettingsScreen from '@/app/advocate/settings/notification-settings';
 import ClientLayout from '@/app/client/_layout';
-import ClientSettingsScreen from '@/app/client/settings';
+import ClientSettingsScreen from '@/app/client/settings/notification-settings';
 import type { AuthUser } from '@/features/auth/types';
 import type { ReminderSettingsData } from '@/features/hearings/types';
 import type { NotificationDelivery, NotificationPreferences } from '@/features/notifications/types';

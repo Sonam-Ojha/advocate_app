@@ -2,29 +2,30 @@
  * Chat home (Phase 14): Chats / Groups / Community for advocates (clients: chats only), search
  * (conversations and messages), filters, inbox rows with unread badges, skeletons, empty states,
  * pull to refresh and pages. On tablets the list and the open conversation sit side by side.
- * The "New chat" (or "New group" / "New post") button floats above the Legal AI button.
+ * The "New chat" (or "New group" / "New post") button floats at the bottom right.
  */
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Compass, Inbox, MailPlus, MessageSquarePlus, MessagesSquare, PenSquare, SearchX, Settings2, UsersRound } from 'lucide-react-native';
-import { useCallback, useEffect, useState } from 'react';
+import { Compass, Inbox, MailPlus, MessageSquarePlus, MessagesSquare, PenSquare, Plus, SearchX, Settings2, UsersRound } from 'lucide-react-native';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Badge, Button, Card, EmptyState, Notice, SegmentedControl, TextField } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Notice, SearchBar, SegmentedControl } from '@/components/ui';
 import { LoadState } from '@/components/ui/States';
 import { communityRoutes } from '@/features/community/routes';
 import { CommunityFeed } from '@/features/community/screens/CommunityFeed';
-import { ChoiceChips, Pager } from '@/features/practice/components';
+import { Pager } from '@/features/practice/components';
 import { useDebouncedValue, usePage } from '@/features/practice/hooks';
-import { clearScreenAction, fabClearance, setScreenAction } from '@/features/shell/fab';
-import { NotificationBell, SearchButton } from '@/features/shell/HeaderButtons';
+import { bottomBarHeight } from '@/features/shell/fab';
 import { usePublicConfig } from '@/features/system/queries';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { tokens } from '@/theme/tokens';
 
+import { ChatHero, HeroPills, HeroSearch, type HeroTab } from '../ChatHero';
 import { ConversationRow, SkeletonRows } from '../components';
 import { previewText } from '../format';
 import { markDelivered, sendHeartbeat, useGroupInvitations, useInbox, useMessageSearch } from '../queries';
@@ -77,22 +78,24 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
     void sendHeartbeat();
   }, []);
 
-  // The floating action of this screen, above the Legal AI button (phones; tablets show a header button).
+  // The "+" of the hero: a new chat, group or post (tablets: a button in the list header).
+  const action = useMemo(
+    () =>
+      section === 'community'
+        ? { label: t('community.newPost'), icon: PenSquare, href: communityRoutes.newPost }
+        : section === 'groups'
+          ? { label: t('chat.groups.new'), icon: UsersRound, href: routes.newGroup }
+          : { label: t('chat.newChat'), icon: Plus, href: routes.newChat },
+    [section, t, routes.newChat, routes.newGroup],
+  );
+  const insets = useSafeAreaInsets();
+  // Light status bar text over the dark hero while this screen is in front (phones).
   useFocusEffect(
     useCallback(() => {
-      if (split) {
-        clearScreenAction('chat-home');
-        return undefined;
-      }
-      const action =
-        section === 'community'
-          ? { label: t('community.newPost'), icon: PenSquare, onPress: () => router.push(communityRoutes.newPost) }
-          : section === 'groups'
-            ? { label: t('chat.groups.new'), icon: UsersRound, onPress: () => router.push(routes.newGroup) }
-            : { label: t('chat.newChat'), icon: MessageSquarePlus, onPress: () => router.push(routes.newChat) };
-      setScreenAction({ key: 'chat-home', ...action });
-      return () => clearScreenAction('chat-home');
-    }, [section, split, t, routes.newChat, routes.newGroup]),
+      if (split) return undefined;
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('auto');
+    }, [split]),
   );
 
   const changeSection = (next: ChatSection) => {
@@ -111,22 +114,43 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
   const messagingOff = config.data?.features?.messaging === false;
   const communityOff = config.data?.features?.community === false;
 
+  const sectionTabs: HeroTab<ChatSection>[] =
+    role === 'advocate'
+      ? [
+          { value: 'chats', label: t('chat.sections.chats') },
+          { value: 'groups', label: t('chat.sections.groups') },
+          { value: 'community', label: t('chat.sections.community') },
+        ]
+      : [];
+
+  // Tablets: the section switch above the list.
   const sections =
     role === 'advocate' ? (
       <SegmentedControl<ChatSection>
         label={t('chat.sections.label')}
         value={section}
         onChange={changeSection}
-        options={[
-          { value: 'chats', label: t('chat.sections.chats') },
-          { value: 'groups', label: t('chat.sections.groups') },
-          { value: 'community', label: t('chat.sections.community') },
-        ]}
+        options={sectionTabs}
         testID="chat-sections"
-        // Full labels in the narrow tablet list pane and in Hindi (equal shares cut "Community").
         scrollable
       />
     ) : null;
+
+  const renderHero = (subtitle: string | undefined, below?: ReactNode) => (
+    <ChatHero<ChatSection>
+      tabs={sectionTabs}
+      tab={section}
+      onTab={changeSection}
+      title={t(`chat.sections.${section}`)}
+      subtitle={subtitle}
+      actionLabel={action.label}
+      actionIcon={action.icon}
+      onAction={() => router.push(action.href)}
+      onSettings={section === 'community' ? undefined : () => router.push(routes.settings)}
+    >
+      {below}
+    </ChatHero>
+  );
 
   const open = (uuid: string) => {
     if (split) setSelected(uuid);
@@ -185,33 +209,24 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={['left', 'right']} testID="chat-home">
-      <Stack.Screen
-        options={{
-          title: t('chat.title'),
-          headerRight: () => (
-            <View style={styles.headerRight}>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('chat.settings.title')} onPress={() => router.push(routes.settings)} hitSlop={8} style={styles.headerIcon} testID="open-chat-settings">
-                <Settings2 size={22} color={c.foreground} />
-              </Pressable>
-              <SearchButton />
-              <NotificationBell />
-            </View>
-          ),
-        }}
-      />
+    <View style={styles.safe} testID="chat-home">
+      <Stack.Screen options={{ title: t('chat.title'), headerShown: false }} />
       <ScrollView
-        contentContainerStyle={[styles.pad, { paddingBottom: fabClearance(role === 'advocate' ? 2 : 1) }]}
+        contentContainerStyle={{ paddingBottom: bottomBarHeight(insets.bottom) + tokens.space.lg }}
         keyboardShouldPersistTaps="handled"
         refreshControl={refreshControl}
         testID="chat-scroll"
       >
-        <View style={[styles.column, { maxWidth: layout.contentMaxWidth }]}>
-          {sections}
-          {list}
-        </View>
+        {section === 'community' ? (
+          <>
+            {renderHero(t('chat.hero.community'))}
+            <View style={[styles.body, { maxWidth: layout.contentMaxWidth }]}>{list}</View>
+          </>
+        ) : (
+          <InboxList role={role} section={section} selected={null} onOpen={open} split={false} renderHero={renderHero} />
+        )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -222,12 +237,15 @@ function InboxList({
   selected,
   onOpen,
   split,
+  renderHero,
 }: {
   role: ChatRole;
   section: ChatSection;
   selected: string | null;
   onOpen: (uuid: string) => void;
   split: boolean;
+  /** Phones: the search and the filters go into the dark hero, the rows sit on the page. */
+  renderHero?: (subtitle: string | undefined, below: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
   const routes = chatRoutes(role);
@@ -244,25 +262,138 @@ function InboxList({
   const filters = role === 'advocate' ? ADVOCATE_FILTERS : CLIENT_FILTERS;
   const pendingInvitations = invitations.data?.items.length ?? 0;
 
+  const emptyState = data && data.items.length === 0 ? (
+    <Card>
+      {q ? (
+        <EmptyState icon={SearchX} title={t('chat.empty.searchTitle')} description={t('chat.empty.searchDescription')} />
+      ) : section === 'groups' ? (
+        <EmptyState
+          icon={UsersRound}
+          title={t('chat.empty.groupsTitle')}
+          description={t('chat.empty.groupsDescription')}
+          action={<Button title={t('chat.groups.discover')} variant="secondary" icon={Compass} onPress={() => router.push(routes.discoverGroups)} />}
+        />
+      ) : (
+        <EmptyState
+          icon={Inbox}
+          title={t(`chat.empty.${filter === 'all' ? 'allTitle' : 'filterTitle'}`)}
+          description={t(filter === 'all' ? (role === 'advocate' ? 'chat.empty.allDescription' : 'chat.empty.allDescriptionClient') : 'chat.empty.filterDescription')}
+        />
+      )}
+    </Card>
+  ) : null;
+
+  if (renderHero) {
+    const unreadChats = data?.unread.conversations ?? 0;
+    const unreadItems = data?.items.filter((item) => item.unread_count > 0) ?? [];
+    const subtitle = !data
+      ? undefined
+      : unreadChats === 1 && unreadItems.length === 1
+        ? t('chat.hero.unreadFrom', { count: unreadItems[0].unread_count, name: unreadItems[0].title })
+        : unreadChats > 0
+          ? t('chat.hero.unreadChats', { count: unreadChats })
+          : t('chat.hero.caughtUp');
+    const pills =
+      section === 'chats' ? (
+        <HeroPills
+          radio
+          label={t('chat.filters.label')}
+          testID="chat-filters"
+          pills={filters.map((value) => ({
+            key: value,
+            label: t(`chat.filters.${value}`),
+            count: value === 'unread' ? unreadChats : undefined,
+            selected: value === filter,
+            onPress: () => setFilter(value),
+            testID: `chat-filter-${value}`,
+          }))}
+        />
+      ) : (
+        <HeroPills
+          label={t('chat.sections.groups')}
+          pills={[
+            { key: 'discover', label: t('chat.groups.discover'), onPress: () => router.push(routes.discoverGroups), testID: 'discover-groups' },
+            { key: 'invitations', label: t('chat.groups.invitations'), count: pendingInvitations, onPress: () => router.push(routes.groupInvitations), testID: 'group-invitations' },
+          ]}
+        />
+      );
+    return (
+      <>
+        {renderHero(
+          subtitle,
+          <>
+            <HeroSearch
+              label={section === 'groups' ? t('chat.groups.search') : t('chat.search')}
+              placeholder={section === 'groups' ? t('chat.groups.search') : t('chat.search')}
+              value={search}
+              onChangeText={setSearch}
+              testID="chat-search"
+            />
+            {pills}
+          </>,
+        )}
+        <View style={styles.body}>
+          {inbox.isError && !data ? (
+            <LoadState isPending={false} isError error={inbox.error} retrying={inbox.isFetching} onRetry={() => void inbox.refetch()} errorTestID="inbox-error" />
+          ) : null}
+
+          {inbox.isPending && !data ? (
+            <Card padding="none">
+              <SkeletonRows />
+            </Card>
+          ) : null}
+
+          {emptyState}
+          {data && data.items.length > 0 ? (
+            <View style={styles.airyList} testID="conversation-list">
+              <RefreshableHint refreshing={inbox.isRefetching} />
+              {data.items.map((conversation) => (
+                <ConversationRow key={conversation.uuid} variant="airy" conversation={conversation} onPress={() => onOpen(conversation.uuid)} />
+              ))}
+            </View>
+          ) : null}
+          {data ? <Pager pagination={data.pagination} onChange={setPage} /> : null}
+          {section === 'chats' && q.length >= 2 && hits.data && hits.data.items.length > 0 ? (
+            <View style={styles.gap} testID="message-hits">
+              <Text variant="label" weight="semibold">
+                {t('chat.searchMessages')}
+              </Text>
+              <Card padding="none" style={styles.listCard}>
+                {hits.data.items.map((hit, index) => (
+                  <Pressable
+                    key={hit.message.uuid}
+                    accessibilityRole="button"
+                    onPress={() => onOpen(hit.conversation.uuid)}
+                    style={({ pressed }) => [styles.hit, index > 0 && styles.divider, pressed && styles.pressed]}
+                  >
+                    <Text weight="medium" numberOfLines={1}>
+                      {hit.conversation.title ?? t('chat.title')}
+                    </Text>
+                    <Text variant="small" numberOfLines={2}>
+                      {previewText(hit.message, t, hit.conversation.type === 'group')}
+                    </Text>
+                  </Pressable>
+                ))}
+              </Card>
+            </View>
+          ) : null}
+        </View>
+      </>
+    );
+  }
+
   return (
     <View style={styles.gap}>
-      <TextField
+      <SearchBar
         label={section === 'groups' ? t('chat.groups.search') : t('chat.search')}
         placeholder={t('chat.searchPlaceholder')}
         value={search}
         onChangeText={setSearch}
         autoCorrect={false}
-        returnKeyType="search"
         testID="chat-search"
       />
       {section === 'chats' ? (
-        <ChoiceChips<InboxFilter>
-          label={t('chat.filters.label')}
-          value={filter}
-          onChange={setFilter}
-          options={filters.map((value) => ({ value, label: t(`chat.filters.${value}`) }))}
-          testID="chat-filters"
-        />
+        <FilterPills label={t('chat.filters.label')} value={filter} onChange={setFilter} options={filters.map((value) => ({ value, label: t(`chat.filters.${value}`) }))} />
       ) : (
         <View style={styles.headerButtons}>
           <Button title={t('chat.groups.discover')} size="sm" variant="secondary" icon={Compass} onPress={() => router.push(routes.discoverGroups)} testID="discover-groups" />
@@ -283,25 +414,7 @@ function InboxList({
 
       {data ? (
         data.items.length === 0 ? (
-          <Card>
-            {q ? (
-              <EmptyState icon={SearchX} title={t('chat.empty.searchTitle')} description={t('chat.empty.searchDescription')} />
-            ) : section === 'groups' ? (
-              <EmptyState
-                icon={UsersRound}
-                title={t('chat.empty.groupsTitle')}
-                description={t('chat.empty.groupsDescription')}
-                action={<Button title={t('chat.groups.discover')} variant="secondary" icon={Compass} onPress={() => router.push(routes.discoverGroups)} />}
-              />
-            ) : (
-              <EmptyState
-                icon={Inbox}
-                title={t(`chat.empty.${filter === 'all' ? 'allTitle' : 'filterTitle'}`)}
-                description={t(filter === 'all' ? (role === 'advocate' ? 'chat.empty.allDescription' : 'chat.empty.allDescriptionClient') : 'chat.empty.filterDescription')}
-                action={filter === 'all' ? <Button title={t('chat.newChat')} icon={MessageSquarePlus} onPress={() => router.push(routes.newChat)} testID="empty-new-chat" /> : undefined}
-              />
-            )}
-          </Card>
+          emptyState
         ) : (
           <Card padding="none" style={styles.listCard} testID="conversation-list">
             <RefreshableHint refreshing={inbox.isRefetching} />
@@ -341,6 +454,38 @@ function InboxList({
   );
 }
 
+/** The inbox filters as one row of pills that scrolls sideways (a radio group for screen readers). */
+function FilterPills({ label, value, options, onChange }: { label: string; value: InboxFilter; options: { value: InboxFilter; label: string }[]; onChange: (value: InboxFilter) => void }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.pills}
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      testID="chat-filters"
+    >
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityLabel={option.label}
+            accessibilityState={{ checked: selected, selected }}
+            onPress={() => onChange(option.value)}
+            style={[styles.pill, selected && styles.pillOn]}
+          >
+            <Text variant="label" weight="semibold" style={{ color: selected ? c.primaryForeground : c.mutedStrong }}>
+              {option.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
 /** Pull-to-refresh replacement inside a card: a thin "Refreshing…" line while the inbox reloads. */
 function RefreshableHint({ refreshing }: { refreshing: boolean }) {
   const { t } = useTranslation();
@@ -371,4 +516,9 @@ const styles = themedStyles(() => StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
   pressed: { backgroundColor: c.primarySoft },
   refreshing: { paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.xs },
+  body: { width: '100%', alignSelf: 'center', paddingHorizontal: tokens.space.sm, gap: tokens.space.md, marginTop: -tokens.space.sm },
+  airyList: { gap: tokens.space.xxs },
+  pills: { gap: tokens.space.sm, paddingVertical: 2 },
+  pill: { paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm, borderRadius: 999, backgroundColor: c.surface, boxShadow: tokens.shadow.card },
+  pillOn: { backgroundColor: c.primary },
 }));

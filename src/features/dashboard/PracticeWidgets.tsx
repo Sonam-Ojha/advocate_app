@@ -1,15 +1,13 @@
 import { Link, type Href } from 'expo-router';
-import { ArrowRight, Mail, Phone, Sparkles } from 'lucide-react-native';
+import { ArrowRight, Mail, Phone } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Badge, Button, Notice } from '@/components/ui';
-import { aiRoutes } from '@/features/ai/routes';
-import { CaseStatusBadge, LinkRow, PortalBadge, PriorityBadge } from '@/features/practice/components';
-import { taskDue } from '@/features/hearings/components';
-import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
+import { Button } from '@/components/ui';
+import { CaseStatusBadge, LinkRow } from '@/features/practice/components';
+import { hearingRoutes } from '@/features/hearings/routes';
 import { formatTime } from '@/lib/dates';
 import { formatDate, relativeDay } from '@/features/practice/format';
 import { practiceRoutes } from '@/features/practice/routes';
@@ -20,16 +18,12 @@ import { tokens } from '@/theme/tokens';
 
 import type {
   CaseStatusWidgetData,
-  DocumentsWidgetData,
   SharedDocumentsWidgetData,
   CasesWidgetData,
-  ClientsWidgetData,
   HearingsWidgetData,
-  LegalAiWidgetData,
   MyAdvocatesWidgetData,
   MyCasesWidgetData,
   NextHearingWidgetData,
-  TasksWidgetData,
 } from './types';
 import { themedStyles } from '@/theme/themedStyles';
 
@@ -138,67 +132,6 @@ export function AdvocateHearings({ data }: { data: HearingsWidgetData }) {
               <Text variant="label" tone="primary">
                 {[formatDate(item.date, i18n.language), formatTime(item.time, i18n.language), relativeDay(item.date, t)].filter(Boolean).join(' · ')}
               </Text>
-            </LinkRow>
-          ))}
-        </List>
-      )}
-    </>
-  );
-}
-
-/** Advocate: open tasks, today's and overdue deadlines (Phase 07). */
-export function AdvocateTasks({ data }: { data: TasksWidgetData }) {
-  const { t, i18n } = useTranslation();
-  return (
-    <>
-      <Figures
-        items={[
-          { label: t('dashboard.widgets.tasks.open'), value: data.open },
-          { label: t('practice.relative.today'), value: data.due_today },
-          { label: t('tasks.overdue'), value: data.overdue, danger: data.overdue > 0 },
-          { label: t('practice.priority.urgent'), value: data.urgent, danger: data.urgent > 0 },
-        ]}
-      />
-      {data.items.length === 0 ? (
-        <EmptyLine>{t('dashboard.widgets.tasks.empty')}</EmptyLine>
-      ) : (
-        <List>
-          {data.items.map((item, index) => (
-            <LinkRow key={item.uuid} href={taskRoutes.task(item.uuid)} first={index === 0} label={item.title} testID={`dashboard-task-${item.uuid}`}>
-              <Text weight="semibold" numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text variant="caption" tone={item.overdue ? 'danger' : 'muted'} numberOfLines={1}>
-                {[taskDue(item, t, i18n.language), item.case?.title].filter(Boolean).join(' · ')}
-              </Text>
-              <View style={styles.badges}>
-                <PriorityBadge priority={item.priority} />
-                {item.overdue ? <Badge tone="danger" label={t('tasks.overdue')} /> : null}
-              </View>
-            </LinkRow>
-          ))}
-        </List>
-      )}
-    </>
-  );
-}
-
-export function AdvocateClients({ data }: { data: ClientsWidgetData }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Text variant="small">{t('dashboard.widgets.clients.summary', { count: data.total, portal: data.with_portal })}</Text>
-      {data.recent.length === 0 ? (
-        <EmptyLine>{t('dashboard.widgets.clients.empty')}</EmptyLine>
-      ) : (
-        <List>
-          {data.recent.map((client, index) => (
-            <LinkRow key={client.uuid} href={practiceRoutes.client(client.uuid)} first={index === 0} label={client.name}>
-              <Text weight="semibold" numberOfLines={1}>
-                {client.name}
-              </Text>
-              {client.phone ? <Text variant="caption">{client.phone}</Text> : null}
-              <PortalBadge status={client.portal_status} />
             </LinkRow>
           ))}
         </List>
@@ -347,27 +280,6 @@ function RecentDocuments({ items, href, date }: { items: RecentDocument[]; href:
   );
 }
 
-/** Advocate: document totals and the latest uploads and scans (Phase 06). */
-export function AdvocateDocuments({ data }: { data: DocumentsWidgetData }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Figures
-        items={[
-          { label: t('dashboard.figures.total'), value: data.total },
-          { label: t('dashboard.widgets.documents.thisWeek'), value: data.this_week },
-          { label: t('dashboard.widgets.documents.shared'), value: data.shared },
-        ]}
-      />
-      {data.recent.length === 0 ? (
-        <EmptyLine>{t('dashboard.widgets.documents.empty')}</EmptyLine>
-      ) : (
-        <RecentDocuments items={data.recent} href={documentRoutes.document} date={(item) => (item as DocumentsWidgetData['recent'][number]).created_at} />
-      )}
-    </>
-  );
-}
-
 /** Client: documents the advocate shared (Phase 06). */
 export function ClientSharedDocuments({ data }: { data: SharedDocumentsWidgetData }) {
   const { t } = useTranslation();
@@ -380,53 +292,3 @@ export function ClientSharedDocuments({ data }: { data: SharedDocumentsWidgetDat
   );
 }
 
-/**
- * Advocate: Legal AI assistant (Phase 09): why it cannot answer (if so), real
- * conversation and request counts, recent conversations and "Ask Legal AI".
- */
-export function AdvocateLegalAi({ data }: { data: LegalAiWidgetData }) {
-  const { t, i18n } = useTranslation();
-  // Consent is given on the assistant's home screen; a disabled or unconfigured assistant offers no button.
-  const target = data.available ? aiRoutes.newConversation : data.reason === 'consent_required' ? aiRoutes.home : null;
-  return (
-    <>
-      {!data.available ? <Notice tone="warning" message={t(`ai.unavailable.${data.reason ?? 'not_configured'}`)} testID="widget-legal-ai-unavailable" /> : null}
-      <Figures
-        items={[
-          { label: t('dashboard.widgets.legal_ai.conversations'), value: data.conversations },
-          { label: t('dashboard.widgets.legal_ai.today'), value: data.requests_today },
-        ]}
-      />
-      <Text variant="small" testID="widget-legal-ai-limit">
-        {data.daily_request_limit === null
-          ? t('dashboard.widgets.legal_ai.noLimit')
-          : t('dashboard.widgets.legal_ai.limit', { count: data.daily_request_limit })}
-      </Text>
-      {data.recent.length === 0 ? (
-        <EmptyLine>{t('dashboard.widgets.legal_ai.empty')}</EmptyLine>
-      ) : (
-        <List>
-          {data.recent.map((item, index) => (
-            <LinkRow key={item.uuid} href={aiRoutes.conversation(item.uuid)} first={index === 0} label={item.title} testID={`widget-ai-${item.uuid}`}>
-              <Text weight="semibold" numberOfLines={1}>
-                {item.title}
-              </Text>
-              {item.last_message_at ? <Text variant="caption">{formatDateTime(item.last_message_at, i18n.language)}</Text> : null}
-            </LinkRow>
-          ))}
-        </List>
-      )}
-      {target ? (
-        <Link href={target} asChild>
-          <Button
-            title={data.available ? t('dashboard.quickActions.ask_legal_ai') : t('dashboard.widgets.legal_ai.open')}
-            icon={Sparkles}
-            size="sm"
-            style={styles.alignStart}
-            testID="widget-ask-legal-ai"
-          />
-        </Link>
-      ) : null}
-    </>
-  );
-}

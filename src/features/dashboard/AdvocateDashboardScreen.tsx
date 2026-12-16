@@ -26,21 +26,16 @@ import { Badge, BottomSheet, Button, ScreenHeader, SkeletonDashboard, type Tone 
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 
 import { PracticeLostNotice, PracticeSwitcher } from '@/features/chambers/components';
-import { AdvocateChambers, ManageChambersLink } from '@/features/chambers/DashboardWidget';
 import { useCurrentPractice } from '@/features/chambers/queries';
 import type { ChamberPermission } from '@/features/chambers/types';
 import { aiRoutes } from '@/features/ai/routes';
 import { chatRoutes } from '@/features/chat/routes';
 import { AdvocateFees } from '@/features/finance/DashboardWidgets';
 import { financeRoutes } from '@/features/finance/routes';
-import { CourtTrackerWidget } from '@/features/courts/CourtWidget';
-import { courtRoutes } from '@/features/courts/routes';
-import type { CourtTrackerWidgetData } from '@/features/courts/types';
 import { documentRoutes } from '@/features/documents/routes';
 import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
 import { CoachMarks } from '@/features/onboarding/CoachMarks';
 import { DashboardAnnouncements } from '@/features/announcements/components';
-import { OnboardingChecklist } from '@/features/onboarding/OnboardingChecklist';
 import { todayIso } from '@/features/practice/format';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
@@ -51,11 +46,12 @@ import { tokens } from '@/theme/tokens';
 
 import { ADVOCATE_WIDGETS, fixedLayout, splitColumns } from './customize';
 import { formatToday } from './format';
-import { AiShortcuts, ExpenseSummary, IncomeSummary, LockedWidget, MessagesSummary, TodayHearings } from './NewWidgets';
-import { AdvocateCases, AdvocateClients, AdvocateDocuments, AdvocateHearings, AdvocateTasks, ViewAll } from './PracticeWidgets';
+import { StatTiles } from './StatTiles';
+import { LockedWidget } from './NewWidgets';
+import { AdvocateCases, AdvocateHearings, ViewAll } from './PracticeWidgets';
 import { useAdvocateDashboard } from './queries';
-import type { AdvocateDashboardData, QuickAction, QuickActionKey, Widget } from './types';
-import { AccountSetupWidget, DashboardError, ModuleWidgetCard, NotificationsWidget, QuickActions, WidgetColumns } from './widgets';
+import type { AdvocateDashboardData, QuickAction, QuickActionKey } from './types';
+import { DashboardError, ModuleWidgetCard, QuickActions, WidgetColumns } from './widgets';
 
 /** Quick actions that open a form the user may not use in the selected practice (Phase 08). */
 const ACTION_PERMISSION: Partial<Record<QuickActionKey, ChamberPermission>> = {
@@ -144,62 +140,12 @@ export function AdvocateDashboardScreen() {
       return <LockedWidget key={entry.key} widget={entry} title={t(`customize.widgets.${entry.key}`)} icon={WIDGET_ICONS[entry.key] ?? SlidersHorizontal} />;
     }
     switch (entry.key) {
-      case 'today_hearings':
-        return <ModuleWidgetCard key={entry.key} widget={w.hearings} copyKey="today_hearings" icon={CalendarCheck} action={<ViewAll href={hearingRoutes.home()} />} renderData={(d) => <TodayHearings data={d} />} />;
       case 'upcoming_hearings':
         return <ModuleWidgetCard key={entry.key} widget={w.hearings} copyKey="hearings" icon={CalendarClock} action={<ViewAll href={hearingRoutes.home()} />} renderData={(d) => <AdvocateHearings data={d} />} />;
       case 'active_cases':
         return <ModuleWidgetCard key={entry.key} widget={w.cases} copyKey="cases" icon={Briefcase} action={<ViewAll href={practiceRoutes.cases} />} renderData={(d) => <AdvocateCases data={d} />} />;
-      case 'pending_tasks':
-        return <ModuleWidgetCard key={entry.key} widget={w.tasks} copyKey="tasks" icon={ListChecks} tone="warning" action={<ViewAll href={hearingRoutes.home('tasks')} />} renderData={(d) => <AdvocateTasks data={d} />} />;
-      case 'recent_clients':
-        return <ModuleWidgetCard key={entry.key} widget={w.clients} copyKey="clients" icon={Users} action={<ViewAll href={practiceRoutes.clients} />} renderData={(d) => <AdvocateClients data={d} />} />;
-      case 'court_tracker':
-        return (
-          <ModuleWidgetCard<CourtTrackerWidgetData>
-            key={entry.key}
-            widget={w.court_tracker as Widget<CourtTrackerWidgetData>}
-            copyKey="court_tracker"
-            icon={Landmark}
-            action={<ViewAll href={courtRoutes.home} />}
-            renderData={(d) => <CourtTrackerWidget data={d} />}
-          />
-        );
-      case 'income_summary':
-        return <ModuleWidgetCard key={entry.key} widget={w.fees} copyKey="income_summary" icon={TrendingUp} tone="success" renderData={(d) => <IncomeSummary data={d} />} />;
-      case 'expense_summary':
-        return <ModuleWidgetCard key={entry.key} widget={w.fees} copyKey="expense_summary" icon={TrendingDown} tone="warning" renderData={(d) => <ExpenseSummary data={d} />} />;
       case 'pending_fees':
         return <ModuleWidgetCard key={entry.key} widget={w.fees} copyKey="fees" icon={IndianRupee} tone="success" renderData={(d) => <AdvocateFees data={d} />} />;
-      case 'recent_documents':
-        return <ModuleWidgetCard key={entry.key} widget={w.documents} copyKey="documents" icon={FileText} action={<ViewAll href={documentRoutes.documents} />} renderData={(d) => <AdvocateDocuments data={d} />} />;
-      case 'unread_messages':
-        return w.messages ? (
-          <ModuleWidgetCard key={entry.key} widget={w.messages} copyKey="unread_messages" icon={MessagesSquare} renderData={(d) => <MessagesSummary data={d} role="advocate" />} />
-        ) : null;
-      case 'notifications':
-        return <NotificationsWidget key={entry.key} widget={w.notifications} />;
-      case 'quick_actions':
-        return (
-          <QuickActions
-            key={entry.key}
-            actions={quickActions.filter((action) => {
-              const permission = ACTION_PERMISSION[action.key];
-              return !permission || can(permission);
-            })}
-            routes={actionRoutes()}
-            handlers={{ add_case_note: () => setNotePicker(true) }}
-            perRow={wide ? 3 : 2}
-          />
-        );
-      case 'ai_shortcuts':
-        return <ModuleWidgetCard key={entry.key} widget={w.legal_ai} copyKey="legal_ai" icon={Sparkles} tone="accent" action={<ViewAll href={aiRoutes.home} />} renderData={(d) => <AiShortcuts data={d} />} />;
-      case 'chambers':
-        return w.chambers ? (
-          <ModuleWidgetCard key={entry.key} widget={w.chambers} copyKey="chambers" icon={Building2} tone="accent" action={<ManageChambersLink />} renderData={(d) => <AdvocateChambers data={d} />} />
-        ) : null;
-      case 'account_setup':
-        return <AccountSetupWidget key={entry.key} widget={w.account_setup} settingsHref="/advocate/settings" />;
       default:
         return null;
     }
@@ -230,9 +176,21 @@ export function AdvocateDashboardScreen() {
       {data ? (
         <>
           <DashboardAnnouncements role="advocate" />
-          <OnboardingChecklist role="advocate" />
           <CoachMarks role="advocate" />
         </>
+      ) : null}
+
+      {data ? <StatTiles data={data} wide={wide} /> : null}
+      {data ? (
+        <QuickActions
+          actions={importantActions(quickActions.filter((action) => {
+            const permission = ACTION_PERMISSION[action.key];
+            return !permission || can(permission);
+          }))}
+          routes={actionRoutes()}
+          handlers={{ add_case_note: () => setNotePicker(true) }}
+          perRow={3}
+        />
       ) : null}
 
       {data ? <WidgetColumns wide={wide} single={cards} left={columns.left} right={columns.right} /> : null}
@@ -268,6 +226,17 @@ export function AdvocateDashboardScreen() {
       </BottomSheet>
     </Screen>
   );
+}
+
+/** The quick links shown under the figures: the six most used, in this order (others only fill a gap). */
+const IMPORTANT_ACTIONS: QuickActionKey[] = ['new_case', 'add_client', 'schedule_hearing', 'add_task', 'upload_document', 'ask_legal_ai'];
+
+function importantActions(actions: QuickAction[]): QuickAction[] {
+  const rank = (key: QuickActionKey) => {
+    const index = IMPORTANT_ACTIONS.indexOf(key);
+    return index === -1 ? IMPORTANT_ACTIONS.length : index;
+  };
+  return [...actions].sort((a, b) => rank(a.key) - rank(b.key)).slice(0, 6);
 }
 
 const styles = themedStyles(() =>

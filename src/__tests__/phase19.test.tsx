@@ -9,8 +9,8 @@ import { type ReactNode, useState } from 'react';
 import { Platform, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import AdvocateSettingsScreen from '@/app/advocate/settings';
-import ClientSettingsScreen from '@/app/client/settings';
+import AdvocateSettingsScreen from '@/app/advocate/settings/sign-in';
+import ClientSettingsScreen from '@/app/client/settings/sign-in';
 import { CrashBoundary } from '@/components/CrashBoundary';
 import type { AuthUser } from '@/features/auth/types';
 import { Composer } from '@/features/chat/Composer';

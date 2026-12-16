@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from 'expo-router';
-import { Building2, ChevronRight, CreditCard, IndianRupee, KeyRound, LogOut, Monitor, Save, ShieldCheck, Smartphone, Sparkles, UsersRound } from 'lucide-react-native';
+import { Link, Stack } from 'expo-router';
+import { ChevronRight, KeyRound, LogOut, Monitor, Save, ShieldCheck, Smartphone } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -9,73 +9,83 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Avatar, Badge, Button, Card, ConfirmDialog, Notice, ScreenHeader, SkeletonRows, TextField, useToast } from '@/components/ui';
-import { aiRoutes } from '@/features/ai/routes';
 import { accountApi, type DeviceKind, type DeviceSession } from '@/features/auth/api';
-import { featureState } from '@/features/auth/featureAccess';
 import { useAuth } from '@/features/auth/context';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import type { AuthUser } from '@/features/auth/types';
 import { PracticeSwitcher } from '@/features/chambers/components';
-import { useMyChamberInvitations } from '@/features/chambers/queries';
-import { AccessBadge } from '@/features/billing/components';
-import { useSubscriptionAccess } from '@/features/billing/queries';
-import { billingRoutes } from '@/features/billing/routes';
-import { chamberRoutes } from '@/features/chambers/routes';
-import { financeRoutes } from '@/features/finance/routes';
-import { networkRoutes } from '@/features/network/routes';
 import { verificationRoutes } from '@/features/verification/routes';
 import { DeliveryHistorySection, NotificationPreferencesSection, ReminderSettingsSection } from '@/features/notifications/NotificationSettings';
-import { AccountLinks } from '@/features/shell/AccountLinks';
-import { MoreLinks } from '@/features/shell/MoreLinks';
+import { MoreMenu } from '@/features/shell/MoreMenu';
 import { roleOf } from '@/features/shell/routes';
 import { usePublicConfig } from '@/features/system/queries';
-import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { tokens } from '@/theme/tokens';
 
 import { EmailVerification } from './EmailVerification';
-import { FeatureNotice } from './FeatureNotice';
 import { themedStyles } from '@/theme/themedStyles';
 
 const devicesKey = ['account', 'devices'] as const;
-/** Advocates may use the Legal AI assistant (Phase 09). */
-const AI_PERMISSION = 'ai.assistant.use';
 
 /**
- * Settings tab for advocates and clients: profile (with email verification), language, notifications (and hearing
- * reminders, chambers and the Legal AI assistant for advocates), password, devices, sign-out.
+ * The More tab for advocates and clients (owner request 2026-12-16): a grouped menu of categories, the practice switcher
+ * for advocates, and sign-out. Profile, password and devices, and notification settings open their own screens.
  */
 export function AccountScreen() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const layout = useDeviceLayout();
   if (!user) return null;
-  const twoColumn = layout.columns > 1;
   const role = roleOf(user);
+  const advocate = user.roles.includes('advocate');
 
   return (
     <Screen testID="account-screen">
-      <ScreenHeader title={t('account.title')} description={t('account.description')} />
-      {role ? <MoreLinks role={role} /> : null}
-      {role ? <AccountLinks role={role} /> : null}
-      <View style={[styles.columns, twoColumn && styles.row]}>
-        <View style={[styles.column, twoColumn && styles.half]}>
-          <ProfileSection key={`profile-${user.uuid}`} user={user} />
-          {user.roles.includes('advocate') ? <AdvocateSection key={`advocate-${user.uuid}`} user={user} /> : null}
-          {user.roles.includes('advocate') ? <ChambersSection /> : null}
-          {user.roles.includes('advocate') && user.permissions.includes(AI_PERMISSION) ? <LegalAiSection user={user} /> : null}
-          {user.roles.includes('advocate') ? <NetworkSection user={user} /> : null}
-          {user.roles.includes('advocate') ? <FinanceSection /> : null}
-          {user.roles.includes('advocate') ? <SubscriptionSection /> : null}
-          <NotificationPreferencesSection />
-          {user.roles.includes('advocate') ? <ReminderSettingsSection /> : null}
-        </View>
-        <View style={[styles.column, twoColumn && styles.half]}>
-          <PasswordSection user={user} />
-          <DeliveryHistorySection />
-          <DevicesSection advocate={user.roles.includes('advocate')} />
-          <SignOutSection advocate={user.roles.includes('advocate')} />
-        </View>
-      </View>
+      <ScreenHeader title={t('account.title')} />
+      {advocate ? <PracticeSwitcher /> : null}
+      {role ? <MoreMenu role={role} user={user} footer={<SignOutSection advocate={advocate} compact />} /> : null}
+    </Screen>
+  );
+}
+
+/** Profile, language and (advocates) the professional details. */
+export function ProfileSettingsScreen() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <Screen testID="profile-settings-screen">
+      <Stack.Screen options={{ title: t('account.profileTitle') }} />
+      <ProfileSection key={`profile-${user.uuid}`} user={user} />
+      {user.roles.includes('advocate') ? <AdvocateSection key={`advocate-${user.uuid}`} user={user} /> : null}
+    </Screen>
+  );
+}
+
+/** Password and the signed-in devices and sessions. */
+export function SignInSettingsScreen() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <Screen testID="sign-in-settings-screen">
+      <Stack.Screen options={{ title: t('shell.more.items.signIn') }} />
+      <PasswordSection user={user} />
+      <DevicesSection advocate={user.roles.includes('advocate')} />
+      <SignOutSection advocate={user.roles.includes('advocate')} />
+    </Screen>
+  );
+}
+
+/** Which notifications arrive where, hearing reminders (advocates) and what was sent. */
+export function NotificationSettingsScreen() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <Screen testID="notification-settings-screen">
+      <Stack.Screen options={{ title: t('shell.more.items.notificationSettings') }} />
+      <NotificationPreferencesSection />
+      {user.roles.includes('advocate') ? <ReminderSettingsSection /> : null}
+      <DeliveryHistorySection />
     </Screen>
   );
 }
@@ -99,83 +109,10 @@ function useFeedback(error: unknown) {
   return { errors: fieldErrors(error), message: formError(error, t('auth.genericError'), t('auth.networkError')) };
 }
 
-/** Advocates: which practice they work in, and the way to their chambers (Phase 08). */
-function ChambersSection() {
-  const { t } = useTranslation();
-  const invitations = useMyChamberInvitations();
-  const pending = invitations.data?.items.length ?? 0;
-  return (
-    <>
-      <PracticeSwitcher />
-      <Section title={t('chambers.settings.title')} description={t('chambers.settings.description')} testID="chambers-section">
-        {pending > 0 ? <Badge tone="warning" label={t('chambers.settings.pending', { count: pending })} testID="pending-chamber-invitations" /> : null}
-        <Link href={chamberRoutes.home} asChild>
-          <Button title={t('chambers.settings.open')} variant="secondary" icon={Building2} iconRight={ChevronRight} testID="open-chambers" />
-        </Link>
-      </Section>
-    </>
-  );
-}
 
-/** Advocates: the way to the Legal AI assistant (Phase 09). */
-function LegalAiSection({ user }: { user: AuthUser }) {
-  const { t } = useTranslation();
-  const feature = featureState(user, 'ai_assistant');
-  return (
-    <Section title={t('ai.settings.title')} description={t('ai.settings.description')} testID="legal-ai-section">
-      {feature.enabled ? (
-        <Link href={aiRoutes.home} asChild>
-          <Button title={t('ai.settings.open')} variant="secondary" icon={Sparkles} iconRight={ChevronRight} testID="open-legal-ai" />
-        </Link>
-      ) : (
-        <FeatureNotice reason={feature.reason} advocate feature="ai_assistant" testID="legal-ai-unavailable" />
-      )}
-    </Section>
-  );
-}
 
-/** Advocates: the advocate network and case referrals (Phase 13). */
-function NetworkSection({ user }: { user: AuthUser }) {
-  const { t } = useTranslation();
-  const feature = featureState(user, 'network');
-  return (
-    <Section title={t('network.settings.title')} description={t('network.settings.description')} testID="network-section">
-      {feature.enabled ? (
-        <Link href={networkRoutes.home} asChild>
-          <Button title={t('network.settings.open')} variant="secondary" icon={UsersRound} iconRight={ChevronRight} testID="open-network" />
-        </Link>
-      ) : (
-        <FeatureNotice reason={feature.reason} advocate feature="network" testID="network-unavailable" />
-      )}
-    </Section>
-  );
-}
 
-/** Advocates: client fees, payments, income and expenses of the selected practice (Phase 13). */
-function FinanceSection() {
-  const { t } = useTranslation();
-  return (
-    <Section title={t('finance.settings.accountTitle')} description={t('finance.settings.accountDescription')} testID="finance-section">
-      <Link href={financeRoutes.home} asChild>
-        <Button title={t('finance.settings.open')} variant="secondary" icon={IndianRupee} iconRight={ChevronRight} testID="open-finance" />
-      </Link>
-    </Section>
-  );
-}
 
-/** Advocates: where their subscription stands, and the way to plans, payments and invoices (Phase 11). */
-function SubscriptionSection() {
-  const { t } = useTranslation();
-  const { access } = useSubscriptionAccess();
-  return (
-    <Section title={t('billing.settings.title')} description={t('billing.settings.description')} testID="subscription-section">
-      {access ? <AccessBadge access={access} /> : null}
-      <Link href={billingRoutes.home} asChild>
-        <Button title={t('billing.settings.open')} variant="secondary" icon={CreditCard} iconRight={ChevronRight} testID="open-subscription" />
-      </Link>
-    </Section>
-  );
-}
 
 function ProfileSection({ user }: { user: AuthUser }) {
   const { t } = useTranslation();
@@ -423,7 +360,8 @@ function kindOf(device: DeviceSession): DeviceKind {
   return device.kind === 'web' ? 'web' : 'app';
 }
 
-function SignOutSection({ advocate }: { advocate: boolean }) {
+/** Sign out; `compact` (the More menu) shows only "Sign out", the full one also signs out everywhere. */
+function SignOutSection({ advocate, compact = false }: { advocate: boolean; compact?: boolean }) {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const [pending, setPending] = useState<'here' | 'everywhere' | null>(null);
@@ -432,6 +370,12 @@ function SignOutSection({ advocate }: { advocate: boolean }) {
     setPending(everywhere ? 'everywhere' : 'here');
     void signOut({ everywhere });
   };
+
+  if (compact) {
+    return (
+      <Button variant="secondary" icon={LogOut} title={t('account.signOut')} loading={pending === 'here'} disabled={pending !== null} onPress={() => run(false)} testID="more-sign-out" />
+    );
+  }
 
   return (
     <Section title={t('account.sessionTitle')} description={advocate ? t('account.sessionDescriptionAll') : t('account.sessionDescription')}>
@@ -447,10 +391,6 @@ function SignOutSection({ advocate }: { advocate: boolean }) {
 }
 
 const styles = themedStyles(() => StyleSheet.create({
-  columns: { gap: tokens.space.md },
-  row: { flexDirection: 'row', alignItems: 'flex-start' },
-  column: { gap: tokens.space.md },
-  half: { flex: 1, minWidth: 0 },
   sectionHeader: { gap: tokens.space.xxs },
   identity: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4 },
   identityText: { flex: 1, gap: tokens.space.xxs },

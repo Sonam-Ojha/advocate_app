@@ -14,7 +14,8 @@ import { env } from '@/config/env';
 import type { AuthUser } from '@/features/auth/types';
 import { referralRoutes } from '@/features/invite/routes';
 import type { MyReferral, MyReferralSummary, ReferralRewardItem } from '@/features/invite/types';
-import { AccountLinks, accountLinks } from '@/features/shell/AccountLinks';
+import { AccountScreen } from '@/features/account/AccountScreen';
+import { moreItems } from '@/features/shell/MoreMenu';
 import i18n from '@/lib/i18n';
 import * as deviceLayout from '@/navigation/deviceLayout';
 import { SectionStack } from '@/navigation/SectionStack';
@@ -81,10 +82,10 @@ function referralApi(base: '/billing/referral' | '/my/referral', data: MyReferra
 }
 
 function AdvocateMore() {
-  return <AccountLinks role="advocate" />;
+  return <AccountScreen />;
 }
 function ClientMore() {
-  return <AccountLinks role="client" />;
+  return <AccountScreen />;
 }
 
 function routes(user: AuthUser) {
@@ -100,7 +101,6 @@ function routes(user: AuthUser) {
 }
 
 const advocate = (overrides: Partial<AuthUser> = {}) => makeUser(['advocate'], { permissions: ['portal.advocate.access'], ...overrides });
-const client = () => makeUser(['client'], { permissions: ['portal.client.access'] });
 const open = (url: string, user: AuthUser) => renderRouter(routes(user), { initialUrl: url });
 
 beforeEach(() => setString.mockClear());
@@ -110,24 +110,11 @@ afterEach(async () => {
 });
 
 describe('More links', () => {
-  it('lists Invite and earn for advocates and clients, with links from referralRoutes', () => {
+  it('does not list Invite and earn in More (owner request 2026-12-17); its screen keeps its address', () => {
     const t = i18n.t.bind(i18n) as unknown as (key: string) => string;
-    const advocateLinks = accountLinks('advocate', t);
-    const clientLinks = accountLinks('client', t);
-    expect(advocateLinks.find((link) => link.key === 'invite')?.href).toBe('/advocate/settings/invite');
-    expect(clientLinks.find((link) => link.key === 'invite')?.href).toBe('/client/settings/invite');
+    expect(moreItems('advocate', {}, t).find((link) => link.key === 'invite')).toBeUndefined();
+    expect(moreItems('client', {}, t).find((link) => link.key === 'invite')).toBeUndefined();
     expect(referralRoutes('client').view('rewards')).toBe('/client/settings/invite?view=rewards');
-  });
-
-  it('opens the client screen from More and reads the client endpoints', async () => {
-    const mock = referralApi('/my/referral');
-    await open('/client/settings', client());
-    await fireEvent.press(await screen.findByTestId('account-link-invite'));
-    expect(await screen.findByTestId('invite-screen')).toBeTruthy();
-    expect(screen).toHavePathname('/client/settings/invite');
-    expect(await screen.findByTestId('invite-code')).toHaveTextContent('ABCD2345');
-    expect(requestsTo(mock, 'GET', '/my/referral').length).toBeGreaterThan(0);
-    expect(requestsTo(mock, 'GET', '/billing/referral')).toHaveLength(0);
   });
 });
 

@@ -1,29 +1,20 @@
 /**
  * Left profile drawer (Phase 14, D7; Phase 15, D9): opened from the menu button in the header. The
- * person's name, role and contact, the subscription summary (advocates), links for their role,
- * search, settings, help & support, theme, language, text size and sign-out. Advocates and clients only:
+ * person's name, role and contact, the subscription summary (advocates), links for their role that
+ * the tab bar does not already cover (owner request 2026-12-16), theme and sign-out (settings and help are in More) (language and text size are in More → Display). Advocates and clients only:
  * there is nothing for a Super Admin in the app.
  */
 import { router, type Href } from 'expo-router';
 import {
-  Bell,
-  Briefcase,
   ChevronRight,
-  CircleHelp,
-  Search,
-  Settings,
   CalendarClock,
   CreditCard,
   FileText,
   IndianRupee,
-  LayoutDashboard,
   LogOut,
-  MessagesSquare,
   Newspaper,
   Receipt,
-  Sparkles,
-  Type,
-  Users,
+  UserRound,
   UsersRound,
   X,
   type LucideIcon,
@@ -33,31 +24,27 @@ import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Text } from '@/components/Text';
 import { Avatar, Button } from '@/components/ui';
-import { aiRoutes } from '@/features/ai/routes';
 import { useAuth } from '@/features/auth/context';
+import { accountRoutes } from '@/features/account/routes';
 import { billingRoutes } from '@/features/billing/routes';
 import { chatRoutes } from '@/features/chat/routes';
 import { documentRoutes } from '@/features/documents/routes';
 import { financeRoutes } from '@/features/finance/routes';
 import { hearingRoutes } from '@/features/hearings/routes';
 import { networkRoutes } from '@/features/network/routes';
-import { practiceRoutes } from '@/features/practice/routes';
 import { ChoiceChips } from '@/features/practice/components';
 import { useFontSizeChoice, useThemeChoice } from '@/features/preferences/appearance';
-import { searchRoutes } from '@/features/search/routes';
 import { FONT_SIZES, type FontSizeChoice } from '@/lib/fontScale';
 import { THEME_PREFERENCES, type ThemePreference } from '@/theme/scheme';
 import { tokens } from '@/theme/tokens';
 
-import { roleOf, shellRoutes, type AppRole } from './routes';
+import { roleOf, type AppRole } from './routes';
 import { themedStyles } from '@/theme/themedStyles';
 import { useReducedMotion } from '@/lib/reducedMotion';
 
 const c = tokens.color;
-const AI_PERMISSION = 'ai.assistant.use';
 
 const DrawerContext = createContext<{ open: () => void }>({ open: () => undefined });
 
@@ -116,38 +103,24 @@ interface DrawerLink {
   href: Href;
 }
 
-function linksFor(role: AppRole, canAi: boolean, t: (key: string) => string): DrawerLink[] {
-  const shell = shellRoutes(role);
+function linksFor(role: AppRole, t: (key: string) => string): DrawerLink[] {
   const chat = chatRoutes(role);
+  const profile: DrawerLink = { key: 'profile', label: t('account.profileTitle'), icon: UserRound, href: accountRoutes(role).profile };
   if (role === 'client') {
     return [
-      { key: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard, href: shell.home },
-      { key: 'cases', label: t('nav.cases'), icon: Briefcase, href: practiceRoutes.myCases },
+      profile,
       { key: 'documents', label: t('nav.documents'), icon: FileText, href: documentRoutes.myDocuments },
       { key: 'fees', label: t('nav.fees'), icon: Receipt, href: financeRoutes.myFees },
-      { key: 'chat', label: t('nav.chat'), icon: MessagesSquare, href: chat.home() },
-      { key: 'notifications', label: t('shell.notifications.title'), icon: Bell, href: shell.notifications },
-      { key: 'search', label: t('search.title'), icon: Search, href: searchRoutes.home },
-      { key: 'settings', label: t('shell.drawer.settings'), icon: Settings, href: shell.more },
-      { key: 'help', label: t('help.title'), icon: CircleHelp, href: shell.help },
     ];
   }
   return [
-    { key: 'dashboard', label: t('nav.dashboard'), icon: LayoutDashboard, href: shell.home },
-    { key: 'cases', label: t('nav.cases'), icon: Briefcase, href: practiceRoutes.cases },
-    { key: 'clients', label: t('nav.clients'), icon: Users, href: practiceRoutes.clients },
+    profile,
     { key: 'hearings', label: t('nav.hearings'), icon: CalendarClock, href: hearingRoutes.home() },
     { key: 'documents', label: t('nav.documents'), icon: FileText, href: documentRoutes.documents },
-    { key: 'chat', label: t('nav.chat'), icon: MessagesSquare, href: chat.home() },
     { key: 'community', label: t('nav.community'), icon: Newspaper, href: chat.home('community') },
     { key: 'network', label: t('network.settings.title'), icon: UsersRound, href: networkRoutes.home },
     { key: 'finance', label: t('finance.settings.accountTitle'), icon: IndianRupee, href: financeRoutes.home },
     { key: 'subscription', label: t('billing.settings.title'), icon: CreditCard, href: billingRoutes.home },
-    ...(canAi ? [{ key: 'ai', label: t('ai.settings.title'), icon: Sparkles, href: aiRoutes.home }] : []),
-    { key: 'notifications', label: t('shell.notifications.title'), icon: Bell, href: shell.notifications },
-    { key: 'search', label: t('search.title'), icon: Search, href: searchRoutes.home },
-    { key: 'settings', label: t('shell.drawer.settings'), icon: Settings, href: shell.more },
-    { key: 'help', label: t('help.title'), icon: CircleHelp, href: shell.help },
   ];
 }
 
@@ -200,7 +173,7 @@ export function ProfileDrawer({ visible, onClose }: { visible: boolean; onClose:
   const role = roleOf(user);
   if (!user || !role) return null;
   const panelWidth = Math.min(340, Math.round(width * 0.86));
-  const links = linksFor(role, user.permissions.includes(AI_PERMISSION), t);
+  const links = linksFor(role, t);
 
   const go = (href: Href) => {
     onClose();
@@ -260,13 +233,8 @@ export function ProfileDrawer({ visible, onClose }: { visible: boolean; onClose:
               {t('shell.drawer.appearance')}
             </Text>
             <ThemeChooser testID="drawer-theme" />
-            <LanguageSwitcher />
-            <View style={styles.sizeRow}>
-              <Type size={16} color={c.muted} />
-              <Text variant="caption">{t('shell.display.hint')}</Text>
-            </View>
-            <FontSizeChooser testID="drawer-font-size" />
-            <View style={styles.divider} />
+          </ScrollView>
+          <View style={styles.footer}>
             <Button
               title={t('account.signOut')}
               variant="secondary"
@@ -280,9 +248,10 @@ export function ProfileDrawer({ visible, onClose }: { visible: boolean; onClose:
                   onClose();
                 });
               }}
+              block
               testID="drawer-sign-out"
             />
-          </ScrollView>
+          </View>
         </View>
         <Pressable style={styles.backdrop} accessibilityRole="button" accessibilityLabel={t('shell.drawer.close')} onPress={onClose} testID="drawer-backdrop" />
       </View>
@@ -298,6 +267,7 @@ const styles = themedStyles(() => StyleSheet.create({
   headText: { flex: 1, minWidth: 0, gap: tokens.space.xxs },
   close: { minWidth: tokens.layout.touchTarget, minHeight: tokens.layout.touchTarget, alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: tokens.space.md, gap: tokens.space.md, paddingBottom: tokens.space.lg },
+  footer: { paddingHorizontal: tokens.space.md, paddingTop: tokens.space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
   link: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -309,7 +279,6 @@ const styles = themedStyles(() => StyleSheet.create({
   linkPressed: { backgroundColor: c.primarySoft },
   linkText: { flex: 1 },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: c.border },
-  sizeRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs + 2 },
   subscription: {
     flexDirection: 'row',
     alignItems: 'center',

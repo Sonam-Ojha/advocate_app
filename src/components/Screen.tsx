@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineBanner } from '@/components/ui/States';
@@ -24,6 +24,7 @@ export function Screen({
   refreshing = false,
   onRefresh,
   subscriptionBanner = true,
+  onScroll,
 }: {
   children: ReactNode;
   testID?: string;
@@ -31,6 +32,8 @@ export function Screen({
   onRefresh?: () => void;
   /** False on the subscription screens themselves, which already say all of it. */
   subscriptionBanner?: boolean;
+  /** Scroll position updates (e.g. to shrink a floating button while scrolling down). */
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }) {
   const { contentMaxWidth, isTablet } = useDeviceLayout();
 
@@ -41,6 +44,8 @@ export function Screen({
       <ScrollView
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
+        onScroll={onScroll}
+        scrollEventThrottle={onScroll ? 16 : undefined}
         contentContainerStyle={[styles.scroll, { padding: isTablet ? tokens.space.lg : tokens.space.md }]}
         refreshControl={
           onRefresh ? (

@@ -239,8 +239,7 @@ describe('advocate dashboard', () => {
     expect(await screen.findByText('Welcome, Asha Verma')).toBeTruthy();
     expect(screen.getByText(/Verma Chambers/)).toBeTruthy();
     expect(screen.getByTestId('verification-badge')).toHaveTextContent('Under review');
-    expect(within(screen.getByTestId('widget-notifications')).getByText('Welcome to your practice workspace')).toBeTruthy();
-    expect(within(screen.getByTestId('widget-account-setup')).getByText(/2 of 4/)).toBeTruthy();
+    expect(screen.queryByTestId('widget-account-setup')).toBeNull();
   });
 
   it('shows modules that are not built yet as honest notices without figures', async () => {
@@ -248,7 +247,8 @@ describe('advocate dashboard', () => {
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
     await screen.findByText('Welcome, Asha Verma');
 
-    for (const key of ['fees', 'court_tracker']) {
+    expect(screen.queryByTestId('widget-court_tracker')).toBeNull();
+    for (const key of ['fees']) {
       const widget = screen.getByTestId(`widget-${key}`);
       expect(within(widget).getByText('Coming in a later phase')).toBeTruthy();
       // No counts, amounts or other made-up figures inside a widget whose module does not exist.
@@ -267,38 +267,17 @@ describe('advocate dashboard', () => {
     expect(within(cases).getByText('Sharma v. State of UP')).toBeTruthy();
     expect(within(cases).queryByText('Coming in a later phase')).toBeNull();
 
-    const documents = screen.getByTestId('widget-documents');
-    expect(within(documents).getByLabelText('Total: 5')).toBeTruthy();
-    expect(within(documents).getByLabelText('Last 7 days: 2')).toBeTruthy();
-    expect(within(documents).getByText('Vakalatnama signed')).toBeTruthy();
-    expect(within(documents).queryByText('Coming in a later phase')).toBeNull();
+    expect(screen.queryByTestId('widget-documents')).toBeNull();
 
     const hearings = screen.getByTestId('widget-hearings');
     expect(within(hearings).getByLabelText('Date passed: 1')).toBeTruthy();
     expect(within(hearings).getByText(/10:30 am · In 2 days/)).toBeTruthy();
     expect(within(hearings).getByText(/Court 4 · Arguments/)).toBeTruthy();
 
-    const clients = screen.getByTestId('widget-clients');
-    expect(within(clients).getByText('4 clients · 1 with portal access')).toBeTruthy();
-    expect(within(clients).getByText('Portal active')).toBeTruthy();
-  });
-
-  it('renders the tasks widget with real figures and opens a task and a hearing', async () => {
-    mockApi({ 'GET /dashboard/advocate': ok(advocateDashboard()) });
-    await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
-    await screen.findByText('Welcome, Asha Verma');
-
-    const tasks = screen.getByTestId('widget-tasks');
-    expect(within(tasks).queryByText('Coming in a later phase')).toBeNull();
-    expect(within(tasks).getByLabelText('Open: 3')).toBeTruthy();
-    expect(within(tasks).getByLabelText('Today: 1')).toBeTruthy();
-    expect(within(tasks).getByLabelText('Overdue: 1')).toBeTruthy();
-    expect(within(tasks).getByLabelText('Urgent: 2')).toBeTruthy();
-    expect(within(tasks).getByText('File written statement')).toBeTruthy();
-    expect(within(tasks).getAllByText('Overdue').length).toBeGreaterThan(0);
-
-    await fireEvent.press(within(tasks).getByTestId('dashboard-task-task-1'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/hearings/tasks/task-1'));
+    // Clients, tasks, today's hearings, documents, money and the court tracker are not on the home screen (owner request 2026-12-16).
+    for (const id of ['widget-clients', 'widget-tasks', 'widget-today_hearings', 'widget-court_tracker', 'widget-income_summary', 'widget-expense_summary', 'widget-chambers']) {
+      expect(screen.queryByTestId(id)).toBeNull();
+    }
   });
 
   it('opens the hearing (not just the case) from the hearings widget', async () => {
@@ -317,7 +296,7 @@ describe('advocate dashboard', () => {
     await waitFor(() => expect(screen).toHavePathname('/advocate/hearings/tasks/new'));
   });
 
-  it('shows honest empty states when the practice has no cases or clients yet', async () => {
+  it('shows honest empty states when the practice has no cases or hearings yet', async () => {
     mockApi({
       'GET /dashboard/advocate': ok(
         advocateDashboard(
@@ -335,7 +314,6 @@ describe('advocate dashboard', () => {
 
     expect(within(screen.getByTestId('widget-cases')).getByText('No cases yet. Create your first case from Quick actions.')).toBeTruthy();
     expect(within(screen.getByTestId('widget-hearings')).getByText('No upcoming hearing dates.')).toBeTruthy();
-    expect(within(screen.getByTestId('widget-clients')).getByText('No clients yet. Add a client from Quick actions.')).toBeTruthy();
   });
 
   it('reports case modules as unavailable when the account has no practice', async () => {
@@ -347,23 +325,27 @@ describe('advocate dashboard', () => {
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
     await screen.findByText('Welcome, Asha Verma');
 
-    for (const key of ['cases', 'hearings', 'clients']) {
+    for (const key of ['cases', 'hearings']) {
       const widget = screen.getByTestId(`widget-${key}`);
       expect(within(widget).getByText('Coming in a later phase')).toBeTruthy();
       expect(within(widget).queryByText(/\d/)).toBeNull();
     }
   });
 
-  it('links quick actions that work and marks the rest as later phase', async () => {
+  it('shows the four figures and six important quick links', async () => {
     mockApi({ 'GET /dashboard/advocate': ok(advocateDashboard()) });
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
     await screen.findByText('Welcome, Asha Verma');
 
+    const stats = screen.getByTestId('dashboard-stats');
+    for (const key of ['cases', 'hearings', 'clients', 'tasks']) expect(within(stats).getByTestId(`stat-${key}`)).toBeTruthy();
     expect(screen.getByTestId('action-ask_legal_ai')).toBeEnabled();
     expect(screen.getByTestId('action-schedule_hearing')).toBeEnabled();
     expect(screen.getByTestId('action-add_task')).toBeEnabled();
     expect(screen.getByTestId('action-upload_document')).toBeEnabled();
-    expect(screen.getByTestId('action-edit_profile')).toBeEnabled();
+    // Six important links only: Edit profile is not one of them.
+    expect(screen.queryByTestId('action-edit_profile')).toBeNull();
+    expect(within(screen.getByTestId('quick-actions')).getAllByTestId(/^action-/)).toHaveLength(6);
     expect(screen.getByTestId('action-new_case')).toBeEnabled();
     await fireEvent.press(screen.getByTestId('action-new_case'));
     await waitFor(() => expect(screen).toHavePathname('/advocate/cases/new'));
@@ -392,18 +374,11 @@ describe('advocate dashboard', () => {
     await waitFor(() => expect(screen).toHavePathname('/advocate/clients/new'));
   });
 
-  it('shows the Legal AI widget with real figures and opens a recent conversation', async () => {
+  it('has no Legal AI card on the dashboard', async () => {
     mockApi({ 'GET /dashboard/advocate': ok(advocateDashboard()) });
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
     await screen.findByText('Welcome, Asha Verma');
-
-    const ai = screen.getByTestId('widget-legal_ai');
-    expect(within(ai).queryByText('Coming in a later phase')).toBeNull();
-    expect(within(ai).getByLabelText('Conversations: 2')).toBeTruthy();
-    expect(within(ai).getByLabelText('Requests today: 3')).toBeTruthy();
-    expect(within(ai).getByText('Daily limit: 50 requests')).toBeTruthy();
-    await fireEvent.press(within(ai).getByTestId('widget-ai-ai-1'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/ai-1'));
+    expect(screen.queryByTestId('widget-legal_ai')).toBeNull();
   });
 
   it('opens a new Legal AI conversation from the quick action', async () => {
@@ -414,28 +389,6 @@ describe('advocate dashboard', () => {
     await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/new'));
   });
 
-  it('explains why Legal AI cannot answer and offers the notice to confirm', async () => {
-    mockApi({
-      'GET /dashboard/advocate': ok(
-        advocateDashboard(
-          {},
-          {
-            legal_ai: ready({ available: false, reason: 'consent_required' as const, conversations: 0, requests_today: 0, daily_request_limit: null, recent: [] }),
-          },
-        ),
-      ),
-    });
-    await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
-    await screen.findByText('Welcome, Asha Verma');
-
-    const ai = within(screen.getByTestId('widget-legal_ai'));
-    expect(ai.getByText('Confirm the notice about external AI providers to start asking questions.')).toBeTruthy();
-    expect(ai.getByText('No daily limit')).toBeTruthy();
-    expect(ai.getByText('No conversations yet. Ask your first question.')).toBeTruthy();
-    await fireEvent.press(ai.getByTestId('widget-ask-legal-ai'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai'));
-  });
-
   it('keeps Ask Legal AI disabled when the assistant is not available to the account', async () => {
     const data = advocateDashboard({}, { legal_ai: unavailable('legal_ai') });
     data.quick_actions = data.quick_actions.map((action) => (action.key === 'ask_legal_ai' ? { ...action, available: false, module: 'legal_ai' } : action));
@@ -444,41 +397,13 @@ describe('advocate dashboard', () => {
     await screen.findByText('Welcome, Asha Verma');
 
     expect(screen.getByTestId('action-ask_legal_ai')).toBeDisabled();
-    const ai = within(screen.getByTestId('widget-legal_ai'));
-    expect(ai.getByText('The Legal AI assistant is not available for your account on this platform.')).toBeTruthy();
-    expect(ai.queryByText(/\d/)).toBeNull();
   });
 
-  it('marks all notifications as read and refreshes the dashboard', async () => {
-    let read = false;
-    const fetchMock = jest.fn((url: string, init?: RequestInit) => {
-      const method = (init?.method ?? 'GET').toUpperCase();
-      if (method === 'POST' && url.endsWith('/account/notifications/read-all')) {
-        read = true;
-        return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true, data: null, meta: { unread_count: 0 } }) });
-      }
-      if (url.endsWith('/dashboard/advocate')) {
-        const data = advocateDashboard();
-        if (read && data.widgets.notifications.status === 'ready') {
-          data.widgets.notifications.data = {
-            unread_count: 0,
-            items: data.widgets.notifications.data.items.map((item) => ({ ...item, read: true })),
-          };
-        }
-        return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ success: true, data }) });
-      }
-      return Promise.reject(new Error(`Unmocked request: ${method} ${url}`));
-    });
-    global.fetch = fetchMock as unknown as typeof fetch;
-
+  it('has no Notifications card on the dashboard (the bell opens them)', async () => {
+    mockApi({ 'GET /dashboard/advocate': ok(advocateDashboard()) });
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
-    expect(await screen.findByText('1 unread')).toBeTruthy();
-
-    await fireEvent.press(screen.getByRole('button', { name: 'Mark all as read' }));
-
-    await waitFor(() => expect(screen.queryByText('1 unread')).toBeNull());
-    expect(screen.queryByRole('button', { name: 'Mark all as read' })).toBeNull();
-    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/dashboard/advocate')).length).toBe(2);
+    await screen.findByText('Welcome, Asha Verma');
+    expect(screen.queryByTestId('widget-notifications')).toBeNull();
   });
 
   it('offers a retry when the dashboard cannot load', async () => {
@@ -561,8 +486,7 @@ describe('client dashboard', () => {
       expect(within(widget).getByText('Coming in a later phase')).toBeTruthy();
       expect(within(widget).queryByText(/\d/)).toBeNull();
     }
-    expect(within(screen.getByTestId('widget-notifications')).getByText("You're all caught up")).toBeTruthy();
-    expect(within(screen.getByTestId('widget-account-setup')).getByText(/1 of 2/)).toBeTruthy();
+    expect(screen.queryByTestId('widget-account-setup')).toBeNull();
     expect(screen.queryByTestId('quick-actions')).toBeNull();
   });
 });

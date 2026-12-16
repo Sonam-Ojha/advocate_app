@@ -193,19 +193,20 @@ afterEach(async () => {
 // ── Home: status, consent, usage, conversations ─────────────────────────
 
 describe('Legal AI home', () => {
-  it('opens from Settings, and only for advocates who may use it', async () => {
+  it('opens at its own address (the entry point is the button on the home screen, not More)', async () => {
     mockApi();
     await open('/advocate/settings');
-    await fireEvent.press(await screen.findByTestId('open-legal-ai'));
+    expect(await screen.findByTestId('account-screen')).toBeTruthy();
+    expect(screen.queryByTestId('more-legal-ai')).toBeNull();
+    await open('/advocate/settings/ai');
     expect(await screen.findByTestId('ai-home')).toBeTruthy();
-    expect(screen).toHavePathname('/advocate/settings/ai');
   });
 
   it('hides the Settings entry without the ai.assistant.use permission', async () => {
     mockApi();
     await open('/advocate/settings', advocate({ permissions: [] }));
     expect(await screen.findByTestId('account-screen')).toBeTruthy();
-    expect(screen.queryByTestId('open-legal-ai')).toBeNull();
+    expect(screen.queryByTestId('more-legal-ai')).toBeNull();
   });
 
   it('lists conversations, shows usage and the disclaimer, and searches after typing stops', async () => {

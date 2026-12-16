@@ -17,7 +17,7 @@ describe('design tokens (mobile)', () => {
     expect(tokens.color.primary).toBe('#6542F5');
     expect(tokens.color.primaryHover).toBe('#5232D9');
     expect(tokens.color.sidebar).toBe('#1B1640');
-    expect(tokens.color.background).toBe('#F7F5FF');
+    expect(tokens.color.background).toBe('#F8F8FA');
     expect(tokens.color.foreground).toBe('#17152E');
     expect(tokens.color.muted).toBe('#6B7280');
     expect(tokens.color.success).toBe('#16A34A');
@@ -30,8 +30,8 @@ describe('design tokens (mobile)', () => {
   });
 
   it('builds subtle box shadows from the shadow tokens', () => {
-    expect(tokens.shadow.card).toBe('0px 1px 3px #2A1F660f');
-    expect(tokens.shadow.raised).toBe('0px 4px 12px #2A1F6614');
+    expect(tokens.shadow.card).toBe('0px 4px 16px #1018280f');
+    expect(tokens.shadow.raised).toBe('0px 8px 24px #10182814');
   });
 
   it('picks Inter for English and Noto Sans Devanagari for Hindi', () => {

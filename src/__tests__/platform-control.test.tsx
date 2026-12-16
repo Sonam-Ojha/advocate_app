@@ -13,7 +13,7 @@ import type { Announcement } from '@/features/announcements/types';
 import type { AuthUser } from '@/features/auth/types';
 import type { BoardItem } from '@/features/featureBoard/types';
 import { PlatformGate } from '@/features/platform/PlatformGate';
-import { accountLinks } from '@/features/shell/AccountLinks';
+import { moreItems } from '@/features/shell/MoreMenu';
 import { apiRequest } from '@/lib/api/client';
 import { appVersionHeaders, compareVersions } from '@/lib/api/platformGate';
 import i18n from '@/lib/i18n';
@@ -209,8 +209,8 @@ const item = (overrides: Partial<BoardItem> = {}): BoardItem => ({
 describe('feature board', () => {
   it('is linked from More for advocates and clients', () => {
     const t = (key: string) => key;
-    expect(accountLinks('advocate', t).map((link) => link.key)).toContain('feature-board');
-    expect(accountLinks('client', t).find((link) => link.key === 'feature-board')?.href).toBe('/client/settings/feature-board');
+    expect(moreItems('advocate', {}, t).map((link) => link.key)).toContain('feature-board');
+    expect(moreItems('client', {}, t).find((link) => link.key === 'feature-board')?.href).toBe('/client/settings/feature-board');
   });
 
   it('shows coming soon and votes on a request', async () => {

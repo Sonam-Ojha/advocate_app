@@ -11,7 +11,6 @@ import { documentRoutes } from '@/features/documents/routes';
 import { ClientPayments } from '@/features/finance/DashboardWidgets';
 import { CoachMarks } from '@/features/onboarding/CoachMarks';
 import { DashboardAnnouncements } from '@/features/announcements/components';
-import { OnboardingChecklist } from '@/features/onboarding/OnboardingChecklist';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
 import type { DashboardWidgetPreference } from '@/features/preferences/types';
@@ -20,10 +19,10 @@ import { tokens } from '@/theme/tokens';
 
 import { CLIENT_WIDGETS, fixedLayout, splitColumns } from './customize';
 import { formatToday } from './format';
-import { ClientCaseStatusChart, LockedWidget, MessagesSummary } from './NewWidgets';
+import { ClientCaseStatusChart, LockedWidget } from './NewWidgets';
 import { ClientAdvocates, ClientMyCases, ClientNextHearing, ClientSharedDocuments, ViewAll } from './PracticeWidgets';
 import { useClientDashboard } from './queries';
-import { AccountSetupWidget, DashboardError, ModuleWidgetCard, NotificationsWidget, WidgetColumns } from './widgets';
+import { DashboardError, ModuleWidgetCard, WidgetColumns } from './widgets';
 
 const WIDGET_ICONS: Record<string, LucideIcon> = {
   next_hearing: CalendarClock,
@@ -78,12 +77,6 @@ export function ClientDashboardScreen() {
         );
       case 'my_fees':
         return <ModuleWidgetCard key={entry.key} widget={w.payments} copyKey="payments" icon={Wallet} tone="success" renderData={(d) => <ClientPayments data={d} />} />;
-      case 'unread_messages':
-        return w.messages ? <ModuleWidgetCard key={entry.key} widget={w.messages} copyKey="unread_messages" icon={MessagesSquare} renderData={(d) => <MessagesSummary data={d} role="client" />} /> : null;
-      case 'notifications':
-        return <NotificationsWidget key={entry.key} widget={w.notifications} />;
-      case 'account_setup':
-        return <AccountSetupWidget key={entry.key} widget={w.account_setup} settingsHref="/client/settings" />;
       default:
         return null;
     }
@@ -110,7 +103,6 @@ export function ClientDashboardScreen() {
       {data ? (
         <>
           <DashboardAnnouncements role="client" />
-          <OnboardingChecklist role="client" />
           <CoachMarks role="client" />
         </>
       ) : null}

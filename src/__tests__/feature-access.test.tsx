@@ -73,19 +73,16 @@ describe('feature availability from auth/me (Phase 16)', () => {
       community: { enabled: false, reason: 'disabled' },
     });
     await renderRouter(routes(user), { initialUrl: '/advocate/settings' });
-    const ai = await screen.findByTestId('legal-ai-section');
-    expect(within(ai).queryByTestId('open-legal-ai')).toBeNull();
-    expect(within(ai).getByText('This feature is available after your enrolment is verified.')).toBeTruthy();
-    expect(within(ai).getByTestId('legal-ai-unavailable-verify')).toBeTruthy();
-    const network = screen.getByTestId('network-section');
+    // Legal AI is not listed in More at all (it opens from the home screen button).
+    const network = await screen.findByTestId('network-section');
+    expect(screen.queryByTestId('legal-ai-section')).toBeNull();
+    expect(screen.queryByTestId('more-legal-ai')).toBeNull();
     expect(within(network).getByText(/not available for your account/)).toBeTruthy();
     expect(within(network).queryByTestId('legal-ai-unavailable-verify')).toBeNull();
     expect(screen.queryByTestId('more-community')).toBeNull();
     expect(screen.getByTestId('more-groups')).toBeTruthy();
     // Phase 16 rows of More.
-    const links = screen.getByTestId('account-links');
-    for (const key of ['announcements', 'support', 'feedback', 'verification', 'appeals', 'delete-account']) expect(within(links).getByTestId(`account-link-${key}`)).toBeTruthy();
-    expect(screen.getByTestId('open-verification')).toBeTruthy();
+    for (const key of ['announcements', 'support', 'verification', 'appeals', 'delete-account']) expect(screen.getByTestId(`account-link-${key}`)).toBeTruthy();
   });
 });
 

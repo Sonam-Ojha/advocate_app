@@ -7,7 +7,9 @@ import ChambersHome from '@/app/advocate/settings/chambers/index';
 import SettingsLayout from '@/app/advocate/settings/_layout';
 import SettingsIndex from '@/app/advocate/settings/index';
 import ClientLayout from '@/app/client/_layout';
-import ClientSettings from '@/app/client/settings';
+import ClientSettings from '@/app/client/settings/profile';
+import AdvocateProfile from '@/app/advocate/settings/profile';
+import { SectionStack } from '@/navigation/SectionStack';
 import type { AuthUser } from '@/features/auth/types';
 import i18n from '@/lib/i18n';
 import { makeUser, rootLayoutFor } from '@/test/utils';
@@ -56,12 +58,14 @@ function routes(user: AuthUser) {
     'advocate/documents': stub('documents'),
     'advocate/settings/_layout': SettingsLayout,
     'advocate/settings/index': SettingsIndex,
+    'advocate/settings/profile': AdvocateProfile,
     'advocate/settings/chambers/index': ChambersHome,
     'client/_layout': ClientLayout,
     'client/index': stub('client-dashboard'),
     'client/cases': stub('my-cases'),
     'client/documents': stub('my-documents'),
-    'client/settings': ClientSettings,
+    'client/settings/_layout': SectionStack,
+    'client/settings/profile': ClientSettings,
   };
 }
 
@@ -84,7 +88,7 @@ describe('email verification in Settings', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings', user);
+    await open('/advocate/settings/profile', user);
 
     const box = within(await screen.findByTestId('email-verification'));
     expect(box.getByTestId('email-verification-status')).toHaveTextContent('Not verified');
@@ -110,7 +114,7 @@ describe('email verification in Settings', () => {
     mockApi(({ method, path }) =>
       method === 'POST' && path === '/account/email/verification' ? ok({ delivery: 'sent', expires_at: '2026-12-09T10:10:00+00:00', resend_after: 60 }) : undefined,
     );
-    await open('/advocate/settings', advocate());
+    await open('/advocate/settings/profile', advocate());
     await fireEvent.press(await screen.findByTestId('email-send-code'));
     expect(await screen.findByTestId('email-code-sent')).toHaveTextContent('We sent a code to asha@example.com. Enter it below.');
     expect(screen.queryByTestId('email-test-code')).toBeNull();
@@ -127,7 +131,7 @@ describe('email verification in Settings', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings', advocate());
+    await open('/advocate/settings/profile', advocate());
     await fireEvent.press(await screen.findByTestId('email-send-code'));
     expect(await screen.findByTestId('email-send-error')).toHaveTextContent('Wait 42 seconds before asking for a new code.');
     await fireEvent.press(screen.getByTestId('email-send-code'));
@@ -142,7 +146,7 @@ describe('email verification in Settings', () => {
       }
       return undefined;
     });
-    await open('/client/settings', makeUser(['client'], { email: 'ravi@example.com' }));
+    await open('/client/settings/profile', makeUser(['client'], { email: 'ravi@example.com' }));
     await fireEvent.press(await screen.findByTestId('email-send-code'));
     await fireEvent.changeText(await screen.findByTestId('email-code-input'), '111111');
     await fireEvent.press(screen.getByTestId('email-verify'));
@@ -152,14 +156,14 @@ describe('email verification in Settings', () => {
 
   it('shows a verified email without the code controls', async () => {
     mockApi(() => undefined);
-    await open('/advocate/settings', advocate({ email_verified_at: '2026-12-01T10:00:00+00:00' }));
+    await open('/advocate/settings/profile', advocate({ email_verified_at: '2026-12-01T10:00:00+00:00' }));
     expect(await screen.findByTestId('email-verification-status')).toHaveTextContent('Verified');
     expect(screen.queryByTestId('email-send-code')).toBeNull();
   });
 
   it('shows nothing to verify without an email', async () => {
     mockApi(() => undefined);
-    await open('/advocate/settings', advocate({ email: null }));
+    await open('/advocate/settings/profile', advocate({ email: null }));
     expect(await screen.findByTestId('profile-section')).toBeTruthy();
     expect(screen.queryByTestId('email-verification')).toBeNull();
   });
