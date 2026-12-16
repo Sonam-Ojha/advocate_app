@@ -1,12 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { Link } from 'expo-router';
-import { LogIn, Mail, Smartphone } from 'lucide-react-native';
+import { LogIn, Smartphone } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Button, Notice, SegmentedControl, TextField } from '@/components/ui';
+import { Button, Notice, TextField } from '@/components/ui';
 import { authApi } from '@/features/auth/api';
 import { AuthForm } from '@/features/auth/AuthForm';
 import { useAuth } from '@/features/auth/context';
@@ -17,16 +17,14 @@ import { usePublicConfig } from '@/features/system/queries';
 import { tokens } from '@/theme/tokens';
 import { themedStyles } from '@/theme/themedStyles';
 
-type Method = 'mobile' | 'email';
-
-/** Sign in with mobile OTP (default on phones) or email and password. */
+/**
+ * Sign in with the mobile number and a one-time code only (owner rule 2026-12-16): advocates never sign in with email and
+ * password in the app.
+ */
 export default function SignInScreen() {
   const { t } = useTranslation();
   const auth = usePublicConfig().data?.auth;
-  const emailEnabled = auth?.email_password_enabled ?? true;
   const otpEnabled = auth?.mobile_otp_enabled ?? true;
-  const [choice, setChoice] = useState<Method>('mobile');
-  const method: Method = !otpEnabled ? 'email' : !emailEnabled ? 'mobile' : choice;
 
   return (
     <AuthForm
@@ -42,64 +40,8 @@ export default function SignInScreen() {
         </View>
       }
     >
-      {!emailEnabled && !otpEnabled ? (
-        <Notice tone="warning" message={t('auth.methodsDisabled')} />
-      ) : (
-        <>
-          {emailEnabled && otpEnabled ? (
-            <SegmentedControl
-              label={t('auth.methodLabel')}
-              value={method}
-              onChange={setChoice}
-              options={[
-                { value: 'mobile', label: t('auth.methodMobile'), icon: Smartphone },
-                { value: 'email', label: t('auth.methodEmail'), icon: Mail },
-              ]}
-            />
-          ) : null}
-          {method === 'email' ? <EmailSignIn /> : <MobileSignIn otpLength={auth?.otp_length ?? 6} />}
-        </>
-      )}
+      {otpEnabled ? <MobileSignIn otpLength={auth?.otp_length ?? 6} /> : <Notice tone="warning" message={t('auth.methodsDisabled')} />}
     </AuthForm>
-  );
-}
-
-function EmailSignIn() {
-  const { t } = useTranslation();
-  const { signIn } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const login = useMutation({ mutationFn: authApi.login, onSuccess: signIn });
-  const errors = fieldErrors(login.error);
-  const message = formError(login.error, t('auth.genericError'), t('auth.networkError'));
-
-  return (
-    <View style={styles.form}>
-      {message ? <Notice tone="danger" message={message} /> : null}
-      <TextField
-        label={t('auth.email')}
-        value={email}
-        onChangeText={setEmail}
-        error={errors.email}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        textContentType="username"
-      />
-      <TextField
-        label={t('auth.password')}
-        value={password}
-        onChangeText={setPassword}
-        error={errors.password}
-        secureTextEntry
-        autoComplete="current-password"
-        textContentType="password"
-      />
-      <Link href="/forgot-password" asChild>
-        <Button variant="ghost" size="sm" title={t('auth.forgot')} />
-      </Link>
-      <Button title={t('auth.submitSignIn')} icon={LogIn} loading={login.isPending} block onPress={() => login.mutate({ email, password })} />
-    </View>
   );
 }
 

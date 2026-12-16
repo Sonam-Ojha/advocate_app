@@ -1,7 +1,8 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
 import { Card } from '@/components/ui';
@@ -24,15 +25,37 @@ export function AuthForm({
   children,
   footer,
   testID,
+  plain = false,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
   testID?: string;
+  /** Full screen on the plain background: no brand header, no card and no Back button (a step after sign-up). */
+  plain?: boolean;
 }) {
-  const { t } = useTranslation();
   const { appName } = useBranding();
+  if (plain) {
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <StatusBar style="dark" />
+        <AuthScreen testID={testID}>
+          <SafeAreaView edges={['top']} style={styles.plain}>
+            <View style={styles.header}>
+              <Text variant="display" weight="bold" accessibilityRole="header">
+                {title}
+              </Text>
+              {description ? <Text variant="muted">{description}</Text> : null}
+            </View>
+            {children}
+            {footer}
+          </SafeAreaView>
+        </AuthScreen>
+      </>
+    );
+  }
   return (
     <AuthScreen
       testID={testID}
@@ -41,9 +64,6 @@ export function AuthForm({
           <BrandMark size="lg" onBrand testID="brand-tile" />
           <Text variant="title" weight="bold" style={styles.heroName}>
             {appName}
-          </Text>
-          <Text variant="small" style={styles.heroTagline}>
-            {t('app.tagline')}
           </Text>
         </View>
       }
@@ -128,8 +148,8 @@ const styles = themedStyles(() =>
     overlap: { marginTop: -OVERLAP, paddingTop: 0 },
     formHero: { alignItems: 'center', gap: tokens.space.xs, paddingTop: tokens.space.md },
     heroName: { color: tokens.palette.surface, textAlign: 'center', marginTop: tokens.space.sm },
-    heroTagline: { color: tokens.palette.lavender, textAlign: 'center' },
     card: { gap: tokens.space.md, boxShadow: `0px 18px 40px ${tokens.palette.primary}24`, borderRadius: 24 },
     header: { gap: tokens.space.xs },
+    plain: { flexGrow: 1, gap: tokens.space.lg, paddingTop: tokens.space.lg },
   }),
 );

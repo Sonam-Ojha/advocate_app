@@ -116,7 +116,7 @@ export default function RegisterScreen() {
 
   if (newAdvocate) {
     return (
-      <AuthForm title={t('auth.profileStep.title')} description={t('auth.profileStep.subtitle')} testID="register-profile-screen">
+      <AuthForm title={t('auth.profileStep.title')} description={t('auth.profileStep.subtitle')} testID="register-profile-screen" plain>
         <AdvocateProfileStep session={newAdvocate} onDone={(session) => signIn(session)} />
       </AuthForm>
     );
@@ -145,9 +145,7 @@ export default function RegisterScreen() {
 
           {invited ? (
             <Notice tone="info" title={t('auth.advocateOnly.invitedTitle')} message={t('auth.advocateOnly.invitedBody')} testID="invited-client-notice" />
-          ) : (
-            <Text variant="small" testID="advocate-only-note">{t('auth.advocateOnly.note')}</Text>
-          )}
+          ) : null}
 
           {role === 'client' ? (
             <TextField

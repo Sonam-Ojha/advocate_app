@@ -79,17 +79,13 @@ describe('mobile sign-in', () => {
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith(TOKEN_STORAGE_KEY, expect.stringContaining('1|lw_testtoken'), expect.anything());
   });
 
-  it('signs in with email and password', async () => {
-    const fetchMock = mockApi({ 'POST /auth/login': ok(tokenSession(makeUser(['advocate']))) });
+  it('signs in with the mobile number only: no email and password option', async () => {
     await renderRouter(routes(rootLayoutFor(null)), { initialUrl: '/sign-in' });
 
-    await fireEvent.press(screen.getByRole('radio', { name: 'Email' }));
-    await fireEvent.changeText(screen.getByLabelText('Email address'), 'asha@example.test');
-    await fireEvent.changeText(screen.getByLabelText('Password'), 'not-a-real-password');
-    await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
-
-    await waitFor(() => expect(screen).toHavePathname('/advocate'));
-    expect(requestBody(fetchMock, '/auth/login')).toMatchObject({ email: 'asha@example.test', password: 'not-a-real-password' });
+    expect(screen.getByLabelText('Mobile number')).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: 'Email' })).toBeNull();
+    expect(screen.queryByLabelText('Email address')).toBeNull();
+    expect(screen.queryByLabelText('Password')).toBeNull();
   });
 
   it('shows the server error next to the field', async () => {
@@ -117,7 +113,7 @@ describe('mobile sign-in', () => {
     await renderRouter(routes(rootLayoutFor(null)), { initialUrl: '/register' });
 
     // Step 1: only the mobile number (no name, email or professional fields).
-    expect(screen.getByTestId('advocate-only-note')).toBeTruthy();
+    expect(screen.getByTestId('invited-client-link')).toBeTruthy();
     expect(screen.queryByLabelText('Full name')).toBeNull();
     expect(screen.queryByLabelText('Email address (optional)')).toBeNull();
     expect(screen.queryByLabelText('Bar enrolment number')).toBeNull();

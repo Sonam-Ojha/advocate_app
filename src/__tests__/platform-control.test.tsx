@@ -267,7 +267,7 @@ describe('registration switches', () => {
   it('offers advocate sign-up only; a client needs an invitation link even when client sign-up is switched on', async () => {
     const fetchMock = mockApiHandler(({ method, path }) => (method === 'GET' && path === '/config' ? config({ registration: { advocates: true, clients: true } }) : undefined));
     await renderRouter(routes(null), { initialUrl: '/register' });
-    expect(await screen.findByTestId('advocate-only-note')).toBeTruthy();
+    expect(await screen.findByTestId('invited-client-link')).toBeTruthy();
     expect(screen.queryByRole('radio', { name: 'A client' })).toBeNull();
     expect(screen.queryByTestId('invitation-field')).toBeNull();
     expect(screen.queryByLabelText('Full name')).toBeNull();
@@ -283,7 +283,7 @@ describe('registration switches', () => {
     expect(requestsTo(fetchMock, 'POST', '/auth/otp/send')).toHaveLength(0);
 
     await fireEvent.press(screen.getByTestId('advocate-signup-link'));
-    expect(await screen.findByTestId('advocate-only-note')).toBeTruthy();
+    expect(await screen.findByTestId('invited-client-link')).toBeTruthy();
   });
 
   it('registers an invited client with the token from the pasted link', async () => {
