@@ -4588,41 +4588,18 @@
   "accountDeletion": {
     "title": "Delete my account",
     "whatHappensTitle": "What happens",
-    "whatHappens": "The platform team reviews your request. If it is approved, your account is deactivated and you can no longer sign in. Your data is not erased automatically. Until then you can cancel the request.",
-    "requestTitle": "Your request",
-    "status": {
-      "pending": "Under review",
-      "approved": "Approved",
-      "declined": "Declined",
-      "cancelled": "Cancelled"
-    },
-    "statusHelp": {
-      "pending": "The platform team will review your request. You can keep using your account until then.",
-      "approved": "Your account has been deactivated. Your data was not erased.",
-      "declined": "The platform team declined your request. You can send a new one.",
-      "cancelled": "You cancelled this request. You can send a new one."
-    },
-    "requestedOn": "Sent {{date}}",
-    "yourReason": "Your reason: {{reason}}",
-    "response": "Platform team's answer",
-    "cancel": "Cancel request",
-    "cancelQuestion": "Cancel your deletion request? Your account stays as it is.",
-    "cancelConfirm": "Cancel request",
-    "cancelled": "Deletion request cancelled.",
-    "formTitle": "Request account deletion",
-    "formDescription": "Send a request to close your account.",
+    "whatHappens": "Your account is closed straight away and you are signed out on every device. Your data is not erased: cases, documents and payments stay as they are.",
+    "formTitle": "Delete my account",
+    "formDescription": "This closes your account now.",
     "reason": "Reason (optional)",
     "reasonHint": "Tell us why you are leaving, if you like.",
-    "confirm": "I understand that my account will be deactivated if the request is approved",
-    "confirmHint": "Your data is not erased automatically.",
-    "submit": "Send deletion request",
-    "requested": "Your request has been sent. The platform team will review it.",
+    "confirm": "I understand that my account will be closed now",
+    "confirmHint": "Your data is not erased.",
+    "submit": "Delete my account",
     "errors": {
-      "deletion_pending": "You already have a deletion request under review.",
-      "deletion_not_available": "This account cannot request deletion here. Please contact support.",
-      "deletion_closed": "This deletion request is already closed.",
-      "no_pending_deletion": "You have no deletion request under review."
-    }
+      "deletion_not_available": "This account cannot request deletion here. Please contact support."
+    },
+    "done": "Your account is closed."
   },
   "featureAccess": {
     "reasons": {

@@ -3,8 +3,8 @@
  * are fixed values rather than scheme tokens. Glass fills are white at low opacity over the dark base.
  */
 export const hero = {
-  base: '#141030',
-  baseDeep: '#0C0A1E',
+  base: '#141416',
+  baseDeep: '#000000',
   glow: '#6542F5',
   glowSoft: '#9278FA',
   text: '#FFFFFF',
@@ -14,5 +14,5 @@ export const hero = {
   glassStrong: 'rgba(255,255,255,0.2)',
   glassBorder: 'rgba(255,255,255,0.14)',
   solid: '#FFFFFF',
-  solidForeground: '#141030',
+  solidForeground: '#000000',
 } as const;

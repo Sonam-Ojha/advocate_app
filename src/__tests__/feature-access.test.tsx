@@ -117,7 +117,7 @@ describe('other Phase 16 additions', () => {
     expect(notificationHref({ type: 'legal_library' }, 'advocate')).toBeNull();
     expect(notificationHref({ type: 'admin_support_ticket', ticket: 't-1' }, 'advocate')).toBeNull();
     expect(notificationHref({ type: 'announcement', announcement: 'a-1' }, 'advocate')).toBe('/advocate/settings/announcements');
-    expect(notificationHref({ type: 'deletion_request', request: 'd-1' }, 'client')).toBe('/client/settings/delete-account');
+    expect(notificationHref({ type: 'deletion_request', request: 'd-1' }, 'client')).toBeNull();
     expect(notificationHref({ type: 'appeal', appeal: 'p-1' }, 'advocate')).toBe('/advocate/settings/appeals');
   });
 });
