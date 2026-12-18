@@ -6,7 +6,7 @@
  */
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Compass, Inbox, MailPlus, MessageSquarePlus, MessagesSquare, PenSquare, Plus, SearchX, Settings2, UsersRound } from 'lucide-react-native';
+import { Compass, Inbox, MailPlus, MessageSquarePlus, MessagesSquare, PenSquare, Plus, SearchX, UsersRound } from 'lucide-react-native';
 import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -146,7 +146,6 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
       actionLabel={action.label}
       actionIcon={action.icon}
       onAction={() => router.push(action.href)}
-      onSettings={section === 'community' ? undefined : () => router.push(routes.settings)}
     >
       {below}
     </ChatHero>
@@ -189,7 +188,6 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
               {sections}
               <View style={styles.headerButtons}>
                 <Button title={t('chat.newChat')} size="sm" icon={MessageSquarePlus} onPress={() => router.push(section === 'groups' ? routes.newGroup : routes.newChat)} testID="new-chat-header" />
-                <Button title={t('chat.settings.title')} size="sm" variant="secondary" icon={Settings2} onPress={() => router.push(routes.settings)} />
               </View>
               {list}
             </ScrollView>

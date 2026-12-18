@@ -82,7 +82,7 @@ describe('feature availability from auth/me (Phase 16)', () => {
     expect(screen.queryByTestId('more-community')).toBeNull();
     expect(screen.getByTestId('more-groups')).toBeTruthy();
     // Phase 16 rows of More.
-    for (const key of ['announcements', 'support', 'verification', 'appeals', 'delete-account']) expect(screen.getByTestId(`account-link-${key}`)).toBeTruthy();
+    for (const key of ['support', 'verification', 'delete-account']) expect(screen.getByTestId(`account-link-${key}`)).toBeTruthy();
   });
 });
 
@@ -116,9 +116,9 @@ describe('other Phase 16 additions', () => {
   it('maps the new notification links and keeps console-only links out of the app', () => {
     expect(notificationHref({ type: 'legal_library' }, 'advocate')).toBeNull();
     expect(notificationHref({ type: 'admin_support_ticket', ticket: 't-1' }, 'advocate')).toBeNull();
-    expect(notificationHref({ type: 'announcement', announcement: 'a-1' }, 'advocate')).toBe('/advocate/settings/announcements');
+    expect(notificationHref({ type: 'announcement', announcement: 'a-1' }, 'advocate')).toBeNull();
     expect(notificationHref({ type: 'deletion_request', request: 'd-1' }, 'client')).toBeNull();
-    expect(notificationHref({ type: 'appeal', appeal: 'p-1' }, 'advocate')).toBe('/advocate/settings/appeals');
+    expect(notificationHref({ type: 'appeal', appeal: 'p-1' }, 'advocate')).toBeNull();
   });
 });
 

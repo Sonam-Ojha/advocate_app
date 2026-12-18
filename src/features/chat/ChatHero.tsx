@@ -4,7 +4,7 @@
  * then whatever the section puts under it (search pill, filter pills). It fades into the page.
  */
 import type { LucideIcon } from 'lucide-react-native';
-import { Menu, Search, Settings2, X } from 'lucide-react-native';
+import { Menu, Search, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +31,6 @@ export function ChatHero<T extends string>({
   actionLabel,
   actionIcon: ActionIcon,
   onAction,
-  onSettings,
   children,
 }: {
   tabs?: HeroTab<T>[];
@@ -42,7 +41,6 @@ export function ChatHero<T extends string>({
   actionLabel: string;
   actionIcon: LucideIcon;
   onAction: () => void;
-  onSettings?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -95,11 +93,6 @@ export function ChatHero<T extends string>({
           <Menu size={22} color={hero.text} />
         </GlassButton>
         <View style={styles.toolbarRight}>
-          {onSettings ? (
-            <GlassButton label={t('chat.settings.title')} onPress={onSettings} testID="open-chat-settings">
-              <Settings2 size={22} color={hero.text} />
-            </GlassButton>
-          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={actionLabel}

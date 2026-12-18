@@ -9,7 +9,6 @@ import {
   BellRing,
   Building2,
   CalendarClock,
-  CircleHelp,
   CreditCard,
   FileText,
   Fingerprint,
@@ -17,15 +16,11 @@ import {
   KeyRound,
   LifeBuoy,
   MailPlus,
-  Megaphone,
-  MessageSquareMore,
   Newspaper,
   Palette,
-  Scale,
   ShieldCheck,
   UsersRound,
   UserX,
-  Vote,
   type LucideIcon,
 } from 'lucide-react-native';
 import type { ReactNode } from 'react';
@@ -35,8 +30,6 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/Text';
 import { Badge, Card } from '@/components/ui';
 import { accountRoutes } from '@/features/account/routes';
-import { announcementRoutes } from '@/features/announcements/routes';
-import { appealRoutes } from '@/features/appeals/routes';
 import { useAuth } from '@/features/auth/context';
 import { featureFlags, featureState, type FeatureKey } from '@/features/auth/featureAccess';
 import { FeatureNotice } from '@/features/account/FeatureNotice';
@@ -49,7 +42,6 @@ import { chamberRoutes } from '@/features/chambers/routes';
 import { chatRoutes } from '@/features/chat/routes';
 import { clientInvitationRoutes } from '@/features/clientInvitation/routes';
 import { documentRoutes } from '@/features/documents/routes';
-import { featureBoardRoutes } from '@/features/featureBoard/routes';
 import { financeRoutes } from '@/features/finance/routes';
 import { hearingRoutes } from '@/features/hearings/routes';
 import { networkRoutes } from '@/features/network/routes';
@@ -122,7 +114,6 @@ export function moreSections(role: AppRole, features: Record<string, boolean> | 
       items: [
         advocate && messaging && on('community') && item('community', t('nav.community'), Newspaper, chat.home('community')),
         advocate && messaging && item('groups', t('shell.more.groups'), UsersRound, chat.home('groups')),
-        messaging && item('chat-settings', t('chat.settings.title'), MessageSquareMore, chat.settings),
         item('notification-settings', t('shell.more.items.notificationSettings'), BellRing, account.notificationSettings),
       ],
     },
@@ -135,17 +126,13 @@ export function moreSections(role: AppRole, features: Record<string, boolean> | 
       key: 'help',
       title: t('shell.more.sections.help'),
       items: [
-        item('help', t('help.title'), CircleHelp, shell.help),
         item('support', t('support.title'), LifeBuoy, supportRoutes(role).home, 'account-link-support'),
-        item('feature-board', t('featureBoard.title'), Vote, featureBoardRoutes(role).home, 'account-link-feature-board'),
-        item('announcements', t('announcements.title'), Megaphone, announcementRoutes(role).home, 'account-link-announcements'),
       ],
     },
     {
       key: 'privacy',
       title: t('shell.more.sections.privacy'),
       items: [
-        item('appeals', t('appeals.title'), Scale, appealRoutes(role).home, 'account-link-appeals'),
         item('delete-account', t('accountDeletion.title'), UserX, account.deletion, 'account-link-delete-account'),
       ],
     },

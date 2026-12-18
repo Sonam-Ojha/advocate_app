@@ -78,10 +78,10 @@ describe('More tab', () => {
     expect(advocate.map((section) => [section.key, section.items.map((item) => item.key)])).toEqual([
       ['account', ['verification', 'sign-in', 'security']],
       ['practice', ['hearings', 'documents', 'chambers', 'finance', 'subscription', 'network']],
-      ['communication', ['community', 'groups', 'chat-settings', 'notification-settings']],
+      ['communication', ['community', 'groups', 'notification-settings']],
       ['app', ['display']],
-      ['help', ['help', 'support', 'feature-board', 'announcements']],
-      ['privacy', ['appeals', 'delete-account']],
+      ['help', ['support']],
+      ['privacy', ['delete-account']],
     ]);
     expect(moreItems('advocate', {}, t).map((item) => item.href)).toEqual([
       '/advocate/settings/verification',
@@ -95,28 +95,22 @@ describe('More tab', () => {
       '/advocate/settings/network',
       '/advocate/chat?tab=community',
       '/advocate/chat?tab=groups',
-      '/advocate/chat/settings',
       '/advocate/settings/notification-settings',
       '/advocate/settings/display',
-      '/advocate/settings/help',
       '/advocate/settings/support',
-      '/advocate/settings/feature-board',
-      '/advocate/settings/announcements',
-      '/advocate/settings/appeals',
       '/advocate/settings/delete-account',
     ]);
     expect(moreSections('client', {}, t).map((section) => [section.key, section.items.map((item) => item.key)])).toEqual([
       ['account', ['invitation', 'sign-in', 'security']],
       ['practice', ['documents']],
-      ['communication', ['chat-settings', 'notification-settings']],
+      ['communication', ['notification-settings']],
       ['app', ['display']],
-      ['help', ['help', 'support', 'feature-board', 'announcements']],
-      ['privacy', ['appeals', 'delete-account']],
+      ['help', ['support']],
+      ['privacy', ['delete-account']],
     ]);
     // Switched-off features disappear from the menu; the Legal AI assistant needs its permission.
     const keys = moreItems('advocate', { messaging: false, network: false }, t).map((item) => item.key);
     expect(keys).not.toContain('community');
-    expect(keys).not.toContain('chat-settings');
     expect(keys).not.toContain('network');
     expect(keys).not.toContain('legal-ai');
   });

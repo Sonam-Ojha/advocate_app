@@ -4,7 +4,6 @@ import { Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
 import AdvocateHome from '@/app/advocate/index';
-import AdvocateHelp from '@/app/advocate/settings/help';
 import type { AdvocateDashboardData, Widget } from '@/features/dashboard/types';
 import { introSeenKey } from '@/features/onboarding/IntroSlides';
 import type { OnboardingState, Preferences } from '@/features/preferences/types';
@@ -73,7 +72,6 @@ function routes() {
     'advocate/cases/new': () => <Text>new-case-stub</Text>,
     'advocate/settings/_layout': SectionStack,
     'advocate/settings/index': () => <Text>settings-stub</Text>,
-    'advocate/settings/help': AdvocateHelp,
     'advocate/settings/ai/index': () => <Text>ai-stub</Text>,
   };
 }
@@ -164,27 +162,5 @@ describe('coach-mark tips', () => {
     });
     await renderRouter(routes(), { initialUrl: '/advocate' });
     expect(await screen.findByTestId('coach-ai_button')).toBeTruthy();
-  });
-});
-
-describe('help & support', () => {
-  it('replays the introduction from settings', async () => {
-    const api = mockApi({
-      'GET /dashboard/advocate': ok(dashboard()),
-      'GET /account/preferences': ok(prefs(onboarding({ seen_tips: ['intro'], completed_at: '2026-12-10T10:00:00+00:00' }))),
-      'PATCH /account/onboarding': ok(prefs(onboarding({ seen_tips: [] }))),
-      '/system/config': ok({}),
-    });
-    await AsyncStorage.setItem(introSeenKey('user-7'), '1');
-    await renderRouter(routes(), { initialUrl: '/advocate/settings/help' });
-    expect(await screen.findByTestId('help-topics')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('help-topic-legal_ai'));
-    expect(screen.getByTestId('help-topic-legal_ai-body')).toHaveTextContent(/verified only when/);
-    expect(screen.getByTestId('help-guidelines')).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId('help-replay'));
-    await waitFor(() => expect(patches(api)).toEqual([{ action: 'replay' }]));
-    expect(await screen.findByTestId('onboarding-intro')).toBeTruthy();
-    expect(screen).toHavePathname('/advocate');
   });
 });

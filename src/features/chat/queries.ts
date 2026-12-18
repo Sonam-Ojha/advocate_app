@@ -16,7 +16,6 @@ import { realtimeSocketId, useRealtimeState } from '@/lib/realtime';
 
 import { applyReceipts, mergeMessages } from './merge';
 import type {
-  BlockedPerson,
   ChatContact,
   ChatSettings,
   Conversation,
@@ -46,7 +45,6 @@ export const chatKeys = {
   messages: (uuid: string) => ['chat', 'messages', uuid] as const,
   contacts: (q: string) => ['chat', 'contacts', q] as const,
   settings: ['chat', 'settings'] as const,
-  blocks: ['chat', 'blocks'] as const,
   media: (uuid: string, kind: string) => ['chat', 'media', uuid, kind] as const,
   search: (q: string) => ['chat', 'search', q] as const,
   discover: (q: string, page: number) => ['chat', 'discover', q, page] as const,
@@ -361,24 +359,10 @@ export function useChatSettings(enabled = true) {
   return useQuery({ queryKey: chatKeys.settings, queryFn: () => apiRequest<ChatSettings>('/chat/settings'), enabled, retry: false, staleTime: 5 * 60_000 });
 }
 
-export function useSaveChatSettings() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (input: Partial<Pick<ChatSettings, 'last_seen_visibility' | 'read_receipts'>>) =>
-      apiRequest<ChatSettings>('/chat/settings', { method: 'PUT', body: input }),
-    onSuccess: (settings) => queryClient.setQueryData(chatKeys.settings, settings),
-  });
-}
-
-export function useBlocks() {
-  return useQuery({ queryKey: chatKeys.blocks, queryFn: () => apiRequest<{ items: BlockedPerson[] }>('/chat/blocks'), retry: false });
-}
-
 export function useBlockActions() {
   const queryClient = useQueryClient();
   const done = () =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: chatKeys.blocks }),
       queryClient.invalidateQueries({ queryKey: ['chat', 'conversation'] }),
     ]);
   const block = useMutation({ mutationFn: (user: string) => apiRequest<null>('/chat/blocks', { method: 'POST', body: { user } }), onSuccess: done });

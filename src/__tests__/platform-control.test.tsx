@@ -5,15 +5,10 @@ import { Linking, Platform } from 'react-native';
 
 import AuthLayout from '@/app/(auth)/_layout';
 import RegisterScreen from '@/app/(auth)/register';
-import AdvocateFeatureBoard from '@/app/advocate/settings/feature-board';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { DashboardAnnouncements } from '@/features/announcements/components';
-import type { Announcement } from '@/features/announcements/types';
 import type { AuthUser } from '@/features/auth/types';
-import type { BoardItem } from '@/features/featureBoard/types';
 import { PlatformGate } from '@/features/platform/PlatformGate';
-import { moreItems } from '@/features/shell/MoreMenu';
 import { apiRequest } from '@/lib/api/client';
 import { appVersionHeaders, compareVersions } from '@/lib/api/platformGate';
 import i18n from '@/lib/i18n';
@@ -72,7 +67,6 @@ function Home() {
   return (
     <Screen testID="home">
       <Text>home-screen</Text>
-      <DashboardAnnouncements role="advocate" />
     </Screen>
   );
 }
@@ -84,7 +78,6 @@ function routes(user: AuthUser | null) {
     '(auth)/register': RegisterScreen,
     'advocate/settings/_layout': SectionStack,
     'advocate/settings/index': Home,
-    'advocate/settings/feature-board': AdvocateFeatureBoard,
   };
 }
 
@@ -192,57 +185,6 @@ describe('platform gate', () => {
   });
 });
 
-const item = (overrides: Partial<BoardItem> = {}): BoardItem => ({
-  uuid: 'fr-1',
-  title: 'Hearing reminders on WhatsApp',
-  description: 'Get your reminders as WhatsApp messages.',
-  status: 'open',
-  coming_soon: false,
-  expected: null,
-  votes: 4,
-  voted: false,
-  votable: true,
-  released_at: null,
-  ...overrides,
-});
-
-describe('feature board', () => {
-  it('is linked from More for advocates and clients', () => {
-    const t = (key: string) => key;
-    expect(moreItems('advocate', {}, t).map((link) => link.key)).toContain('feature-board');
-    expect(moreItems('client', {}, t).find((link) => link.key === 'feature-board')?.href).toBe('/client/settings/feature-board');
-  });
-
-  it('shows coming soon and votes on a request', async () => {
-    let voted = false;
-    const api = mockApiHandler(({ method, path }) => {
-      if (method === 'GET' && path === '/feature-board') {
-        return ok({
-          items: [item({ voted, votes: voted ? 5 : 4 })],
-          pagination: { page: 1, per_page: 20, total: 1, last_page: 1 },
-          coming_soon: [item({ uuid: 'fr-2', title: 'Case diary export', status: 'planned', coming_soon: true, expected: '2027-03', votable: false })],
-          feature_labels: {},
-        });
-      }
-      if (method === 'POST' && path === '/feature-board/fr-1/vote') {
-        voted = true;
-        return ok(item({ voted: true, votes: 5 }));
-      }
-      return undefined;
-    });
-    await renderRouter(routes(advocate()), { initialUrl: '/advocate/settings/feature-board' });
-    const soon = await screen.findByTestId('coming-soon');
-    expect(within(soon).getByText('Case diary export')).toBeTruthy();
-    expect(within(soon).getByText('Expected March 2027')).toBeTruthy();
-    expect(screen.getByTestId('board-votes-fr-1')).toHaveTextContent('4 votes');
-
-    await fireEvent.press(screen.getByLabelText('Vote for Hearing reminders on WhatsApp'));
-    await waitFor(() => expect(screen.getByTestId('board-votes-fr-1')).toHaveTextContent('5 votes'));
-    expect(requestsTo(api, 'POST', '/feature-board/fr-1/vote')).toHaveLength(1);
-    expect(screen.getByLabelText('Remove your vote for Hearing reminders on WhatsApp')).toBeTruthy();
-  });
-});
-
 describe('registration switches', () => {
   it('closes advocate sign-up when the switch is off, but an invited client can still register', async () => {
     const fetchMock = mockApiHandler(({ method, path }) => (method === 'GET' && path === '/config' ? config({ registration: { advocates: false, clients: false } }) : undefined));
@@ -306,60 +248,5 @@ describe('registration switches', () => {
     expect(body).toMatchObject({ role: 'client', invitation_token: 'Ab12Cd34Ef56Gh78Ij90Kl12Mn34Op56Qr78St90Uv12Wx34', email: 'asha@example.test' });
     // The server's refusal (another contact) is shown.
     expect(await screen.findByText('Not here')).toBeTruthy();
-  });
-});
-
-describe('announcement placements', () => {
-  const news = (overrides: Partial<Announcement> = {}): Announcement => ({
-    uuid: 'an-1',
-    type: 'feature',
-    type_label: 'New feature',
-    priority: 'normal',
-    title: 'Court tracker',
-    body: 'Follow your court board live.',
-    content_locale: 'en',
-    starts_at: null,
-    ends_at: null,
-    published_at: '2026-12-10T10:00:00+00:00',
-    requires_acknowledgement: false,
-    dismissible: true,
-    seen_at: null,
-    acknowledged_at: null,
-    placement: 'card',
-    link: { url: 'https://example.test/court-tracker', label: 'Learn more' },
-    ...overrides,
-  });
-
-  it('opens an unseen popup once, puts banners first and never links a promotion', async () => {
-    setVersion(undefined);
-    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    const api = mockApiHandler(({ method, path }) => {
-      if (method === 'GET' && path === '/config') return config();
-      if (method === 'GET' && path === '/announcements') {
-        return ok({
-          items: [
-            news({ uuid: 'an-card', title: 'Card news', placement: 'card' }),
-            news({ uuid: 'an-banner', title: 'Banner news', placement: 'banner', link: null }),
-            news({ uuid: 'an-promo', title: 'Pro plan offer', type: 'promotion', type_label: 'Promotion', placement: 'popup', link: { url: 'https://example.test/pricing', label: 'See plans' } }),
-          ],
-        });
-      }
-      if (method === 'POST' && /^\/announcements\/an-[a-z]+\/seen$/.test(path)) return ok(news());
-      return undefined;
-    });
-    await renderRouter(routes(advocate()), { initialUrl: '/advocate/settings' });
-    const list = await screen.findByTestId('dashboard-announcements');
-    const cards = within(list).getAllByTestId(/^announcement-an-(card|banner)$/).map((node) => node.props.testID);
-    expect(cards).toEqual(['announcement-an-banner', 'announcement-an-card']);
-
-    const popup = await screen.findByTestId('announcement-popup');
-    expect(within(popup).getByText('Follow your court board live.')).toBeTruthy();
-    // A promotion never carries a link in the app (no outside payment pages, Phase 17 D9).
-    expect(screen.queryByTestId('announcement-link-an-promo')).toBeNull();
-    await fireEvent.press(screen.getByTestId('announcement-popup-done'));
-    await waitFor(() => expect(requestsTo(api, 'POST', '/announcements/an-promo/seen')).toHaveLength(1));
-
-    await fireEvent.press(screen.getByTestId('announcement-link-an-card'));
-    expect(open).toHaveBeenCalledWith('https://example.test/court-tracker');
   });
 });

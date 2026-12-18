@@ -23,8 +23,6 @@ export function shellRoutes(role: AppRole) {
     more: href(`/${role}/settings`),
     notifications: href(`/${role}/settings/notifications`),
     display: href(`/${role}/settings/display`),
-    /** Phase 15 (D13). */
-    help: href(`/${role}/settings/help`),
     /** Phase 15 (D7): the biometric app lock. */
     security: href(`/${role}/settings/security`),
   };

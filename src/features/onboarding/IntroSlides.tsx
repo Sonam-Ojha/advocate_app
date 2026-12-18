@@ -1,6 +1,6 @@
 /**
  * First-run introduction (Phase 15, D6): a short welcome with three or four slides for the
- * person's role, with Skip. Shown once (until replayed from Help & support); seen is saved on the
+ * person's role, with Skip. Shown once; seen is saved on the
  * server (`seen` tip `intro`) and on this device, so it never repeats while the request is pending.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,7 +19,6 @@ import type { AppRole } from '@/features/shell/routes';
 import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
 
-import { consumeIntroReplay, onIntroReplay } from './steps';
 import { useReducedMotion } from '@/lib/reducedMotion';
 
 interface Slide {
@@ -53,7 +52,6 @@ export function IntroHost({ role }: { role: AppRole }) {
   const preferences = usePreferences();
   const onboarding = useOnboardingAction();
   const [seenHere, setSeenHere] = useState<boolean | null>(null);
-  const [replay, setReplay] = useState(false);
   const uuid = user?.uuid ?? null;
 
   useEffect(() => {
@@ -71,26 +69,16 @@ export function IntroHost({ role }: { role: AppRole }) {
     };
   }, [uuid]);
 
-  useEffect(
-    () =>
-      onIntroReplay(() => {
-        if (consumeIntroReplay()) setReplay(true);
-      }),
-    [],
-  );
-
   const state = preferences.data?.onboarding;
   const firstRun = !!state && seenHere === false && !state.seen_tips.includes(INTRO_TIP) && !state.dismissed_at && !state.completed_at;
-  const visible = replay || firstRun;
 
   const close = () => {
-    setReplay(false);
     setSeenHere(true);
     if (uuid) void AsyncStorage.setItem(introSeenKey(uuid), '1').catch(() => undefined);
     onboarding.mutate({ action: 'seen', tip: INTRO_TIP });
   };
 
-  if (!visible) return null;
+  if (!firstRun) return null;
   return <IntroSlides role={role} visible onClose={close} />;
 }
 

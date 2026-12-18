@@ -10,7 +10,6 @@ import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { documentRoutes } from '@/features/documents/routes';
 import { ClientPayments } from '@/features/finance/DashboardWidgets';
 import { CoachMarks } from '@/features/onboarding/CoachMarks';
-import { DashboardAnnouncements } from '@/features/announcements/components';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
 import type { DashboardWidgetPreference } from '@/features/preferences/types';
@@ -102,7 +101,6 @@ export function ClientDashboardScreen() {
 
       {data ? (
         <>
-          <DashboardAnnouncements role="client" />
           <CoachMarks role="client" />
         </>
       ) : null}

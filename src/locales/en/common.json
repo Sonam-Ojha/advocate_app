@@ -1390,7 +1390,7 @@
       },
       "account_updates": {
         "title": "Account and support",
-        "description": "Announcements, replies to your support tickets and feedback, verification, appeals and account requests."
+        "description": "Replies to your support tickets and feedback, verification and account requests."
       },
       "messages": {
         "title": "Messages",
@@ -3825,22 +3825,6 @@
       "notFoundTitle": "Group not found",
       "notFoundDescription": "It may be private or no longer exist."
     },
-    "settings": {
-      "title": "Chat settings",
-      "privacy": "Privacy",
-      "lastSeen": "Who sees my last seen",
-      "lastSeenHint": "If you hide yours, you cannot see others’ either.",
-      "lastSeenOptions": {
-        "everyone": "Everyone",
-        "contacts": "My contacts",
-        "nobody": "Nobody"
-      },
-      "readReceipts": "Read receipts",
-      "readReceiptsHint": "When off, others do not see when you have read their messages, and you do not see theirs.",
-      "blocked": "Blocked people",
-      "noBlocked": "You have not blocked anyone.",
-      "unblock": "Unblock"
-    },
     "hero": {
       "unreadFrom_one": "{{count}} unread from {{name}}",
       "unreadFrom_other": "{{count}} unread from {{name}}",
@@ -4182,102 +4166,6 @@
       }
     }
   },
-  "help": {
-    "title": "Help & support",
-    "topicsTitle": "Help topics",
-    "topicsDescription": "Short answers about using {{app}}.",
-    "topics": {
-      "advocate": {
-        "getting_started": {
-          "title": "Getting started",
-          "body": "Complete your profile, add a client, then create a case for them. The checklist on your dashboard guides you through each step."
-        },
-        "cases_clients": {
-          "title": "Cases and clients",
-          "body": "Create clients first, then link them to cases. Invite a client to the portal so they can follow their cases and chat with you."
-        },
-        "hearings": {
-          "title": "Hearings and reminders",
-          "body": "Schedule hearings and tasks from a case or the Hearings screen. Reminders follow your notification settings."
-        },
-        "documents": {
-          "title": "Documents",
-          "body": "Upload or scan documents into a case. Only documents you share are visible to the client."
-        },
-        "legal_ai": {
-          "title": "Legal AI assistant",
-          "body": "Ask legal questions and research. References are marked as verified only when they come from the legal library or your case documents."
-        },
-        "chat": {
-          "title": "Chat and community",
-          "body": "Message clients and colleagues. Never post client details in the community."
-        },
-        "finance": {
-          "title": "Fees and finance",
-          "body": "Create fee invoices, record payments and track income and expenses from More → Finance."
-        },
-        "subscription": {
-          "title": "Subscription",
-          "body": "See your plan, usage, payments and invoices in More → Subscription. Your data is never deleted when a subscription ends."
-        },
-        "privacy": {
-          "title": "Privacy and security",
-          "body": "Turn on the app lock under More → App lock. Recent searches stay on this device only."
-        }
-      },
-      "client": {
-        "getting_started": {
-          "title": "Getting started",
-          "body": "Your advocate invites you. Once you accept, your cases appear on the dashboard."
-        },
-        "cases": {
-          "title": "Cases and hearings",
-          "body": "Open a case to see its status and the next hearing date your advocate has set."
-        },
-        "documents": {
-          "title": "Documents",
-          "body": "Documents your advocate shares with you appear under Documents."
-        },
-        "chat": {
-          "title": "Chat",
-          "body": "Message your advocate from the Chat tab. You can attach files."
-        },
-        "fees": {
-          "title": "Fees",
-          "body": "See invoices and receipts from your advocate in the Fees tab."
-        },
-        "privacy": {
-          "title": "Privacy and security",
-          "body": "Turn on the app lock under More → App lock. Recent searches stay on this device only."
-        }
-      }
-    },
-    "onboarding": {
-      "title": "Introduction",
-      "description": "See the introduction again.",
-      "replay": "Replay the introduction",
-      "failed": "Could not update. Check your connection and try again."
-    },
-    "guidelines": {
-      "title": "Community guidelines",
-      "description": "How we keep the community useful and safe.",
-      "items": {
-        "respect": "Be respectful to every member.",
-        "no_client_details": "Never share client names, phone numbers, CNR numbers or other case details.",
-        "no_advice": "Discussions are not legal advice to any party.",
-        "report": "Report posts that break these rules; moderators review every report."
-      }
-    },
-    "contact": {
-      "title": "Contact support",
-      "email": "Write to us at {{email}}.",
-      "write": "Send an email",
-      "none": "A support address has not been set up yet. Please contact the platform administrator.",
-      "tickets": "Create a support ticket to get help inside the app, or send us feedback and ideas.",
-      "openTicket": "Support tickets",
-      "feedback": "Feedback and ideas"
-    }
-  },
   "security": {
     "title": "App lock",
     "lock": {
@@ -4308,33 +4196,6 @@
       "not_enrolled": "No fingerprint or face is set up on this device. Add one in the device settings first.",
       "error": "Biometrics could not be checked on this device."
     }
-  },
-  "announcements": {
-    "title": "Announcements",
-    "description": "News from the platform team: new features, maintenance, policy and security updates.",
-    "emptyTitle": "No announcements",
-    "emptyDescription": "When the platform team posts an announcement for you, it appears here and on your dashboard.",
-    "acknowledged": "Acknowledged",
-    "acknowledge": "I have read this",
-    "dismiss": "Hide",
-    "ackRequired": "Please confirm that you have read this announcement.",
-    "published": "Posted {{date}}",
-    "englishOnly": "Available in English only",
-    "viewAll_one": "See {{count}} announcement",
-    "viewAll_other": "See all {{count}} announcements",
-    "priority": {
-      "low": "Low priority",
-      "normal": "Normal",
-      "high": "Important",
-      "critical": "Urgent"
-    },
-    "errors": {
-      "announcement_acknowledge_first": "Please confirm that you have read this announcement before hiding it.",
-      "announcement_not_dismissible": "This announcement cannot be hidden.",
-      "announcement_no_acknowledgement": "This announcement does not need a confirmation."
-    },
-    "link": "Open link: {{label}}",
-    "close": "Close"
   },
   "support": {
     "title": "Support",
@@ -4539,52 +4400,6 @@
       "no_open_request": "You have no verification request under review."
     }
   },
-  "appeals": {
-    "title": "Appeals",
-    "description": "If a moderator restricted your account or removed your post or comment, you can ask for the decision to be reviewed.",
-    "appealableTitle": "Decisions you can appeal",
-    "appealableDescription": "Active restrictions on your account and your removed posts and comments.",
-    "nothingTitle": "Nothing to appeal",
-    "nothingDescription": "There are no active restrictions or removed posts on your account.",
-    "restriction": {
-      "community": "Community restriction",
-      "messaging": "Messaging restriction"
-    },
-    "removal": {
-      "post": "Removed post",
-      "comment": "Removed comment",
-      "postNamed": "Removed post: {{title}}",
-      "commentNamed": "Removed comment on: {{title}}"
-    },
-    "until": "Until {{date}}",
-    "noEnd": "No end date",
-    "removedOn": "Removed {{date}}",
-    "mineTitle": "Your appeals",
-    "mineEmpty": "You have not sent any appeals.",
-    "status": {
-      "pending": "Waiting for review",
-      "upheld": "Decision kept",
-      "overturned": "Decision reversed",
-      "withdrawn": "Withdrawn"
-    },
-    "statement": "Why should the decision be reviewed?",
-    "statementHint": "At least {{min}} characters. Explain calmly; do not include client or case details.",
-    "send": "Send appeal",
-    "sent": "Your appeal was sent to the moderators.",
-    "appeal": "Appeal",
-    "sentOn": "Sent {{date}}",
-    "decision": "Moderator's reason",
-    "withdraw": "Withdraw",
-    "withdrawQuestion": "Withdraw this appeal? The decision stays as it is.",
-    "withdrawConfirm": "Withdraw appeal",
-    "withdrawn": "Your appeal was withdrawn.",
-    "errors": {
-      "appeal_rate_limited": "You have sent too many appeals today. Please try again tomorrow.",
-      "appeal_duplicate": "An appeal about this decision is already waiting for a moderator.",
-      "appeal_not_available": "This decision can no longer be appealed: it has ended or was already reversed.",
-      "appeal_closed": "This appeal has already been decided or withdrawn."
-    }
-  },
   "accountDeletion": {
     "title": "Delete my account",
     "whatHappensTitle": "What happens",
@@ -4708,35 +4523,6 @@
     "optionalBody": "Update from the store for the latest improvements.",
     "later": "Later",
     "signOut": "Sign out"
-  },
-  "featureBoard": {
-    "title": "Feature board",
-    "description": "Vote for the features you want next and see what is coming soon.",
-    "open": "Open the feature board",
-    "comingSoon": "Coming soon",
-    "comingSoonHelp": "Features being prepared now.",
-    "requests": "Feature requests",
-    "sort": {
-      "top": "Most votes",
-      "new": "Newest"
-    },
-    "status": {
-      "all": "All",
-      "open": "Open",
-      "planned": "Planned",
-      "in_progress": "In progress",
-      "released": "Released"
-    },
-    "expected": "Expected {{date}}",
-    "votes_one": "{{count}} vote",
-    "votes_other": "{{count}} votes",
-    "vote": "Vote",
-    "voted": "Voted",
-    "voteFor": "Vote for {{title}}",
-    "removeVote": "Remove your vote for {{title}}",
-    "closed": "Voting closed",
-    "emptyTitle": "Nothing here yet",
-    "emptyDescription": "When the team adds feature requests, you can vote on them here."
   },
   "clientInvitation": {
     "title": "Accept an invitation",

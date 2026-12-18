@@ -18,7 +18,6 @@ export function chatRoutes(role: ChatRole) {
     conversation: (uuid: string) => href(`${base}/${uuid}`),
     info: (uuid: string) => href(`${base}/${uuid}/info`),
     newChat: href(`${base}/new`),
-    settings: href(`${base}/settings`),
     newGroup: href(`${base}/groups/new`),
     discoverGroups: href(`${base}/groups/discover`),
     groupInvitations: href(`${base}/groups/invitations`),

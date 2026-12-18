@@ -7,7 +7,7 @@ export const NOTIFICATION_CHANNELS = ['in_app', 'push', 'email', 'sms', 'whatsap
 export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 /** `chamber_updates` (Phase 08): chamber invitations, role changes, removal and assignments. */
 /** `subscription` (Phase 11): expiry reminders, payments and access changes. */
-/** `account_updates` (Phase 16): messages from the platform team (announcements, support, verification, deletion, appeals). */
+/** `account_updates` (Phase 16): messages from the platform team (support, verification, deletion). */
 /** `network_updates` (Phase 13): connection requests and case referrals. `fee_updates`: invoices, payments and fee reminders. */
 export type NotificationCategory =
   | 'hearing_reminders'

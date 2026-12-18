@@ -35,7 +35,6 @@ import { financeRoutes } from '@/features/finance/routes';
 import { documentRoutes } from '@/features/documents/routes';
 import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
 import { CoachMarks } from '@/features/onboarding/CoachMarks';
-import { DashboardAnnouncements } from '@/features/announcements/components';
 import { todayIso } from '@/features/practice/format';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
@@ -175,7 +174,6 @@ export function AdvocateDashboardScreen() {
 
       {data ? (
         <>
-          <DashboardAnnouncements role="advocate" />
           <CoachMarks role="advocate" />
         </>
       ) : null}

@@ -190,10 +190,6 @@ export interface ChatSettings {
   limits: ChatLimits;
 }
 
-export interface BlockedPerson extends ChatPerson {
-  blocked_at: string | null;
-}
-
 export interface PublicGroup extends GroupSummary {
   uuid: string;
   name: string;
