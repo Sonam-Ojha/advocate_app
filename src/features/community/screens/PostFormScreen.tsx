@@ -1,6 +1,5 @@
 /**
- * New or edited community post (Phase 14). The guidelines are shown first; the author must
- * confirm that the post identifies no client or case (the switch is required), and the server's
+ * New or edited community post (Phase 14). The author must confirm that the post identifies no client or case (the switch is required), and the server's
  * `community_confidential` refusal (a CNR, phone number or email found) is shown as it is.
  */
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -99,12 +98,6 @@ function PostForm({ existing }: { existing: CommunityPost | null }) {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={[styles.column, { maxWidth: layout.contentMaxWidth }]}>
-            <Notice
-              tone="warning"
-              title={t('community.form.guidelinesTitle')}
-              message={overview.data?.guidelines.text || t('community.form.guidelinesFallback')}
-              testID="community-guidelines"
-            />
             <Card style={styles.gap}>
               {categories.length > 0 ? (
                 <ChoiceChips<string>

@@ -330,7 +330,6 @@ describe('community post form', () => {
       if (method === 'GET' && path === '/community')
         return ok({
           categories: [{ uuid: 'cat-1', slug: 'civil', name: 'Civil law', position: 1 }],
-          guidelines: { text: 'No client names, phone numbers or CNR numbers.', version: 1 },
           limits: { max_title: 150, max_body: 5000, max_comment: 2000, max_files: 4 },
           me: null,
         });
@@ -343,7 +342,6 @@ describe('community post form', () => {
     });
     await renderRouter(routes(advocate()), { initialUrl: '/advocate/chat/community/new' });
 
-    expect(await screen.findByText('No client names, phone numbers or CNR numbers.')).toBeTruthy();
     await fireEvent.press(await screen.findByText('Civil law'));
     await fireEvent.changeText(screen.getByTestId('post-title'), 'Adjournment practice');
     await fireEvent.changeText(screen.getByTestId('post-body'), 'Case MHAU010012342019 was adjourned again today.');

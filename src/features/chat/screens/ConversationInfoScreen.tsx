@@ -1,6 +1,6 @@
 /**
- * Conversation info (Phase 14): members, media and documents, pin / mute / archive, block,
- * report; for group admins: edit, photo, invite, requests, roles, removal, transfer; leave.
+ * Conversation info (Phase 14): members, media and documents, pin / mute / archive, block;
+ * for group admins: edit, photo, invite, requests, roles, removal, transfer; leave.
  * The server decides every permission; controls only follow `my_role` and `can`.
  */
 import { Stack, router, useLocalSearchParams } from 'expo-router';
@@ -13,8 +13,7 @@ import {
   Camera,
   Check,
   Crown,
-  FileText,
-  Flag,
+  FileText,
   ImageIcon,
   LogOut,
   Pin,
@@ -46,8 +45,7 @@ import { ConversationAvatar, Initials } from '../components';
 import { inboxTime, presenceText } from '../format';
 import { useBlockActions, useContacts, useConversation, useConversationSettings, useGroupAdmin, useGroupRequests, useMedia } from '../queries';
 import { chatRoutes, type ChatRole } from '../routes';
-import { ReportSheet } from '../sheets';
-import type { ConversationDetail, ConversationMember, GroupPosting, GroupVisibility, MuteChoice, ReportSubject } from '../types';
+import type { ConversationDetail, ConversationMember, GroupPosting, GroupVisibility, MuteChoice } from '../types';
 import { themedStyles } from '@/theme/themedStyles';
 
 const c = tokens.color;
@@ -83,7 +81,6 @@ function InfoBody({ info, role }: { info: ConversationDetail; role: ChatRole }) 
   const routes = chatRoutes(role);
   const settings = useConversationSettings(info.uuid);
   const blocks = useBlockActions();
-  const [report, setReport] = useState<{ type: ReportSubject; id: string } | null>(null);
   const group = info.type === 'group';
   const myRole = info.group?.my_role ?? null;
   const admin = group && (myRole === 'owner' || myRole === 'admin');
@@ -172,10 +169,6 @@ function InfoBody({ info, role }: { info: ConversationDetail; role: ChatRole }) 
               />
             )
           ) : null}
-          {info.type === 'direct' && other ? (
-            <Button title={t('chat.info.reportPerson')} icon={Flag} variant="ghost" onPress={() => setReport({ type: 'user', id: other.uuid })} testID="report-user" />
-          ) : null}
-          {group ? <Button title={t('chat.info.reportGroup')} icon={Flag} variant="ghost" onPress={() => setReport({ type: 'group', id: info.uuid })} testID="report-group" /> : null}
           {settingsError ? <Notice tone="danger" message={settingsError} /> : null}
         </View>
       </Section>
@@ -189,7 +182,6 @@ function InfoBody({ info, role }: { info: ConversationDetail; role: ChatRole }) 
 
       {group && myRole ? <LeaveGroup info={info} owner={owner} onLeft={() => router.replace(routes.home('groups'))} /> : null}
 
-      <ReportSheet visible={report !== null} onClose={() => setReport(null)} subject={report} />
     </>
   );
 }

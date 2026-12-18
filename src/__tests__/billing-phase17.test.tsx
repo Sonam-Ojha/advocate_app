@@ -1,7 +1,7 @@
 /**
  * Phase 17 subscription screens in the app (docs/SUBSCRIPTION_MANAGEMENT.md, docs/BILLING_AND_INVOICES.md): every access
  * state, the free actions (trial, free plan, cancel / undo), usage, payments / invoices / refunds, the banner, Hindi and the
- * tablet layout. Mobile store billing (D9): no purchase, no coupon entry, no checkout call and no outside payment text.
+ * tablet layout. Mobile store billing (D9): no purchase, no checkout call and no outside payment text.
  */
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { act } from 'react';
@@ -150,7 +150,6 @@ function payment(overrides: Partial<BillingPayment> = {}): BillingPayment {
     failed_at: null,
     created_at: '2026-12-10T06:29:00+00:00',
     invoice: { uuid: 'inv-1', number: 'INV-2026-000001' },
-    coupon: { code: 'WELCOME10', discount_minor: 10000 },
     credit_minor: 0,
     refunded_minor: 0,
     refund_status: 'none',
@@ -171,7 +170,6 @@ function invoice(overrides: Partial<BillingInvoice> = {}): BillingInvoice {
     billing_cycle: 'monthly',
     base_minor: 100000,
     discount_minor: 20000,
-    coupon_code: 'WELCOME10',
     tax_minor: 0,
     tax_label: 'Tax',
     tax_percent: 0,
@@ -555,8 +553,8 @@ describe('payments, invoices and refunds', () => {
       return ok(
         paged([
           payment(),
-          payment({ uuid: 'pay-2', status: 'pending', paid_at: null, invoice: null, coupon: null }),
-          payment({ uuid: 'pay-3', status: 'cancelled', paid_at: null, cancelled_at: '2026-12-09T06:30:00+00:00', invoice: null, coupon: null }),
+          payment({ uuid: 'pay-2', status: 'pending', paid_at: null, invoice: null }),
+          payment({ uuid: 'pay-3', status: 'cancelled', paid_at: null, cancelled_at: '2026-12-09T06:30:00+00:00', invoice: null }),
           payment({ uuid: 'pay-4', status: 'refunded', refunded_minor: 80000, refund_status: 'full' }),
           payment({ uuid: 'pay-5', status: 'partially_refunded', refunded_minor: 30000, refund_status: 'partial', invoice: { uuid: 'inv-5', number: 'INV-2026-000005' } }),
         ]),
@@ -588,9 +586,7 @@ describe('payments, invoices and refunds', () => {
 
     await fireEvent.press(list.getByTestId('payment-row-pay-5'));
     const summary = within(await screen.findByTestId('payment-summary'));
-    expect(summary.getByText('Coupon WELCOME10')).toBeTruthy();
-    // Plan discount and coupon discount.
-    expect(summary.getAllByText('− ₹100.00')).toHaveLength(2);
+    expect(summary.getByText('− ₹100.00')).toBeTruthy();
     expect(summary.getByText('− ₹50.00')).toBeTruthy();
     expect(summary.getByText('Credit from your previous plan')).toBeTruthy();
     expect(summary.getByTestId('payment-total')).toHaveTextContent('₹800.00');

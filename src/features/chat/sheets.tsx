@@ -1,19 +1,17 @@
-/** Bottom sheets of the chat (Phase 14): message actions, forward, report. */
-import { CheckSquare, Copy, Flag, Forward, Pencil, Pin, PinOff, Reply, Square, Trash2, X, type LucideIcon } from 'lucide-react-native';
+/** Bottom sheets of the chat (Phase 14): message actions, forward. */
+import { CheckSquare, Copy, Forward, Pencil, Pin, PinOff, Reply, Square, Trash2, X, type LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Button, Notice, TextField } from '@/components/ui';
-import { ChoiceChips } from '@/features/practice/components';
+import { Button, Notice } from '@/components/ui';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { tokens } from '@/theme/tokens';
 
 import { ConversationAvatar } from './components';
-import { useInbox, useReport } from './queries';
-import { REPORT_REASONS, type ReportReason, type ReportSubject } from './types';
+import { useInbox } from './queries';
 import { themedStyles } from '@/theme/themedStyles';
 import { useReducedMotion } from '@/lib/reducedMotion';
 
@@ -65,7 +63,6 @@ export interface MessageActionOptions {
   canDelete: boolean;
   canPin: boolean;
   pinned: boolean;
-  canReport: boolean;
 }
 
 export function MessageActionsSheet({
@@ -77,7 +74,7 @@ export function MessageActionsSheet({
   visible: boolean;
   onClose: () => void;
   options: MessageActionOptions;
-  onAction: (action: 'reply' | 'copy' | 'forward' | 'edit' | 'delete' | 'pin' | 'report' | { react: string | null }) => void;
+  onAction: (action: 'reply' | 'copy' | 'forward' | 'edit' | 'delete' | 'pin' | { react: string | null }) => void;
 }) {
   const { t } = useTranslation();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -114,7 +111,6 @@ export function MessageActionsSheet({
       {options.canPin ? (
         <ActionRow icon={options.pinned ? PinOff : Pin} label={options.pinned ? t('chat.actions.unpin') : t('chat.actions.pin')} onPress={() => run('pin')} testID="action-pin" />
       ) : null}
-      {options.canReport ? <ActionRow icon={Flag} label={t('chat.actions.report')} onPress={() => run('report')} testID="action-report" /> : null}
       {options.canDelete ? (
         confirmDelete ? (
           <View style={styles.confirm} accessibilityRole="alert">
@@ -196,49 +192,6 @@ export function ForwardSheet({
   );
 }
 
-/** Report a message, a person, a group, a post or a comment to the moderators (a snapshot is kept). */
-export function ReportSheet({ visible, onClose, subject }: { visible: boolean; onClose: () => void; subject: { type: ReportSubject; id: string } | null }) {
-  const { t } = useTranslation();
-  const [reason, setReason] = useState<ReportReason>('spam');
-  const [details, setDetails] = useState('');
-  const report = useReport();
-  const close = () => {
-    report.reset();
-    setDetails('');
-    onClose();
-  };
-  return (
-    <Sheet visible={visible && subject !== null} onClose={close} title={t('chat.report.title')} testID="report-sheet">
-      {report.isSuccess ? (
-        <>
-          <Notice tone="success" message={t('chat.report.sent')} testID="report-sent" />
-          <Button title={t('chat.close')} variant="secondary" onPress={close} />
-        </>
-      ) : (
-        <>
-          <Text variant="small">{t('chat.report.description')}</Text>
-          <ChoiceChips<ReportReason>
-            label={t('chat.report.reason')}
-            value={reason}
-            onChange={setReason}
-            options={REPORT_REASONS.map((value) => ({ value, label: t(`chat.report.reasons.${value}`) }))}
-            testID="report-reason"
-          />
-          <TextField label={t('chat.report.details')} value={details} onChangeText={setDetails} multiline maxLength={1000} style={styles.multiline} />
-          {report.error ? <Notice tone="danger" message={report.error instanceof Error ? report.error.message : t('practice.loadError')} /> : null}
-          <Button
-            title={t('chat.report.submit')}
-            icon={Flag}
-            loading={report.isPending}
-            onPress={() => subject && report.mutate({ type: subject.type, id: subject.id, reason, details: details.trim() || null })}
-            testID="report-submit"
-          />
-        </>
-      )}
-    </Sheet>
-  );
-}
-
 const styles = themedStyles(() => StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: c.overlay },
@@ -263,5 +216,4 @@ const styles = themedStyles(() => StyleSheet.create({
   confirm: { gap: tokens.space.sm, padding: tokens.space.sm + 4, borderRadius: tokens.radius.control, backgroundColor: c.warningSoft },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   pick: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4, minHeight: tokens.layout.touchTarget + 8, paddingHorizontal: tokens.space.xs, borderRadius: tokens.radius.control },
-  multiline: { minHeight: tokens.layout.controlHeight * 2, textAlignVertical: 'top', paddingTop: tokens.space.sm },
 }));

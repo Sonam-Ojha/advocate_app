@@ -1,6 +1,6 @@
 /**
  * One conversation (Phase 14): bubbles (newest at the bottom), older messages when scrolling up,
- * ticks, reactions, replies, edit / delete / pin / forward / report, typing and presence in the
+ * ticks, reactions, replies, edit / delete / pin / forward, typing and presence in the
  * header, voice and file messages, and the composer above the keyboard. Messages typed without a
  * connection wait in the in-memory queue with their own `client_message_id` (D9).
  * Also embedded beside the list on tablets (`embedded`).
@@ -37,7 +37,7 @@ import {
 } from '../queries';
 import { useConversationEvents } from '../realtime';
 import { chatRoutes, type ChatRole } from '../routes';
-import { ForwardSheet, MessageActionsSheet, ReportSheet } from '../sheets';
+import { ForwardSheet, MessageActionsSheet } from '../sheets';
 import type { ConversationDetail, Message, PendingMessage, ReplyRef } from '../types';
 import { themedStyles } from '@/theme/themedStyles';
 
@@ -130,7 +130,6 @@ export function ConversationView({ uuid, role, embedded = false }: { uuid: strin
   const [editing, setEditing] = useState<{ uuid: string; body: string } | null>(null);
   const [selected, setSelected] = useState<Message | null>(null);
   const [forwarding, setForwarding] = useState<Message | null>(null);
-  const [reporting, setReporting] = useState<{ type: 'message'; id: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const lastTyping = useRef(0);
   const lastRead = useRef<string | null>(null);
@@ -227,9 +226,6 @@ export function ConversationView({ uuid, role, embedded = false }: { uuid: strin
         break;
       case 'pin':
         actions.pin.mutate({ uuid: message.uuid, pinned: !message.pinned }, { onError: fail });
-        break;
-      case 'report':
-        setReporting({ type: 'message', id: message.uuid });
         break;
     }
   };
@@ -380,7 +376,6 @@ export function ConversationView({ uuid, role, embedded = false }: { uuid: strin
           canDelete: Boolean(mineSelected || can.manage),
           canPin: can.pin,
           pinned: Boolean(selected?.pinned),
-          canReport: Boolean(selected && !mineSelected),
         }}
         onAction={onAction}
       />
@@ -399,7 +394,6 @@ export function ConversationView({ uuid, role, embedded = false }: { uuid: strin
           actions.forward.mutate({ uuid: forwarding.uuid, conversations: targets }, { onSuccess: () => setForwarding(null) });
         }}
       />
-      <ReportSheet visible={reporting !== null} onClose={() => setReporting(null)} subject={reporting} />
     </SafeAreaView>
   );
 }

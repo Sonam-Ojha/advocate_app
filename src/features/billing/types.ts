@@ -219,7 +219,6 @@ export interface BillingPayment {
   created_at: string | null;
   invoice: { uuid: string; number: string } | null;
   // Phase 17 group B.
-  coupon?: { code: string; discount_minor: number } | null;
   credit_minor?: number;
   refunded_minor?: number;
   refund_status?: 'none' | 'partial' | 'full';
@@ -260,7 +259,6 @@ export interface BillingInvoice {
   // Phase 17 group B (D12): until tax invoices are switched on, an invoice is a payment receipt, not a GST tax invoice.
   title?: 'tax_invoice' | 'invoice_receipt';
   is_tax_invoice?: boolean;
-  coupon_code?: string | null;
   tax_label?: string | null;
   tax_percent?: number | null;
   payment_status?: PaymentStatus | null;

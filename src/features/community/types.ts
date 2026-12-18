@@ -78,7 +78,6 @@ export interface CommunityComment {
 
 export interface CommunityOverview {
   categories: CommunityCategory[];
-  guidelines: { text: string | null; version: number };
   limits: { max_title: number; max_body: number; max_comment: number; max_files: number };
   me: CommunityAdvocate | null;
 }

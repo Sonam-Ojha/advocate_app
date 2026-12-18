@@ -33,9 +33,6 @@ export const SYSTEM_KINDS = [
   'owner_changed',
 ] as const;
 
-export const REPORT_REASONS = ['spam', 'harassment', 'confidential', 'misinformation', 'inappropriate', 'other'] as const;
-export type ReportReason = (typeof REPORT_REASONS)[number];
-export type ReportSubject = 'message' | 'post' | 'comment' | 'user' | 'group';
 
 export interface Presence {
   online: boolean;

@@ -22,7 +22,7 @@ type PlansView = 'cards' | 'compare';
 /**
  * Settings → Subscription → Plans: a read-only list of the plans offered to this advocate, with their price, features
  * and limits (one column on phones, two on tablets), and a feature-by-feature comparison. There is no purchase in the
- * app (D9, docs/PAYMENT_ARCHITECTURE.md "mobile store billing"): no checkout, no coupon, no outside payment link.
+ * app (D9, docs/PAYMENT_ARCHITECTURE.md "mobile store billing"): no checkout, no outside payment link.
  */
 export function PlansScreen() {
   const { t } = useTranslation();

@@ -30,8 +30,6 @@ import type {
   MessagePage,
   MuteChoice,
   PublicGroup,
-  ReportReason,
-  ReportSubject,
   SearchHit,
   UnreadCounts,
 } from './types';
@@ -344,13 +342,6 @@ export function useMessageActions(conversation: string) {
     },
   });
   return { edit, remove, react, pin, forward };
-}
-
-export function useReport() {
-  return useMutation({
-    mutationFn: (input: { type: ReportSubject; id: string; reason: ReportReason; details?: string | null }) =>
-      apiRequest<{ uuid: string }>('/reports', { method: 'POST', body: input }),
-  });
 }
 
 // ── Settings and blocks ───────────────────────────────────────────────────

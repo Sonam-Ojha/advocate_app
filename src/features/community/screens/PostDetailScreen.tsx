@@ -1,10 +1,10 @@
 /**
  * A community post (Phase 14): the full text, files, like / bookmark, follow the author, comments
  * with one level of replies, accept an answer (the author of a question), edit / delete own
- * content and report. Everything is plain text.
+ * content. Everything is plain text.
  */
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { Bookmark, CheckCircle2, FileText, Flag, Heart, MessageCircle, Pencil, Reply, Send, Trash2, UserCheck, UserPlus, X } from 'lucide-react-native';
+import { Bookmark, CheckCircle2, FileText, Heart, MessageCircle, Pencil, Reply, Send, Trash2, UserCheck, UserPlus, X } from 'lucide-react-native';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,8 +12,6 @@ import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
 import { Badge, Button, Card, EmptyState, Notice, TextField, useToast } from '@/components/ui';
-import { ReportSheet } from '@/features/chat/sheets';
-import type { ReportSubject } from '@/features/chat/types';
 import { openProtectedFile } from '@/features/documents/files';
 import { formatBytes } from '@/features/documents/format';
 import { ConfirmAction, QueryState } from '@/features/practice/components';
@@ -57,13 +55,11 @@ function CommentItem({
   post,
   reply,
   onReply,
-  onReport,
 }: {
   comment: CommunityComment;
   post: CommunityPost;
   reply?: boolean;
   onReply?: () => void;
-  onReport: () => void;
 }) {
   const { t } = useTranslation();
   const actions = useCommentActions(post.uuid);
@@ -109,11 +105,7 @@ function CommentItem({
           <Pressable accessibilityRole="button" accessibilityLabel={t('community.deleteComment')} onPress={() => actions.remove.mutate(comment.uuid)} style={styles.action}>
             <Trash2 size={16} color={c.muted} />
           </Pressable>
-        ) : (
-          <Pressable accessibilityRole="button" accessibilityLabel={t('community.reportComment')} onPress={onReport} style={styles.action}>
-            <Flag size={16} color={c.muted} />
-          </Pressable>
-        )}
+        ) : null}
       </View>
     </View>
   );
@@ -132,7 +124,6 @@ export function PostDetailScreen() {
   const commentActions = useCommentActions(uuid);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<CommunityComment | null>(null);
-  const [report, setReport] = useState<{ type: ReportSubject; id: string } | null>(null);
   const [fileError, setFileError] = useState(false);
   const data = post.data;
   const maxComment = overview.data?.limits.max_comment ?? 2000;
@@ -230,9 +221,7 @@ export function PostDetailScreen() {
                     />
                     {data.mine ? (
                       <Button title={t('community.edit')} icon={Pencil} size="sm" variant="secondary" onPress={() => router.push(communityRoutes.editPost(uuid))} testID="edit-post" />
-                    ) : (
-                      <Button title={t('community.report')} icon={Flag} size="sm" variant="ghost" onPress={() => setReport({ type: 'post', id: uuid })} testID="report-post" />
-                    )}
+                    ) : null}
                   </View>
                   {data.mine ? (
                     <ConfirmAction
@@ -258,9 +247,9 @@ export function PostDetailScreen() {
                   {top.length === 0 && !comments.isPending ? <Text variant="small">{t('community.noComments')}</Text> : null}
                   {top.map((comment) => (
                     <View key={comment.uuid} style={styles.thread}>
-                      <CommentItem comment={comment} post={data} onReply={() => setReplyTo(comment)} onReport={() => setReport({ type: 'comment', id: comment.uuid })} />
+                      <CommentItem comment={comment} post={data} onReply={() => setReplyTo(comment)} />
                       {repliesOf(comment.uuid).map((child) => (
-                        <CommentItem key={child.uuid} comment={child} post={data} reply onReport={() => setReport({ type: 'comment', id: child.uuid })} />
+                        <CommentItem key={child.uuid} comment={child} post={data} reply />
                       ))}
                     </View>
                   ))}
@@ -293,7 +282,6 @@ export function PostDetailScreen() {
           </View>
         ) : null}
       </KeyboardAvoidingView>
-      <ReportSheet visible={report !== null} onClose={() => setReport(null)} subject={report} />
     </SafeAreaView>
   );
 }

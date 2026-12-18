@@ -17,7 +17,7 @@ import { billingRoutes } from '../routes';
 import { InvoiceKind } from './HistoryScreen';
 
 /**
- * One payment: what was paid, the breakdown (price, discounts, coupon, credit, tax, total, refunds) and its result,
+ * One payment: what was paid, the breakdown (price, discounts, credit, tax, total, refunds) and its result,
  * with its invoice and credit notes. Read only: the app never starts, retries or simulates a payment (D9).
  */
 export function PaymentScreen() {
@@ -49,10 +49,6 @@ export function PaymentScreen() {
                   { label: t('billing.payment.purpose'), value: t(`billing.purpose.${payment.purpose}`, { defaultValue: payment.purpose }) },
                   { label: t('billing.payment.price'), value: money(payment.base_minor) },
                   { label: t('billing.payment.discount'), value: payment.discount_minor > 0 ? `− ${money(payment.discount_minor)}` : null },
-                  {
-                    label: payment.coupon ? t('billing.payment.coupon', { code: payment.coupon.code }) : t('billing.payment.couponPlain'),
-                    value: payment.coupon && payment.coupon.discount_minor > 0 ? `− ${money(payment.coupon.discount_minor)}` : null,
-                  },
                   { label: t('billing.payment.credit'), value: (payment.credit_minor ?? 0) > 0 ? `− ${money(payment.credit_minor ?? 0)}` : null },
                   { label: t('billing.payment.tax'), value: payment.tax_minor > 0 ? money(payment.tax_minor) : null },
                   { label: t('billing.payment.started'), value: formatDateTime(payment.created_at, i18n.language) },

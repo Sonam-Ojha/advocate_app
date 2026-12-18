@@ -2,7 +2,7 @@
  * Subscription hooks (Phase 11, Phase 17). Same endpoints as the website; contracts in docs/SUBSCRIPTIONS.md,
  * docs/SUBSCRIPTION_MANAGEMENT.md and docs/BILLING_AND_INVOICES.md. Everything lives under ['billing'].
  *
- * Mobile store billing (D9): the app never starts a checkout, never sends a coupon and never simulates a payment.
+ * Mobile store billing (D9): the app never starts a checkout and never simulates a payment.
  * The only writes are free ones: a free trial, a free plan, cancelling renewal and undoing that.
  */
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
