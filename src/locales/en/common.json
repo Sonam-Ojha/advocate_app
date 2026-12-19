@@ -4259,58 +4259,6 @@
       "ticket_already_rated": "You have already rated this ticket."
     }
   },
-  "feedback": {
-    "title": "Feedback and ideas",
-    "description": "Tell us what is not working or what would help you. The team reads every item and updates its status.",
-    "new": "Send feedback",
-    "newTitle": "New feedback",
-    "detailTitle": "Feedback",
-    "emptyTitle": "No feedback sent yet",
-    "emptyDescription": "Report a problem or suggest a feature or an improvement.",
-    "answered": "The team replied",
-    "type": "Kind",
-    "category": "Area",
-    "titleLabel": "Title",
-    "titleRequired": "Enter a title of at least 3 characters.",
-    "descriptionLabel": "Details",
-    "descriptionHint": "What happened, or what would you like to be able to do?",
-    "descriptionRequired": "Enter details of at least 3 characters.",
-    "privacy": "Please do not include client names, case details or passwords.",
-    "send": "Send",
-    "sent": "Thank you. Your feedback has been sent to our team.",
-    "sentOn": "Sent {{date}}",
-    "duplicate": "The team merged this with a similar request; its status follows that request.",
-    "response": "Team's answer",
-    "noResponse": "No answer yet. You will get a notification when the status changes.",
-    "types": {
-      "bug": "Something is not working",
-      "feature_request": "Feature request",
-      "improvement": "Improvement",
-      "other": "Other"
-    },
-    "categories": {
-      "general": "General",
-      "cases": "Cases and clients",
-      "documents": "Documents",
-      "hearings": "Hearings and tasks",
-      "ai": "Legal AI",
-      "courts": "Court tracker",
-      "billing": "Subscription and fees",
-      "messaging": "Chat and groups",
-      "community": "Community",
-      "network": "Network and referrals",
-      "mobile_app": "Mobile app",
-      "other": "Other"
-    },
-    "status": {
-      "new": "New",
-      "under_review": "Under review",
-      "planned": "Planned",
-      "in_development": "In development",
-      "completed": "Completed",
-      "rejected": "Not planned"
-    }
-  },
   "verification": {
     "title": "Verification",
     "open": "Verification and documents",

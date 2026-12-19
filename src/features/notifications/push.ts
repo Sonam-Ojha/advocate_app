@@ -18,7 +18,6 @@ import { aiRoutes } from '@/features/ai/routes';
 import { chatRoutes } from '@/features/chat/routes';
 import { communityRoutes } from '@/features/community/routes';
 import { documentRoutes } from '@/features/documents/routes';
-import { feedbackRoutes } from '@/features/feedback/routes';
 import { financeRoutes } from '@/features/finance/routes';
 import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
 import { networkRoutes } from '@/features/network/routes';
@@ -112,11 +111,10 @@ export function notificationHref(data: Record<string, unknown> | null | undefine
   // `security_alert` (console alerts for admins) leads to the web Super Admin console only.
   if (type === 'security_alert') return null;
   if (type === 'account_security' || SECURITY_KINDS.includes(id('kind') ?? '')) return accountRoutes(role).home;
-  // Phase 16 (account_updates): support tickets, feedback and verification.
+  // Phase 16 (account_updates): support tickets and verification.
   // `admin_support_ticket` and `legal_library` lead to the web Super Admin console only: nothing to open in the app.
   if (type === 'admin_support_ticket' || type === 'legal_library') return null;
   if (type === 'support_ticket') return id('ticket') ? supportRoutes(role).ticket(id('ticket') as string) : supportRoutes(role).home;
-  if (type === 'feedback') return id('feedback') ? feedbackRoutes(role).item(id('feedback') as string) : feedbackRoutes(role).home;
   if (type === 'verification') return role === 'advocate' ? verificationRoutes.home : null;
   // Phase 15 (search links): notes, the legal library, clients, tasks and documents.
   if (type === 'note' && id('case')) return role === 'advocate' ? (`${practiceRoutes.case(id('case') as string) as string}?tab=notes` as Href) : practiceRoutes.myCase(id('case') as string);
