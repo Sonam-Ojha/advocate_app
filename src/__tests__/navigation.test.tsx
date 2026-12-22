@@ -38,7 +38,6 @@ function routes(user: AuthUser | null) {
     'client/documents/index': () => <Text>client-documents-stub</Text>,
     'client/settings': ClientSettingsScreen,
     'client/chat': () => <Text>client-chat-stub</Text>,
-    'client/fees': () => <Text>client-fees-stub</Text>,
   };
 }
 
@@ -70,7 +69,7 @@ describe('role-based navigation', () => {
     await renderRouter(routes(makeUser(['client'])), { initialUrl: '/' });
 
     expect(screen).toHavePathname('/client');
-    expect(tabLabels()).toEqual(['Dashboard', 'Cases', 'Chat', 'Fees', 'More']);
+    expect(tabLabels()).toEqual(['Dashboard', 'Cases', 'Chat', 'More']);
     expect(screen.queryByText('Hearings')).toBeNull();
   });
 

@@ -35,7 +35,7 @@ import { Badge, Button, Card, Notice, SegmentedControl, TextField } from '@/comp
 import { useAuth } from '@/features/auth/context';
 import { openProtectedFile, pickImages } from '@/features/documents/files';
 import { formatBytes } from '@/features/documents/format';
-import { ToggleRow } from '@/features/finance/components';
+import { ToggleRow } from '@/components/ui/ToggleRow';
 import { ChoiceChips, ConfirmAction, Pager, QueryState, Section, practiceStyles } from '@/features/practice/components';
 import { useDebouncedValue } from '@/features/practice/hooks';
 import { useDeviceLayout } from '@/navigation/deviceLayout';

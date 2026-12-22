@@ -5,10 +5,9 @@
  * The "New chat" (or "New group" / "New post") button floats at the bottom right.
  */
 import { useQueryClient } from '@tanstack/react-query';
-import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Compass, Inbox, MailPlus, MessageSquarePlus, MessagesSquare, PenSquare, Plus, SearchX, UsersRound } from 'lucide-react-native';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -89,14 +88,6 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
     [section, t, routes.newChat, routes.newGroup],
   );
   const insets = useSafeAreaInsets();
-  // Light status bar text over the dark hero while this screen is in front (phones).
-  useFocusEffect(
-    useCallback(() => {
-      if (split) return undefined;
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('auto');
-    }, [split]),
-  );
 
   const changeSection = (next: ChatSection) => {
     setSection(next);
@@ -141,7 +132,8 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
       tabs={sectionTabs}
       tab={section}
       onTab={changeSection}
-      title={t(`chat.sections.${section}`)}
+      // The tabs already name the section; with tabs the bar reads "Chat".
+      title={sectionTabs.length > 1 ? t('chat.title') : t(`chat.sections.${section}`)}
       subtitle={subtitle}
       actionLabel={action.label}
       actionIcon={action.icon}
@@ -207,7 +199,7 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
   }
 
   return (
-    <View style={styles.safe} testID="chat-home">
+    <View style={[styles.safe, styles.phone]} testID="chat-home">
       <Stack.Screen options={{ title: t('chat.title'), headerShown: false }} />
       <ScrollView
         contentContainerStyle={{ paddingBottom: bottomBarHeight(insets.bottom) + tokens.space.lg }}
@@ -242,7 +234,7 @@ function InboxList({
   selected: string | null;
   onOpen: (uuid: string) => void;
   split: boolean;
-  /** Phones: the search and the filters go into the dark hero, the rows sit on the page. */
+  /** Phones: the search and the filters go into the header, the rows sit flat below it. */
   renderHero?: (subtitle: string | undefined, below: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
@@ -336,14 +328,12 @@ function InboxList({
           ) : null}
 
           {inbox.isPending && !data ? (
-            <Card padding="none">
-              <SkeletonRows />
-            </Card>
+            <SkeletonRows />
           ) : null}
 
-          {emptyState}
+          {emptyState ? <View style={styles.emptyPad}>{emptyState}</View> : null}
           {data && data.items.length > 0 ? (
-            <View style={styles.airyList} testID="conversation-list">
+            <View testID="conversation-list">
               <RefreshableHint refreshing={inbox.isRefetching} />
               {data.items.map((conversation) => (
                 <ConversationRow key={conversation.uuid} variant="airy" conversation={conversation} onPress={() => onOpen(conversation.uuid)} />
@@ -514,8 +504,9 @@ const styles = themedStyles(() => StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
   pressed: { backgroundColor: c.primarySoft },
   refreshing: { paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.xs },
-  body: { width: '100%', alignSelf: 'center', paddingHorizontal: tokens.space.sm, gap: tokens.space.md, marginTop: -tokens.space.sm },
-  airyList: { gap: tokens.space.xxs },
+  phone: { backgroundColor: c.surface },
+  body: { width: '100%', alignSelf: 'center', gap: tokens.space.md },
+  emptyPad: { paddingHorizontal: tokens.space.md, paddingTop: tokens.space.md },
   pills: { gap: tokens.space.sm, paddingVertical: 2 },
   pill: { paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm, borderRadius: 999, backgroundColor: c.surface, boxShadow: tokens.shadow.card },
   pillOn: { backgroundColor: c.primary },

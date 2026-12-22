@@ -8,11 +8,10 @@ import type { AdvocateWidgetKey, ClientWidgetKey, DashboardWidgetPreference } fr
 export const ADVOCATE_WIDGETS: AdvocateWidgetKey[] = [
   'upcoming_hearings',
   'active_cases',
-  'pending_fees',
   'quick_actions',
 ];
 
-export const CLIENT_WIDGETS: ClientWidgetKey[] = ['next_hearing', 'my_cases', 'case_status', 'my_advocate', 'shared_documents', 'my_fees'];
+export const CLIENT_WIDGETS: ClientWidgetKey[] = ['next_hearing', 'my_cases', 'case_status', 'my_advocate', 'shared_documents'];
 
 /**
  * The layout to draw now that the dashboard is not customizable (owner rule 2026-12-16): every known widget, visible, in

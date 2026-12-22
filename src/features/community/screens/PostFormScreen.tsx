@@ -14,7 +14,7 @@ import { Text } from '@/components/Text';
 import { Button, Card, Notice, TextField, useToast } from '@/components/ui';
 import { pickDocuments, pickImages } from '@/features/documents/files';
 import type { PickedFile } from '@/features/documents/types';
-import { ToggleRow } from '@/features/finance/components';
+import { ToggleRow } from '@/components/ui/ToggleRow';
 import { ChoiceChips, QueryState, practiceStyles } from '@/features/practice/components';
 import { ApiError } from '@/lib/api/client';
 import { useDeviceLayout } from '@/navigation/deviceLayout';

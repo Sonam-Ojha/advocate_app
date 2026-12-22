@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Badge, Button, Notice } from '@/components/ui';
-import { NavCard, StatGrid } from '@/features/finance/components';
+import { NavCard, StatGrid } from '@/features/network/pieces';
 import { Section, practiceStyles as s } from '@/features/practice/components';
 
 import { NetworkState, networkReady } from '../components';

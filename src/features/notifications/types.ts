@@ -8,7 +8,7 @@ export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 /** `chamber_updates` (Phase 08): chamber invitations, role changes, removal and assignments. */
 /** `subscription` (Phase 11): expiry reminders, payments and access changes. */
 /** `account_updates` (Phase 16): messages from the platform team (support, verification, deletion). */
-/** `network_updates` (Phase 13): connection requests and case referrals. `fee_updates`: invoices, payments and fee reminders. */
+/** `network_updates` (Phase 13): connection requests and case referrals. */
 export type NotificationCategory =
   | 'hearing_reminders'
   | 'hearing_updates'
@@ -16,7 +16,6 @@ export type NotificationCategory =
   | 'subscription'
   | 'court_updates'
   | 'network_updates'
-  | 'fee_updates'
   | 'account_updates';
 export type DeliveryStatus = 'pending' | 'sent' | 'logged' | 'delivered' | 'failed' | 'skipped';
 

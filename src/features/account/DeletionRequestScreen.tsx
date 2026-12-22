@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { Button, Notice, TextField, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/context';
-import { ToggleRow } from '@/features/finance/components';
+import { ToggleRow } from '@/components/ui/ToggleRow';
 import { Section, practiceStyles as s } from '@/features/practice/components';
 import { apiErrorText } from '@/lib/api/errorText';
 

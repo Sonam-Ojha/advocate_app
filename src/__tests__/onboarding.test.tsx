@@ -25,7 +25,6 @@ function dashboard(): AdvocateDashboardData {
       tasks: ready({ open: 0, due_today: 0, overdue: 0, urgent: 0, items: [] }),
       clients: ready({ total: 0, with_portal: 0, recent: [] }),
       documents: ready({ total: 0, this_week: 0, shared: 0, recent: [] }),
-      fees: { status: 'unavailable', module: 'billing', data: null },
       court_tracker: { status: 'unavailable', module: 'court_tracker', data: null },
       legal_ai: { status: 'unavailable', module: 'legal_ai', data: null },
       notifications: { status: 'ready', module: null, data: { unread_count: 0, items: [] } },

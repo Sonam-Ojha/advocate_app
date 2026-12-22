@@ -43,7 +43,7 @@ afterEach(() => {
 describe('tab sets (Phase 14, D7)', () => {
   it('gives each role its five tabs and no admin area', () => {
     expect(visibleTabs(advocateNavigation).map((tab) => tab.name)).toEqual(['index', 'cases', 'clients', 'chat', 'settings']);
-    expect(visibleTabs(clientNavigation).map((tab) => tab.name)).toEqual(['index', 'cases', 'chat', 'fees', 'settings']);
+    expect(visibleTabs(clientNavigation).map((tab) => tab.name)).toEqual(['index', 'cases', 'chat', 'settings']);
     // Hearings and Documents remain routes of the area, without a tab button.
     expect(advocateNavigation.tabs.filter((tab) => tab.hidden).map((tab) => tab.name)).toEqual(['hearings', 'documents']);
     expect(clientNavigation.tabs.filter((tab) => tab.hidden).map((tab) => tab.name)).toEqual(['documents']);
@@ -62,7 +62,7 @@ describe('tab sets (Phase 14, D7)', () => {
 describe('More tab', () => {
   it('keeps every existing settings route under the same paths', () => {
     const settings = join(__dirname, '../app/advocate/settings');
-    for (const route of ['index.tsx', '_layout.tsx', 'ai', 'chambers', 'finance', 'network', 'subscription', 'notifications.tsx', 'display.tsx']) {
+    for (const route of ['index.tsx', '_layout.tsx', 'ai', 'chambers', 'network', 'subscription', 'notifications.tsx', 'display.tsx']) {
       expect(existsSync(join(settings, route))).toBe(true);
     }
     expect(readFileSync(join(settings, '_layout.tsx'), 'utf8')).toContain('SectionStack');
@@ -77,8 +77,9 @@ describe('More tab', () => {
     const advocate = moreSections('advocate', {}, t, ['ai.assistant.use']);
     expect(advocate.map((section) => [section.key, section.items.map((item) => item.key)])).toEqual([
       ['account', ['verification', 'sign-in', 'security']],
-      ['practice', ['hearings', 'documents', 'chambers', 'finance', 'subscription', 'network']],
-      ['communication', ['community', 'groups', 'notification-settings']],
+      ['practice', ['hearings', 'documents', 'chambers', 'subscription', 'network']],
+      // Groups and Community live only in the Chat tabs.
+      ['communication', ['notification-settings']],
       ['app', ['display']],
       ['help', ['support']],
       ['privacy', ['delete-account']],
@@ -90,11 +91,8 @@ describe('More tab', () => {
       '/advocate/hearings',
       '/advocate/documents',
       '/advocate/settings/chambers',
-      '/advocate/settings/finance',
       '/advocate/settings/subscription',
       '/advocate/settings/network',
-      '/advocate/chat?tab=community',
-      '/advocate/chat?tab=groups',
       '/advocate/settings/notification-settings',
       '/advocate/settings/display',
       '/advocate/settings/support',
@@ -110,7 +108,6 @@ describe('More tab', () => {
     ]);
     // Switched-off features disappear from the menu; the Legal AI assistant needs its permission.
     const keys = moreItems('advocate', { messaging: false, network: false }, t).map((item) => item.key);
-    expect(keys).not.toContain('community');
     expect(keys).not.toContain('network');
     expect(keys).not.toContain('legal-ai');
   });

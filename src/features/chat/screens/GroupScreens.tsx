@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/Text';
 import { Badge, Button, Card, EmptyState, Notice, TextField } from '@/components/ui';
 import { useCurrentPractice } from '@/features/chambers/queries';
-import { ToggleRow } from '@/features/finance/components';
+import { ToggleRow } from '@/components/ui/ToggleRow';
 import { ChoiceChips, Pager, QueryState, practiceStyles } from '@/features/practice/components';
 import { useDebouncedValue, usePage } from '@/features/practice/hooks';
 import { useDeviceLayout } from '@/navigation/deviceLayout';

@@ -13,9 +13,6 @@ export type AdvocateWidgetKey =
   | 'pending_tasks'
   | 'recent_clients'
   | 'court_tracker'
-  | 'income_summary'
-  | 'expense_summary'
-  | 'pending_fees'
   | 'recent_documents'
   | 'unread_messages'
   | 'notifications'
@@ -30,7 +27,6 @@ export type ClientWidgetKey =
   | 'case_status'
   | 'my_advocate'
   | 'shared_documents'
-  | 'my_fees'
   | 'unread_messages'
   | 'notifications'
   | 'account_setup';

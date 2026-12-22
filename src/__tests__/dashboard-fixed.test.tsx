@@ -32,7 +32,6 @@ function advocateData(): AdvocateDashboardData {
       tasks: ready({ open: 0, due_today: 0, overdue: 0, urgent: 0, items: [] }),
       clients: ready({ total: 0, with_portal: 0, recent: [] }),
       documents: ready({ total: 0, this_week: 0, shared: 0, recent: [] }),
-      fees: unavailable('billing'),
       court_tracker: unavailable('court_tracker'),
       legal_ai: unavailable('legal_ai'),
       messages: ready({ unread_total: 3, conversations: [{ uuid: 'conv-1', title: 'Ravi Kumar', type: 'direct', unread: 3 }] }),
@@ -51,15 +50,14 @@ function preferences(overrides: Partial<Preferences> = {}): Preferences {
     theme: 'system',
     font_size: 'default',
     dashboard: {
-      widgets: [widget('active_cases'), widget('unread_messages'), widget('pending_fees', true, false, 'subscription'), widget('quick_actions'), widget('notifications', false)],
+      widgets: [widget('active_cases'), widget('unread_messages'), widget('upcoming_hearings', true, false, 'subscription'), widget('quick_actions'), widget('notifications', false)],
     },
     quick_actions: {
-      selected: ['record_income', 'add_case_note', 'new_case'],
+      selected: ['new_message', 'add_case_note', 'new_case'],
       catalogue: [
         { key: 'new_case', available: true, module: null, reason: null },
         { key: 'add_case_note', available: true, module: null, reason: null },
-        { key: 'record_income', available: true, module: null, reason: null },
-        { key: 'record_payment', available: false, module: null, reason: 'permission' },
+        { key: 'add_client', available: false, module: null, reason: 'permission' },
         { key: 'new_message', available: true, module: null, reason: null },
       ],
     },
@@ -96,7 +94,7 @@ function drawnOrder(): string[] {
   return screen
     .getAllByTestId(/^widget-/)
     .map((node) => String(node.props.testID))
-    .filter((id) => ['widget-cases', 'widget-unread_messages', 'widget-locked-pending_fees', 'widget-notifications'].includes(id) || id === 'quick-actions');
+    .filter((id) => ['widget-cases', 'widget-unread_messages', 'widget-locked-upcoming_hearings', 'widget-notifications'].includes(id) || id === 'quick-actions');
 }
 
 afterEach(() => jest.restoreAllMocks());
@@ -109,10 +107,10 @@ describe('fixed dashboard (no customizing)', () => {
     await renderRouter(routes(), { initialUrl: '/advocate' });
     await screen.findByTestId('quick-actions');
 
-    expect(drawnOrder()).toEqual(['widget-cases', 'widget-locked-pending_fees']);
+    expect(drawnOrder()).toEqual(['widget-locked-upcoming_hearings', 'widget-cases']);
     // Messages are in the Chat tab, not on the dashboard.
     expect(screen.queryByTestId('widget-unread_messages')).toBeNull();
-    const locked = screen.getByTestId('widget-locked-pending_fees');
+    const locked = screen.getByTestId('widget-locked-upcoming_hearings');
     expect(within(locked).getByText('Not in your plan')).toBeTruthy();
   });
 
@@ -130,11 +128,10 @@ describe('quick actions', () => {
     mockApi({ 'GET /dashboard/advocate': ok(advocateData()), 'GET /account/preferences': ok(preferences()) });
     await renderRouter(routes(), { initialUrl: '/advocate' });
     const card = await screen.findByTestId('quick-actions');
-    expect(within(card).getAllByTestId(/^action-/).map((node) => node.props.testID)).toEqual(['action-new_case', 'action-record_income', 'action-add_case_note']);
+    expect(within(card).getAllByTestId(/^action-/).map((node) => node.props.testID)).toEqual(['action-new_case', 'action-new_message', 'action-add_case_note']);
 
-    await fireEvent.press(screen.getByTestId('action-record_income'));
-    expect(screen).toHavePathname('/advocate/settings/finance/entries/new');
-    expect(screen).toHaveSearchParams({ direction: 'income' });
+    await fireEvent.press(screen.getByTestId('action-new_message'));
+    expect(screen).toHavePathname('/advocate/chat/new');
   });
 
   it('asks which case before adding a note', async () => {
@@ -150,10 +147,10 @@ describe('quick actions', () => {
   it('shows an unavailable action disabled with its reason', async () => {
     mockApi({
       'GET /dashboard/advocate': ok(advocateData()),
-      'GET /account/preferences': ok(preferences({ quick_actions: { ...preferences().quick_actions, selected: ['record_payment', 'new_case'] } })),
+      'GET /account/preferences': ok(preferences({ quick_actions: { ...preferences().quick_actions, selected: ['add_client', 'new_case'] } })),
     });
     await renderRouter(routes(), { initialUrl: '/advocate' });
-    const tile = await screen.findByTestId('action-record_payment');
+    const tile = await screen.findByTestId('action-add_client');
     expect(within(tile).getByText('No permission')).toBeTruthy();
     await fireEvent.press(tile);
     expect(screen).toHavePathname('/advocate');
@@ -179,7 +176,6 @@ describe('client dashboard', () => {
         case_status: ready({ active: 2, pending: 1, closed: 0 }),
         documents: ready({ total: 0, recent: [] }),
         advocate: ready({ items: [] }),
-        payments: unavailable('billing'),
         notifications: { status: 'ready', module: null, data: { unread_count: 0, items: [] } },
         account_setup: { status: 'ready', module: null, data: { completed: 0, total: 0, items: [] } },
       },

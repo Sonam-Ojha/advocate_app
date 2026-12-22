@@ -10,7 +10,7 @@ import { Button, Notice, TextField, useToast } from '@/components/ui';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import { useDocuments } from '@/features/documents/queries';
 import type { PickedFile } from '@/features/documents/types';
-import { PickedFiles } from '@/features/finance/components';
+import { PickedFiles } from '@/features/network/pieces';
 import { ChoiceChips, QueryState, Section, practiceStyles as s } from '@/features/practice/components';
 import { useDebouncedValue } from '@/features/practice/hooks';
 import { CaseSelect, CheckRow, type PickedCase, type PickedRef } from '@/features/practice/pickers';

@@ -10,9 +10,6 @@ import {
   UserCog,
   UserPlus,
   NotebookPen,
-  TrendingUp,
-  TrendingDown,
-  IndianRupee,
   AlarmClock,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -123,9 +120,6 @@ const ACTION_ICONS: Record<QuickActionKey, LucideIcon> = {
   ask_legal_ai: Sparkles,
   new_message: MessageSquarePlus,
   add_case_note: NotebookPen,
-  record_income: TrendingUp,
-  record_expense: TrendingDown,
-  record_payment: IndianRupee,
   create_reminder: AlarmClock,
 };
 
@@ -137,9 +131,6 @@ const ACTION_TONES: Partial<Record<QuickActionKey, Tone>> = {
   add_task: 'accent',
   upload_document: 'danger',
   ask_legal_ai: 'primary',
-  record_income: 'success',
-  record_expense: 'danger',
-  record_payment: 'success',
   create_reminder: 'warning',
   add_case_note: 'accent',
   new_message: 'primary',

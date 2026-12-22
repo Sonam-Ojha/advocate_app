@@ -12,11 +12,9 @@ import {
   CreditCard,
   FileText,
   Fingerprint,
-  IndianRupee,
   KeyRound,
   LifeBuoy,
   MailPlus,
-  Newspaper,
   Palette,
   ShieldCheck,
   UsersRound,
@@ -39,10 +37,8 @@ import { useSubscriptionAccess } from '@/features/billing/queries';
 import { billingRoutes } from '@/features/billing/routes';
 import { useMyChamberInvitations } from '@/features/chambers/queries';
 import { chamberRoutes } from '@/features/chambers/routes';
-import { chatRoutes } from '@/features/chat/routes';
 import { clientInvitationRoutes } from '@/features/clientInvitation/routes';
 import { documentRoutes } from '@/features/documents/routes';
-import { financeRoutes } from '@/features/finance/routes';
 import { hearingRoutes } from '@/features/hearings/routes';
 import { networkRoutes } from '@/features/network/routes';
 import { LinkRow } from '@/features/practice/components';
@@ -76,10 +72,8 @@ export interface MoreSection {
  */
 export function moreSections(role: AppRole, features: Record<string, boolean> | undefined, t: (key: string) => string, permissions: string[] = []): MoreSection[] {
   const shell = shellRoutes(role);
-  const chat = chatRoutes(role);
   const account = accountRoutes(role);
   const on = (key: string) => features?.[key] !== false;
-  const messaging = on('messaging');
   const advocate = role === 'advocate';
 
   const item = (key: string, label: string, icon: LucideIcon, href: Href, testID = `more-${key}`): MoreItem => ({ key, label, icon, href, testID });
@@ -102,7 +96,6 @@ export function moreSections(role: AppRole, features: Record<string, boolean> | 
             item('hearings', t('nav.hearings'), CalendarClock, hearingRoutes.home()),
             item('documents', t('nav.documents'), FileText, documentRoutes.documents),
             item('chambers', t('chambers.settings.title'), Building2, chamberRoutes.home),
-            item('finance', t('finance.settings.accountTitle'), IndianRupee, financeRoutes.home),
             item('subscription', t('billing.settings.title'), CreditCard, billingRoutes.home),
             on('network') && item('network', t('network.settings.title'), UsersRound, networkRoutes.home),
           ]
@@ -112,8 +105,6 @@ export function moreSections(role: AppRole, features: Record<string, boolean> | 
       key: 'communication',
       title: t('shell.more.sections.communication'),
       items: [
-        advocate && messaging && on('community') && item('community', t('nav.community'), Newspaper, chat.home('community')),
-        advocate && messaging && item('groups', t('shell.more.groups'), UsersRound, chat.home('groups')),
         item('notification-settings', t('shell.more.items.notificationSettings'), BellRing, account.notificationSettings),
       ],
     },

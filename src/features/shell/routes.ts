@@ -31,5 +31,5 @@ export function shellRoutes(role: AppRole) {
 /** Top-level screens of each role (the floating AI button shows only there, never over a form). */
 export const ROOT_PATHS: Record<AppRole, string[]> = {
   advocate: ['/advocate', '/advocate/cases', '/advocate/clients', '/advocate/chat', '/advocate/settings', '/advocate/hearings', '/advocate/documents'],
-  client: ['/client', '/client/cases', '/client/chat', '/client/fees', '/client/settings', '/client/documents'],
+  client: ['/client', '/client/cases', '/client/chat', '/client/settings', '/client/documents'],
 };

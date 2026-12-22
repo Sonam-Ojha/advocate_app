@@ -16,7 +16,6 @@
     "skipToContent": "Skip to content",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "fees": "Fees",
     "chat": "Chat",
     "more": "More",
     "community": "Community"
@@ -247,9 +246,6 @@
       "ask_legal_ai": "Ask Legal AI",
       "new_message": "New message",
       "add_case_note": "Add case note",
-      "record_income": "Record income",
-      "record_expense": "Record expense",
-      "record_payment": "Record payment",
       "create_reminder": "Create reminder"
     },
     "widgets": {
@@ -287,17 +283,6 @@
         "thisWeek": "Last 7 days",
         "shared": "Shared",
         "empty": "No documents yet. Upload or scan from Quick actions."
-      },
-      "fees": {
-        "title": "Client fees",
-        "description": "What clients owe and this month's money in and out",
-        "unavailable": "Client fees and accounts are switched off on this installation.",
-        "outstanding": "Pending from clients",
-        "overdue": "Overdue",
-        "received": "Received this month",
-        "expenses": "Spent this month",
-        "noAccess": "The owner of this practice has not given you access to fees and accounts.",
-        "open": "Open fees and accounts"
       },
       "court_tracker": {
         "title": "Live court tracker",
@@ -349,14 +334,6 @@
         "unavailable": "Your advocate's details will appear here once they add you to a case.",
         "empty": "Your advocate's details appear here once you accept an invitation."
       },
-      "payments": {
-        "title": "Fees",
-        "description": "Fees paid and due",
-        "unavailable": "Fees are switched off on this installation.",
-        "balance": "To pay",
-        "overdue": "Overdue",
-        "open": "View fees"
-      },
       "chambers": {
         "title": "Chambers",
         "description": "Invitations, memberships and workload",
@@ -373,18 +350,6 @@
         "description": "Hearings listed for today",
         "unavailable": "Today's hearings will appear here once the hearings calendar is available.",
         "empty": "No hearings today."
-      },
-      "income_summary": {
-        "title": "Income this month",
-        "description": "Money received, beside this month's expenses",
-        "unavailable": "Income will appear here once finance is available.",
-        "chart": "Received and expenses this month"
-      },
-      "expense_summary": {
-        "title": "Expenses this month",
-        "description": "Expenses and what is left after them",
-        "unavailable": "Expenses will appear here once finance is available.",
-        "net": "After expenses"
       },
       "unread_messages": {
         "title": "Messages",
@@ -1384,10 +1349,6 @@
         "title": "Advocate network",
         "description": "Connection requests and case referrals."
       },
-      "fee_updates": {
-        "title": "Fees and payments",
-        "description": "Invoices, recorded payments and fee reminders."
-      },
       "account_updates": {
         "title": "Account and support",
         "description": "Replies to your support tickets and feedback, verification and account requests."
@@ -1535,16 +1496,6 @@
         "settings": {
           "label": "Reminder settings",
           "description": "Change the practice's hearing reminder settings."
-        }
-      },
-      "finances": {
-        "view": {
-          "label": "View fees and accounts",
-          "description": "See client fees, payments, income, expenses and reports of the practice."
-        },
-        "manage": {
-          "label": "Manage fees and accounts",
-          "description": "Create fees, record payments, add income and expenses and change fee settings."
         }
       }
     },
@@ -2206,10 +2157,8 @@
       "legal_ai": "Legal AI on your cases and documents",
       "chambers": "Chambers and team members",
       "networking": "Connections and case referrals",
-      "finance": "Client fees, income and expenses",
       "legal_knowledge": "Legal knowledge base",
       "case_referrals": "Case referrals",
-      "finance_reports": "Finance reports",
       "court_tracker": "Court tracker",
       "community": "Community",
       "groups": "Groups",
@@ -2648,469 +2597,6 @@
     },
     "segment": "Court"
   },
-  "finance": {
-    "categories": {
-      "custom": "Your own categories",
-      "title": "Categories",
-      "open": "Categories",
-      "description": "Your own income and expense categories, beside the standard ones.",
-      "builtIn": "Standard categories",
-      "customHint": "Removing a category keeps the entries already made with it.",
-      "empty": "You have not added a category here yet.",
-      "inactive": "Removed",
-      "name": "Category name",
-      "add": "Add category",
-      "remove": "Remove",
-      "removeQuestion": "Remove the category “{{name}}”? Entries already made with it stay."
-    },
-    "description": "Client fees, payments received, income and expenses of this practice.",
-    "entries": {
-      "addExpense": "Add expense",
-      "addIncome": "Add income",
-      "bills_one": "{{count}} bill",
-      "bills_other": "{{count}} bills",
-      "description": "Other income and the expenses of the practice. Client fee payments are counted from the Payments list.",
-      "direction": "Show",
-      "noMatchesTitle": "No entries match",
-      "search": "Search",
-      "searchPlaceholder": "Description or party",
-      "title": "Income and expenses",
-      "emptyTitle": "No entries yet",
-      "emptyDescription": "Add court fees, travel, clerk, office and other expenses, and income that is not a client fee payment.",
-      "totalExpense": "Total expenses in this list",
-      "totalIncome": "Total other income in this list",
-      "detailTitle": "Entry",
-      "createdBy": "Added by",
-      "createdAt": "Added on",
-      "deleteQuestion": "Delete this entry and its attached files? This cannot be undone.",
-      "billsTitle": "Bills and receipts",
-      "billsHint": "Stored privately and opened only through your account.",
-      "noBills": "No file attached.",
-      "addBill": "Attach file",
-      "removeBill": "Remove file",
-      "removeBillQuestion": "Remove “{{name}}” from this entry? This cannot be undone."
-    },
-    "fee": {
-      "actions": "Actions",
-      "advanceAvailable": "This client has an advance of {{amount}}.",
-      "applyAdvance": "Use the advance",
-      "cancel": "Cancel invoice",
-      "cancelConfirm": "Cancel this invoice",
-      "cancelReason": "Reason for cancelling",
-      "deleteQuestion": "Delete this draft? This cannot be undone.",
-      "issue": "Issue invoice",
-      "issueConfirm": "Issue now",
-      "issueHint": "Issuing gives the invoice its number and makes it visible to the client.",
-      "lastReminded": "Last reminder",
-      "noPayments": "No payments recorded yet",
-      "payments": "Payments",
-      "remind": "Send reminder",
-      "title": "Fee",
-      "reminderSent": "The reminder was sent.",
-      "remindUnavailable": "This client has no portal account yet, so a reminder cannot be sent.",
-      "applyAdvanceQuestion": "Use {{amount}} of the client's advance against this invoice?",
-      "advanceApplied": "The advance was used against this invoice.",
-      "ownNumber": "Invoice number (optional)",
-      "ownNumberHint": "Leave empty to use the next number.",
-      "issued": "The invoice was issued.",
-      "cancelHint": "A cancelled invoice stays in the records and is no longer counted as pending. This cannot be undone.",
-      "cancelled": "The invoice was cancelled.",
-      "deleteDraft": "Delete draft",
-      "downloadDraft": "Download draft (PDF)",
-      "downloadInvoice": "Download invoice (PDF)",
-      "items": "Fee lines",
-      "lineDetail": "{{quantity}} × {{rate}}",
-      "notesTitle": "Notes"
-    },
-    "fees": {
-      "add": "New fee",
-      "description": "Invoices for your clients, what has been paid and what is pending.",
-      "emptyDescription": "Create a fee for a client to issue an invoice and record payments against it.",
-      "emptyTitle": "No fees yet",
-      "noMatchesTitle": "No fees match",
-      "noNumber": "Not issued yet",
-      "search": "Search",
-      "searchPlaceholder": "Title, number or client",
-      "title": "Client fees",
-      "filter": "Status",
-      "balanceLine": "Balance {{amount}}",
-      "dueLine": "Due {{date}}"
-    },
-    "filters": {
-      "from": "From",
-      "to": "To",
-      "all": "All"
-    },
-    "nav": {
-      "entries": "Income and expenses",
-      "fees": "Client fees",
-      "payments": "Payments",
-      "reports": "Reports",
-      "settings": "Settings",
-      "title": "Sections",
-      "feesHint": "Invoices, drafts and what is pending",
-      "paymentsHint": "Payments received and their receipts",
-      "entriesHint": "Expenses and other income",
-      "reportsHint": "By month, category and case; PDF and Excel",
-      "outstanding": "Client-wise outstanding",
-      "outstandingHint": "What each client owes today",
-      "settingsHint": "Numbers, due days, reminders and invoice details"
-    },
-    "noAccess": {
-      "description": "The owner of this practice decides who can see fees and accounts. Ask them for the “View fees and accounts” permission.",
-      "title": "You do not have access to the accounts"
-    },
-    "payments": {
-      "description": "Every payment received from clients, with its receipt.",
-      "emptyDescription": "Record a payment against an invoice, or an advance received from a client.",
-      "emptyTitle": "No payments yet",
-      "kind": "Show",
-      "kindAdvance": "With unused advance",
-      "kindVoided": "Voided",
-      "noMatchesTitle": "No payments match",
-      "title": "Payments",
-      "record": "Record payment",
-      "recordAdvance": "Record advance",
-      "recordTitle": "Record payment",
-      "advanceTitle": "Record advance payment",
-      "formDescription": "Record money you have already received. Nothing is paid through the app. A numbered receipt is created and the client is notified.",
-      "forInvoice": "Invoice",
-      "details": "Payment details",
-      "advanceNote": "Money received from a client before an invoice. You can use it against an invoice later.",
-      "aboveBalance": "A part payment is fine: the balance stays pending. Anything above the balance is kept as the client's advance.",
-      "extraAdvance": "{{amount}} is above the balance and will be kept as advance.",
-      "dateHint": "The date the money was received. It cannot be in the future.",
-      "referenceHint": "Cheque number, UPI or bank reference.",
-      "errors": {
-        "client": "Choose a client."
-      },
-      "duplicateTitle": "This looks like a payment you already recorded",
-      "duplicateFallback": "A payment with the same amount, date and method is already recorded.",
-      "recordAnyway": "Record anyway",
-      "save": "Record payment",
-      "detailTitle": "Payment",
-      "received": "Received",
-      "advance": "Advance",
-      "advanceHeld": "Advance held: {{amount}}",
-      "allocated": "Used against invoices",
-      "unallocated": "Held as advance",
-      "allocations": "Used for",
-      "allocationsHint": "The invoices this payment was used against.",
-      "noAllocations": "Not used against an invoice yet.",
-      "recordedBy": "Recorded by",
-      "recordedAt": "Recorded on",
-      "downloadReceipt": "Download receipt",
-      "downloadReceiptNumber": "Download receipt {{number}}",
-      "voided": "Voided",
-      "voidedTitle": "This payment was voided",
-      "voidTitle": "Void payment",
-      "voidHint": "Use this only to correct a mistake. It cannot be undone.",
-      "voidReason": "Reason for voiding",
-      "void": "Void payment",
-      "voidQuestion": "Voiding removes this payment from the invoices it was used for. The receipt stays in the records, marked as voided."
-    },
-    "period": {
-      "label": "Period",
-      "month": "This month",
-      "quarter": "This quarter",
-      "year": "This financial year",
-      "last_12_months": "Last 12 months",
-      "custom": "Custom dates",
-      "range": "{{from}} to {{to}}"
-    },
-    "reports": {
-      "basis": "Income is counted on the date a payment was received, expenses on their date. Voided payments and cancelled invoices are left out.",
-      "description": "Monthly and yearly income and expenses, and what each client owes.",
-      "exportExcel": "Export Excel",
-      "exportPdf": "Export PDF",
-      "title": "Reports",
-      "chooseRange": "Choose both dates to see the report.",
-      "rangeOrder": "The “from” date cannot be after the “to” date.",
-      "export": "Export",
-      "exportHint": "The report for the period shown, as a file.",
-      "summary": "Summary",
-      "feeIncome_one": "Client fees received ({{count}} payment)",
-      "feeIncome_other": "Client fees received ({{count}} payments)",
-      "advanceReceived": "Advances received",
-      "otherIncome": "Other income",
-      "incomeByCategory": "Income by category",
-      "expenseByCategory": "Expenses by category",
-      "noCategoryRows": "Nothing in this period.",
-      "monthly": "Month by month"
-    },
-    "settings": {
-      "businessAddress": "Address",
-      "businessName": "Name on invoices",
-      "description": "Invoice and receipt numbers, due dates, reminders and the details printed on invoices.",
-      "dueDays": "Due after (days)",
-      "dueDaysHint": "Used when an invoice has no due date.",
-      "invoiceNext": "Next invoice number",
-      "invoicePrefix": "Invoice prefix",
-      "numbering": "Invoice and receipt numbers",
-      "numberingHint": "Numbers are given in order and never reused.",
-      "overdueEvery": "Remind when overdue, every (days)",
-      "overdueEveryHint": "0 switches overdue reminders off.",
-      "padding": "Digits",
-      "paddingHint": "5 gives 00042.",
-      "readOnly": "You can view these settings. The owner of this practice decides who can change them.",
-      "receiptNext": "Next receipt number",
-      "receiptPrefix": "Receipt prefix",
-      "reminderDays": "Remind before the due date (days)",
-      "reminderDaysHint": "Up to five values separated by commas, for example 3, 0.",
-      "remindersEnabled": "Send fee reminders automatically",
-      "remindersHint": "Reminders go to clients who have a portal account, on the channels they have switched on.",
-      "taxId": "Tax ID",
-      "taxLabel": "Tax ID label",
-      "terms": "Terms",
-      "termsHint": "Printed at the bottom of every invoice.",
-      "title": "Fee settings",
-      "withYear": "Include the financial year",
-      "accountTitle": "Fees and accounts",
-      "accountDescription": "Client fees, payments received, income and expenses of the selected practice.",
-      "open": "Open fees and accounts",
-      "saved": "Settings saved.",
-      "nextInvoice": "Next invoice",
-      "nextReceipt": "Next receipt",
-      "previewHint": "The numbers the next invoice and receipt will get with the saved settings.",
-      "withYearHint": "Adds the financial year (1 April – 31 March) to every number.",
-      "dueAndReminders": "Due dates and reminders",
-      "business": "Details on invoices",
-      "businessHint": "Printed on invoices and receipts.",
-      "businessNameHint": "If empty, this name is used: {{name}}",
-      "taxLabelHint": "For example GSTIN or PAN.",
-      "errors": {
-        "whole": "Enter a whole number.",
-        "reminderDays": "Enter up to five different whole numbers from 0 to 60, separated by commas."
-      }
-    },
-    "title": "Fees and accounts",
-    "feeStatus": {
-      "draft": "Draft",
-      "issued": "Issued",
-      "cancelled": "Cancelled",
-      "unpaid": "Unpaid",
-      "partially_paid": "Partially paid",
-      "paid": "Paid",
-      "overdue": "Overdue"
-    },
-    "feeFilter": {
-      "owing": "Balance pending",
-      "overdue": "Overdue",
-      "unpaid": "Unpaid",
-      "partially_paid": "Partially paid",
-      "paid": "Paid",
-      "draft": "Draft",
-      "cancelled": "Cancelled"
-    },
-    "feeType": {
-      "fixed": "Fixed fee",
-      "per_hearing": "Per hearing",
-      "hourly": "Hourly",
-      "retainer": "Retainer",
-      "custom": "Custom"
-    },
-    "method": {
-      "cash": "Cash",
-      "upi": "UPI",
-      "bank_transfer": "Bank transfer",
-      "cheque": "Cheque",
-      "card": "Card",
-      "other": "Other"
-    },
-    "category": {
-      "court_fees": "Court fees",
-      "documentation": "Documentation",
-      "travel": "Travel",
-      "clerk": "Clerk",
-      "office": "Office",
-      "other_expense": "Other expense",
-      "consultation": "Consultation",
-      "other_income": "Other income",
-      "client_fee": "Client fee",
-      "advance": "Advance payment",
-      "custom": "Own category"
-    },
-    "direction": {
-      "income": "Income",
-      "expense": "Expense"
-    },
-    "files": {
-      "choose": "Choose files"
-    },
-    "errors": {
-      "amount": "Enter an amount in rupees with at most two decimals, for example 1500 or 1500.50.",
-      "date": "Choose the date.",
-      "futureDate": "The date cannot be in the future."
-    },
-    "stats": {
-      "income": "Total income",
-      "expense": "Total expenses",
-      "net": "Net earnings",
-      "pending": "Pending from clients",
-      "overdue": "Overdue",
-      "advance": "Advances held",
-      "invoices_one": "{{count}} invoice",
-      "invoices_other": "{{count}} invoices"
-    },
-    "totals": {
-      "subtotal": "Subtotal",
-      "discount": "Discount",
-      "tax": "Tax",
-      "taxPercent": "Tax ({{percent}}%)",
-      "total": "Total",
-      "paid": "Paid",
-      "balance": "Balance"
-    },
-    "fields": {
-      "client": "Client",
-      "case": "Case",
-      "caseOptional": "Case (optional)",
-      "title": "Title",
-      "feeType": "Fee type",
-      "discount": "Discount",
-      "taxPercent": "Tax (%)",
-      "issueDate": "Invoice date",
-      "dueDate": "Due date",
-      "notes": "Notes",
-      "notesOptional": "Notes (optional)",
-      "privateNotes": "Private note",
-      "invoice": "Invoice",
-      "amount": "Amount",
-      "method": "Method",
-      "methodOptional": "Method (optional)",
-      "paidOn": "Received on",
-      "reference": "Reference",
-      "category": "Category",
-      "date": "Date",
-      "description": "Description",
-      "paidTo": "Paid to",
-      "receivedFrom": "Received from",
-      "direction": "Type"
-    },
-    "chart": {
-      "title": "Income and expenses by month",
-      "description": "The last twelve months, by the date money was received or spent.",
-      "empty": "No income or expenses in these months yet.",
-      "income": "Income",
-      "expense": "Expenses",
-      "monthLabel": "{{month}}: income {{income}}, expenses {{expense}}",
-      "other": "Other",
-      "categoriesTitle": "By category",
-      "categoriesDescription": "Where this period's income came from and where the expenses went.",
-      "incomeByCategory": "Income by category",
-      "expenseByCategory": "Expenses by category"
-    },
-    "cases": {
-      "title": "Case-wise summary",
-      "description": "Cases with the most money received, spent or pending in this period.",
-      "empty": "No fees, income or expenses are linked to a case in this period.",
-      "billed": "Billed",
-      "received": "Received",
-      "expense": "Spent",
-      "net": "Net earnings",
-      "pending": "Pending"
-    },
-    "recent": {
-      "title": "Recent transactions",
-      "empty": "No transactions yet"
-    },
-    "feeForm": {
-      "newTitle": "New fee",
-      "editTitle": "Edit fee",
-      "description": "Add what you are charging for. A draft is not visible to the client until you issue it.",
-      "sectionClient": "Client and case",
-      "clientFixed": "The client of a fee cannot be changed.",
-      "noCase": "No case",
-      "titleHint": "Shown on the invoice, for example “Professional fee: bail application”.",
-      "sectionItems": "Fee lines",
-      "itemsHint": "One line for a fixed fee, or several for a custom fee structure.",
-      "lineDescription": "Line {{number}}: description",
-      "lineQuantity": "Line {{number}}: quantity",
-      "lineRate": "Line {{number}}: rate",
-      "lineAmount": "Amount: {{amount}}",
-      "addLine": "Add line",
-      "removeLine": "Remove line {{number}}",
-      "sectionTotals": "Discount, tax and total",
-      "taxHint": "Leave empty when no tax applies.",
-      "totalsHint": "The amounts are worked out again on the server when you save.",
-      "sectionDates": "Dates",
-      "datesHint": "Without a due date, the default due days from the fee settings are used when the invoice is issued.",
-      "sectionNotes": "Notes",
-      "notesHint": "Printed on the invoice.",
-      "privateNotesHint": "Only your practice sees this.",
-      "sectionSave": "Save",
-      "saveHint": "A draft is not visible to the client. Issuing gives the invoice its number and shows it to the client.",
-      "saveDraft": "Save draft",
-      "saveAndIssue": "Save and issue",
-      "errors": {
-        "client": "Choose a client.",
-        "title": "Enter a title of at least 2 characters.",
-        "description": "Describe this line.",
-        "quantity": "Enter a quantity above zero.",
-        "discount": "The discount cannot be more than the subtotal.",
-        "tax": "Enter a tax rate between 0 and 100."
-      }
-    },
-    "entryForm": {
-      "newTitle": "Add income or expense",
-      "editTitle": "Edit entry",
-      "description": "Record money the practice spent, or income that is not a client fee payment.",
-      "sectionEntry": "Entry",
-      "directionFixed": "This entry is recorded as: {{direction}}. To change that, delete it and add a new one.",
-      "incomeNote": "A client's payment for an invoice is recorded under Payments, not here.",
-      "sectionDetails": "Details",
-      "noMethod": "Not recorded",
-      "caseHint": "Link the entry to a case to see it in the case-wise summary.",
-      "sectionBills": "Bills and receipts",
-      "bills": "Bills and receipts (optional)",
-      "billsHint": "Up to {{count}} files. Stored privately.",
-      "save": "Save entry",
-      "errors": {
-        "category": "Choose a category.",
-        "description": "Describe this entry."
-      }
-    },
-    "outstanding": {
-      "title": "Client-wise outstanding",
-      "description": "What each client has been billed, has paid and still owes.",
-      "asOf": "As of {{date}}",
-      "onlyOwing": "Only clients with a pending balance",
-      "emptyTitle": "Nothing is pending",
-      "emptyOwing": "No client has a pending balance.",
-      "emptyAll": "Clients with issued invoices will be listed here with what they owe.",
-      "billed": "Billed",
-      "paid": "Paid",
-      "oldestDue": "Oldest due date: {{date}}"
-    }
-  },
-  "myFees": {
-    "advanceHeld": "{{amount}} held as advance",
-    "description": "Invoices and receipts from your advocate.",
-    "emptyDescription": "Invoices from your advocate will appear here.",
-    "emptyTitle": "No invoices yet",
-    "invoices": "Invoices",
-    "title": "Fees",
-    "view": "Show",
-    "payments": "Receipts",
-    "payDirectly": "Pay your advocate directly. When they record your payment, the receipt appears here.",
-    "paymentsEmptyTitle": "No receipts yet",
-    "paymentsEmptyDescription": "Payments your advocate records will appear here with their receipts.",
-    "forInvoices": "For invoice: {{numbers}}",
-    "downloadReceiptNumber": "Download receipt {{number}}",
-    "downloadReceipt": "Download receipt",
-    "downloadInvoice": "Download invoice (PDF)",
-    "invoiceTitle": "Invoice",
-    "advocate": "Advocate",
-    "noPaymentsYet": "No payment has been recorded for this invoice yet.",
-    "summary": {
-      "billed": "Billed",
-      "paid": "Paid",
-      "balance": "To pay",
-      "overdue": "Overdue",
-      "nextDue": "Next payment due on {{date}}",
-      "nothingDue": "Nothing is due right now."
-    }
-  },
   "network": {
     "actions": {
       "accept": "Accept",
@@ -3299,6 +2785,9 @@
       "phone": "Professional phone",
       "email": "Professional email",
       "officeAddress": "Office address"
+    },
+    "files": {
+      "choose": "Choose files"
     }
   },
   "referrals": {
@@ -3500,7 +2989,6 @@
       "ai": "Open the Legal AI assistant"
     },
     "more": {
-      "groups": "Groups",
       "sections": {
         "account": "Account",
         "practice": "Practice",
@@ -4047,9 +3535,6 @@
       "pending_tasks": "Pending tasks",
       "recent_clients": "Recent clients",
       "court_tracker": "Court tracker",
-      "income_summary": "Income this month",
-      "expense_summary": "Expenses this month",
-      "pending_fees": "Pending fees",
       "recent_documents": "Recent documents",
       "unread_messages": "Unread messages",
       "notifications": "Notifications",
@@ -4061,8 +3546,7 @@
       "my_cases": "My cases",
       "case_status": "Case status",
       "my_advocate": "My advocate",
-      "shared_documents": "Shared documents",
-      "my_fees": "My fees"
+      "shared_documents": "Shared documents"
     },
     "reasons": {
       "no_practice": "No practice",

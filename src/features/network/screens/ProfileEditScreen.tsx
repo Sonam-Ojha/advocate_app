@@ -9,7 +9,7 @@ import { Text } from '@/components/Text';
 import { Badge, Button, Notice, TextField, type Tone } from '@/components/ui';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import { exceedsUploadLimit, pickImages, takePhoto, type PickOutcome } from '@/features/documents/files';
-import { ToggleRow } from '@/features/finance/components';
+import { ToggleRow } from '@/components/ui/ToggleRow';
 import { ChoiceChips, ConfirmAction, Section, practiceStyles as s } from '@/features/practice/components';
 import { CheckRow } from '@/features/practice/pickers';
 import { CASE_CATEGORIES, type CaseCategory } from '@/features/practice/types';

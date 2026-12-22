@@ -20,8 +20,6 @@ export const CHAMBER_PERMISSIONS = [
   'audit.view',
   'reminders.settings',
   // Phase 13: client fees, payments, income and expenses.
-  'finances.view',
-  'finances.manage',
 ] as const;
 export type ChamberPermission = (typeof CHAMBER_PERMISSIONS)[number];
 

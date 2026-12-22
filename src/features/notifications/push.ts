@@ -18,7 +18,6 @@ import { aiRoutes } from '@/features/ai/routes';
 import { chatRoutes } from '@/features/chat/routes';
 import { communityRoutes } from '@/features/community/routes';
 import { documentRoutes } from '@/features/documents/routes';
-import { financeRoutes } from '@/features/finance/routes';
 import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
 import { networkRoutes } from '@/features/network/routes';
 import { practiceRoutes } from '@/features/practice/routes';
@@ -131,20 +130,13 @@ export function notificationHref(data: Record<string, unknown> | null | undefine
   if (role === 'advocate' && type === 'group' && group) return chatRoutes(role).group(group);
   const hearing = id('hearing');
   const caseUuid = id('case');
-  const fee = id('fee');
-  const payment = id('payment');
   if (role === 'advocate') {
     const referral = id('referral');
     const advocate = id('advocate');
     if (referral) return networkRoutes.referral(referral);
     if (advocate) return networkRoutes.advocate(advocate);
-    if (payment) return financeRoutes.payment(payment);
-    if (fee) return financeRoutes.fee(fee);
     if (hearing) return hearingRoutes.hearing(hearing);
     return caseUuid ? practiceRoutes.case(caseUuid) : null;
   }
-  // A client has no payment screen of their own: the receipt is on the invoice, or in the Fees tab.
-  if (fee) return financeRoutes.myFee(fee);
-  if (payment) return financeRoutes.myFees;
   return caseUuid ? practiceRoutes.myCase(caseUuid) : null;
 }

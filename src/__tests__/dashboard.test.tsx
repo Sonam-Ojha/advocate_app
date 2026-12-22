@@ -87,7 +87,6 @@ function advocateDashboard(
         recent: [{ uuid: 'doc-1', title: 'Vakalatnama signed', category: 'vakalatnama', extension: 'pdf', case: { uuid: 'case-1', title: 'Sharma v. State of UP' }, created_at: '2026-12-08T09:00:00+00:00' }],
       }),
       chambers: ready({ invitations: [], memberships: [], current: null }),
-      fees: unavailable('billing'),
       court_tracker: unavailable('court_tracker'),
       legal_ai: ready({
         available: true,
@@ -178,7 +177,6 @@ function clientDashboard(linked = true): ClientDashboardData {
           : { total: 0, recent: [] },
       ),
       advocate: ready({ items: linked ? [{ name: 'Asha Verma', practice: 'Verma Chambers', phone: '+919000000001', email: null }] : [] }),
-      payments: unavailable('billing'),
       notifications: { status: 'ready', module: null, data: { unread_count: 0, items: [] } },
       account_setup: {
         status: 'ready',
@@ -248,12 +246,6 @@ describe('advocate dashboard', () => {
     await screen.findByText('Welcome, Asha Verma');
 
     expect(screen.queryByTestId('widget-court_tracker')).toBeNull();
-    for (const key of ['fees']) {
-      const widget = screen.getByTestId(`widget-${key}`);
-      expect(within(widget).getByText('Coming in a later phase')).toBeTruthy();
-      // No counts, amounts or other made-up figures inside a widget whose module does not exist.
-      expect(within(widget).queryByText(/\d/)).toBeNull();
-    }
   });
 
   it('shows real case, hearing and client figures from the API', async () => {
@@ -447,7 +439,6 @@ describe('advocate dashboard', () => {
     await renderRouter(routes(makeUser(['advocate'], { locale: 'hi' })), { initialUrl: '/advocate' });
 
     expect(await screen.findByText('स्वागत है, Asha Verma')).toBeTruthy();
-    expect(screen.getAllByText('आगामी चरण में उपलब्ध').length).toBeGreaterThan(0);
   });
 });
 
@@ -481,11 +472,6 @@ describe('client dashboard', () => {
     ).toBeTruthy();
     expect(within(screen.getByTestId('widget-next_hearing')).getByText('No upcoming hearing date.')).toBeTruthy();
     expect(within(screen.getByTestId('widget-shared_documents')).getByText('Your advocate has not shared any documents yet.')).toBeTruthy();
-    for (const key of ['payments']) {
-      const widget = screen.getByTestId(`widget-${key}`);
-      expect(within(widget).getByText('Coming in a later phase')).toBeTruthy();
-      expect(within(widget).queryByText(/\d/)).toBeNull();
-    }
     expect(screen.queryByTestId('widget-account-setup')).toBeNull();
     expect(screen.queryByTestId('quick-actions')).toBeNull();
   });

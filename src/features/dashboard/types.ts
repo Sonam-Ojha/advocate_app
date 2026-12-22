@@ -4,7 +4,6 @@
  * (frontend/src/features/dashboard/types.ts).
  */
 
-import type { FeesWidgetData, MyFeeSummary } from '@/features/finance/types';
 
 /** Product modules a widget depends on (backend App\Enums\DashboardModule). */
 export type DashboardModule =
@@ -13,7 +12,6 @@ export type DashboardModule =
   | 'clients'
   | 'documents'
   | 'tasks'
-  | 'billing'
   | 'court_tracker'
   | 'legal_ai'
   | 'messaging';
@@ -63,9 +61,6 @@ export type QuickActionKey =
   | 'new_message'
   // Phase 15 (D4)
   | 'add_case_note'
-  | 'record_income'
-  | 'record_expense'
-  | 'record_payment'
   | 'create_reminder';
 
 export interface QuickAction {
@@ -231,7 +226,6 @@ export interface AdvocateDashboardData {
     clients: Widget<ClientsWidgetData>;
     documents: Widget<DocumentsWidgetData>;
     chambers: Widget<ChambersWidgetData>;
-    fees: Widget<FeesWidgetData>;
     court_tracker: ModuleWidget;
     legal_ai: Widget<LegalAiWidgetData>;
     notifications: Widget<NotificationsData>;
@@ -251,7 +245,6 @@ export interface ClientDashboardData {
     case_status: Widget<CaseStatusWidgetData>;
     documents: Widget<SharedDocumentsWidgetData>;
     advocate: Widget<MyAdvocatesWidgetData>;
-    payments: Widget<MyFeeSummary>;
     notifications: Widget<NotificationsData>;
     account_setup: Widget<AccountSetupData>;
     /** Phase 15; absent from older servers. */

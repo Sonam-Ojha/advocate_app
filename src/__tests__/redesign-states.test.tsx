@@ -1,7 +1,6 @@
 /**
  * Phase 15 redesign pass: the shared loading / failure states every screen uses through
- * `QueryState` / `LoadState`, the "clear filters" action of a filtered empty list, the category
- * donut of the finance screens, and the brand on the signed-out screens.
+ * `QueryState` / `LoadState`, the "clear filters" action of a filtered empty list, and the brand on the signed-out screens.
  */
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { StyleSheet, View } from 'react-native';
@@ -11,7 +10,6 @@ import { Text } from '@/components/Text';
 import { Button } from '@/components/ui';
 import { LoadState, loadErrorKind } from '@/components/ui/States';
 import { AuthForm } from '@/features/auth/AuthForm';
-import { CategoryDonut } from '@/features/finance/components';
 import { ClearFiltersButton } from '@/features/practice/components';
 import { ApiError } from '@/lib/api/client';
 import '@/lib/i18n';
@@ -49,11 +47,11 @@ describe('LoadState', () => {
   });
 
   it('shows the permission state with the server message for a 403, without Retry', async () => {
-    const error = new ApiError('Your role cannot see the practice finances.', 403, 'permission_denied');
+    const error = new ApiError('Your role cannot see this practice.', 403, 'permission_denied');
     await render(<LoadState isPending={false} isError error={error} onRetry={jest.fn()} />);
     const state = within(screen.getByTestId('query-error'));
     expect(state.getByText('Not available to you')).toBeTruthy();
-    expect(state.getByText('Your role cannot see the practice finances.')).toBeTruthy();
+    expect(state.getByText('Your role cannot see this practice.')).toBeTruthy();
     expect(screen.queryByText('Try again')).toBeNull();
   });
 
@@ -91,34 +89,6 @@ describe('filtered empty lists', () => {
     await render(<ClearFiltersButton onPress={clear} />);
     await fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
     expect(clear).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('CategoryDonut', () => {
-  const rows = [
-    { category: 'court_fees' as const, custom_category: null, amount_minor: 50000 },
-    { category: 'travel' as const, custom_category: null, amount_minor: 25000 },
-    { category: 'custom' as const, custom_category: 'Stamp paper', amount_minor: 25000 },
-    { category: 'documentation' as const, custom_category: null, amount_minor: 0 },
-  ];
-
-  it('draws the server amounts with a legend and a text summary', async () => {
-    await render(<CategoryDonut title="Expenses by category" rows={rows} currency="INR" testID="expense-donut" />);
-    const chart = screen.getByTestId('expense-donut-chart');
-    expect(chart.props.accessibilityLabel).toMatch(/^Expenses by category\. /);
-    expect(chart.props.accessibilityLabel).toContain('Stamp paper');
-    // The zero category is left out; the total is in the middle.
-    expect(chart.props.accessibilityLabel).not.toMatch(/Documentation/i);
-    expect(screen.getByText('₹1,000.00')).toBeTruthy();
-  });
-
-  it('draws nothing when there are no amounts (no invented figures)', async () => {
-    await render(
-      <View testID="host">
-        <CategoryDonut title="Income by category" rows={[{ category: 'travel', custom_category: null, amount_minor: 0 }]} currency="INR" />
-      </View>,
-    );
-    expect(screen.getByTestId('host').children).toHaveLength(0);
   });
 });
 

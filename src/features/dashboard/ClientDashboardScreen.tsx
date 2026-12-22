@@ -1,4 +1,4 @@
-import { Briefcase, CalendarClock, FileText, Gauge, MessagesSquare, Scale, SlidersHorizontal, Wallet, type LucideIcon } from 'lucide-react-native';
+import { Briefcase, CalendarClock, FileText, Gauge, MessagesSquare, Scale, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +8,6 @@ import { ScreenHeader, SkeletonDashboard } from '@/components/ui';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 
 import { documentRoutes } from '@/features/documents/routes';
-import { ClientPayments } from '@/features/finance/DashboardWidgets';
 import { CoachMarks } from '@/features/onboarding/CoachMarks';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
@@ -29,13 +28,12 @@ const WIDGET_ICONS: Record<string, LucideIcon> = {
   case_status: Gauge,
   my_advocate: Scale,
   shared_documents: FileText,
-  my_fees: Wallet,
   unread_messages: MessagesSquare,
 };
 
 /**
  * Client dashboard (Phase 04; fixed layout since 2026-12-16). Cases linked through accepted
- * invitations, the next hearing date, status counts, the advocate, shared documents, fees,
+ * invitations, the next hearing date, status counts, the advocate, shared documents,
  * messages, notifications and account setup, in registry order.
  */
 export function ClientDashboardScreen() {
@@ -74,8 +72,6 @@ export function ClientDashboardScreen() {
         return (
           <ModuleWidgetCard key={entry.key} widget={w.documents} copyKey="shared_documents" icon={FileText} action={<ViewAll href={documentRoutes.myDocuments} />} renderData={(d) => <ClientSharedDocuments data={d} />} />
         );
-      case 'my_fees':
-        return <ModuleWidgetCard key={entry.key} widget={w.payments} copyKey="payments" icon={Wallet} tone="success" renderData={(d) => <ClientPayments data={d} />} />;
       default:
         return null;
     }

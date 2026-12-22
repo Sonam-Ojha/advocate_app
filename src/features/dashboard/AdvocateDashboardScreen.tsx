@@ -5,15 +5,12 @@ import {
   CalendarCheck,
   CalendarClock,
   FileText,
-  IndianRupee,
   Landmark,
   ListChecks,
   MessagesSquare,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
-  TrendingDown,
-  TrendingUp,
   Users,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -30,8 +27,6 @@ import { useCurrentPractice } from '@/features/chambers/queries';
 import type { ChamberPermission } from '@/features/chambers/types';
 import { aiRoutes } from '@/features/ai/routes';
 import { chatRoutes } from '@/features/chat/routes';
-import { AdvocateFees } from '@/features/finance/DashboardWidgets';
-import { financeRoutes } from '@/features/finance/routes';
 import { documentRoutes } from '@/features/documents/routes';
 import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
 import { CoachMarks } from '@/features/onboarding/CoachMarks';
@@ -59,9 +54,6 @@ const ACTION_PERMISSION: Partial<Record<QuickActionKey, ChamberPermission>> = {
   add_case_note: 'cases.manage',
   schedule_hearing: 'hearings.manage',
   upload_document: 'documents.upload',
-  record_income: 'finances.manage',
-  record_expense: 'finances.manage',
-  record_payment: 'finances.manage',
 };
 
 const VERIFICATION_TONE: Record<AdvocateDashboardData['verification_status'], Tone> = {
@@ -78,9 +70,6 @@ const WIDGET_ICONS: Record<string, LucideIcon> = {
   pending_tasks: ListChecks,
   recent_clients: Users,
   court_tracker: Landmark,
-  income_summary: TrendingUp,
-  expense_summary: TrendingDown,
-  pending_fees: IndianRupee,
   recent_documents: FileText,
   unread_messages: MessagesSquare,
   ai_shortcuts: Sparkles,
@@ -99,9 +88,6 @@ function actionRoutes() {
     upload_document: documentRoutes.newDocument(),
     ask_legal_ai: aiRoutes.newConversation,
     new_message: chatRoutes('advocate').newChat,
-    record_income: financeRoutes.newEntry('income'),
-    record_expense: financeRoutes.newEntry('expense'),
-    record_payment: financeRoutes.newPayment(),
   };
 }
 
@@ -143,8 +129,6 @@ export function AdvocateDashboardScreen() {
         return <ModuleWidgetCard key={entry.key} widget={w.hearings} copyKey="hearings" icon={CalendarClock} action={<ViewAll href={hearingRoutes.home()} />} renderData={(d) => <AdvocateHearings data={d} />} />;
       case 'active_cases':
         return <ModuleWidgetCard key={entry.key} widget={w.cases} copyKey="cases" icon={Briefcase} action={<ViewAll href={practiceRoutes.cases} />} renderData={(d) => <AdvocateCases data={d} />} />;
-      case 'pending_fees':
-        return <ModuleWidgetCard key={entry.key} widget={w.fees} copyKey="fees" icon={IndianRupee} tone="success" renderData={(d) => <AdvocateFees data={d} />} />;
       default:
         return null;
     }

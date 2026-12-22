@@ -80,7 +80,7 @@ export function ConversationRow({
   onPress: () => void;
   selected?: boolean;
   first?: boolean;
-  /** 'airy': the phone chat home (no dividers, large avatar, unread chats raised on a card). */
+  /** 'airy': the phone chat home (flat messenger rows, a divider from the text column on). */
   variant?: 'list' | 'airy';
 }) {
   const airy = variant === 'airy';
@@ -96,24 +96,24 @@ export function ConversationRow({
       onPress={onPress}
       style={({ pressed }) =>
         airy
-          ? [styles.row, styles.airyRow, unread && styles.airyUnread, (pressed || selected) && styles.rowPressed]
+          ? [styles.row, styles.airyRow, (pressed || selected) && styles.rowPressed]
           : [styles.row, !first && styles.divider, (pressed || selected) && styles.rowPressed]
       }
       testID={`conversation-${conversation.uuid}`}
     >
-      <ConversationAvatar conversation={conversation} size={airy ? 58 : 48} />
-      <View style={styles.rowText}>
+      <ConversationAvatar conversation={conversation} size={airy ? 52 : 48} />
+      <View style={[styles.rowText, airy && styles.airyText]}>
         <View style={styles.rowLine}>
           {TypeIcon ? <TypeIcon size={14} color={c.muted} /> : null}
           <Text weight={unread || airy ? 'semibold' : 'medium'} numberOfLines={1} style={[styles.flex, airy && styles.airyTitle]}>
             {conversation.title}
           </Text>
-          <Text variant={airy ? 'small' : 'caption'} weight={airy && unread ? 'semibold' : undefined} tone={unread ? 'primary' : 'muted'}>
+          <Text variant="caption" weight={unread ? 'semibold' : undefined} tone={unread ? 'primary' : 'muted'}>
             {inboxTime(conversation.last_message_at, i18n.language, t)}
           </Text>
         </View>
         <View style={styles.rowLine}>
-          <Text variant={airy ? 'body' : 'small'} numberOfLines={1} style={styles.flex} tone={unread ? 'default' : 'muted'}>
+          <Text variant="small" numberOfLines={1} style={styles.flex} tone={unread ? 'default' : 'muted'}>
             {preview}
           </Text>
           {conversation.pinned ? <Pin size={14} color={c.muted} accessibilityLabel={t('chat.pinned')} /> : null}
@@ -473,9 +473,9 @@ const styles = themedStyles(() => StyleSheet.create({
     minHeight: tokens.layout.touchTarget + 28,
   },
   rowPressed: { backgroundColor: c.primarySoft },
-  airyRow: { borderRadius: 28, paddingVertical: tokens.space.md - 2, gap: tokens.space.md },
-  airyUnread: { backgroundColor: c.surface, boxShadow: tokens.shadow.card },
-  airyTitle: { fontSize: tokens.fontSize.lg - 1, lineHeight: 24 },
+  airyRow: { paddingVertical: 0, gap: tokens.space.sm + 6, minHeight: 76 },
+  airyText: { alignSelf: 'stretch', justifyContent: 'center', paddingVertical: tokens.space.sm + 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border },
+  airyTitle: { fontSize: tokens.fontSize.md + 1, lineHeight: 22 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
   rowText: { flex: 1, minWidth: 0, gap: tokens.space.xs },
   rowLine: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs + 2 },

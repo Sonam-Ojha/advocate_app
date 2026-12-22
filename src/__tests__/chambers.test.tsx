@@ -277,7 +277,6 @@ function dashboard(practiceName: string, chambers: ChambersWidgetData = { invita
       clients: ready({ total: 0, with_portal: 0, recent: [] }),
       documents: ready({ total: 0, this_week: 0, shared: 0, recent: [] }),
       chambers: ready(chambers),
-      fees: empty,
       court_tracker: { ...empty, module: 'court_tracker' },
       legal_ai: { ...empty, module: 'legal_ai' },
       notifications: ready({ unread_count: 0, items: [] }),

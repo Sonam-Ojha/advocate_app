@@ -8,7 +8,7 @@ import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Button, Card, EmptyState, SegmentedControl } from '@/components/ui';
 import { formatDateTime } from '@/features/dashboard/format';
-import { StatGrid } from '@/features/finance/components';
+import { StatGrid } from '@/features/network/pieces';
 import { ChoiceChips, LinkRow, Pager, practiceStyles as s } from '@/features/practice/components';
 import { usePage } from '@/features/practice/hooks';
 import { tokens } from '@/theme/tokens';

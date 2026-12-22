@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Card, EmptyState, TextField } from '@/components/ui';
-import { ToggleRow } from '@/features/finance/components';
+import { ToggleRow } from '@/components/ui/ToggleRow';
 import { ChoiceChips, Pager, practiceStyles as s } from '@/features/practice/components';
 import { useDebouncedValue, usePage } from '@/features/practice/hooks';
 import { CASE_CATEGORIES, type CaseCategory } from '@/features/practice/types';

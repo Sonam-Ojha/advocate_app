@@ -6,7 +6,7 @@
  */
 import type { AuthUser } from './types';
 
-export const FEATURE_KEYS = ['ai_assistant', 'billing', 'network', 'court_tracker', 'messaging', 'community'] as const;
+export const FEATURE_KEYS = ['ai_assistant', 'network', 'court_tracker', 'messaging', 'community'] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 export type FeatureReason = 'disabled' | 'restricted' | 'verification_required';
 

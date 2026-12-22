@@ -10,10 +10,7 @@ import {
   CalendarClock,
   CreditCard,
   FileText,
-  IndianRupee,
   LogOut,
-  Newspaper,
-  Receipt,
   UserRound,
   UsersRound,
   X,
@@ -29,9 +26,7 @@ import { Avatar, Button } from '@/components/ui';
 import { useAuth } from '@/features/auth/context';
 import { accountRoutes } from '@/features/account/routes';
 import { billingRoutes } from '@/features/billing/routes';
-import { chatRoutes } from '@/features/chat/routes';
 import { documentRoutes } from '@/features/documents/routes';
-import { financeRoutes } from '@/features/finance/routes';
 import { hearingRoutes } from '@/features/hearings/routes';
 import { networkRoutes } from '@/features/network/routes';
 import { ChoiceChips } from '@/features/practice/components';
@@ -104,22 +99,18 @@ interface DrawerLink {
 }
 
 function linksFor(role: AppRole, t: (key: string) => string): DrawerLink[] {
-  const chat = chatRoutes(role);
   const profile: DrawerLink = { key: 'profile', label: t('account.profileTitle'), icon: UserRound, href: accountRoutes(role).profile };
   if (role === 'client') {
     return [
       profile,
       { key: 'documents', label: t('nav.documents'), icon: FileText, href: documentRoutes.myDocuments },
-      { key: 'fees', label: t('nav.fees'), icon: Receipt, href: financeRoutes.myFees },
     ];
   }
   return [
     profile,
     { key: 'hearings', label: t('nav.hearings'), icon: CalendarClock, href: hearingRoutes.home() },
     { key: 'documents', label: t('nav.documents'), icon: FileText, href: documentRoutes.documents },
-    { key: 'community', label: t('nav.community'), icon: Newspaper, href: chat.home('community') },
     { key: 'network', label: t('network.settings.title'), icon: UsersRound, href: networkRoutes.home },
-    { key: 'finance', label: t('finance.settings.accountTitle'), icon: IndianRupee, href: financeRoutes.home },
     { key: 'subscription', label: t('billing.settings.title'), icon: CreditCard, href: billingRoutes.home },
   ];
 }

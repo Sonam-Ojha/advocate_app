@@ -1,4 +1,4 @@
-import { Briefcase, CalendarClock, FileText, LayoutDashboard, Menu, MessagesSquare, Receipt, Users, type LucideIcon } from 'lucide-react-native';
+import { Briefcase, CalendarClock, FileText, LayoutDashboard, Menu, MessagesSquare, Users, type LucideIcon } from 'lucide-react-native';
 
 import type { Role } from '@/features/auth/types';
 
@@ -49,13 +49,11 @@ export const advocateNavigation: RoleNavigation = {
 export const clientNavigation: RoleNavigation = {
   role: 'client',
   titleKey: 'portal.client',
-  // Phase 14 (D7): Dashboard, Cases, Chat, Fees, More; Documents stays a route (More, dashboard, cases).
+  // Phase 14 (D7): Dashboard, Cases, Chat, More; Documents stays a route (More, dashboard, cases).
   tabs: [
     { name: 'index', labelKey: 'nav.dashboard', icon: LayoutDashboard },
     { name: 'cases', labelKey: 'nav.cases', icon: Briefcase, stack: true },
     { name: 'chat', labelKey: 'nav.chat', icon: MessagesSquare, stack: true },
-    // Phase 13: the client's invoices and receipts (read-only).
-    { name: 'fees', labelKey: 'nav.fees', icon: Receipt, stack: true },
     { name: 'settings', labelKey: 'nav.more', icon: Menu, stack: true },
     { name: 'documents', labelKey: 'nav.documents', icon: FileText, stack: true, hidden: true },
   ],

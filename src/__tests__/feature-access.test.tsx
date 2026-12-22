@@ -79,8 +79,9 @@ describe('feature availability from auth/me (Phase 16)', () => {
     expect(screen.queryByTestId('more-legal-ai')).toBeNull();
     expect(within(network).getByText(/not available for your account/)).toBeTruthy();
     expect(within(network).queryByTestId('legal-ai-unavailable-verify')).toBeNull();
+    // Groups and Community open from the Chat tabs only.
     expect(screen.queryByTestId('more-community')).toBeNull();
-    expect(screen.getByTestId('more-groups')).toBeTruthy();
+    expect(screen.queryByTestId('more-groups')).toBeNull();
     // Phase 16 rows of More.
     for (const key of ['support', 'verification', 'delete-account']) expect(screen.getByTestId(`account-link-${key}`)).toBeTruthy();
   });
