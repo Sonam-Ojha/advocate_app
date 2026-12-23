@@ -15,7 +15,7 @@ import { fontFamilyFor } from '@/theme/fonts';
 import { tokens } from '@/theme/tokens';
 
 import { AI_SUGGESTIONS, AiAvailabilityNotice, AiAvatar, AiDisclaimer, ChatPill, ConsentCard, MessageBubble, PendingTurn, aiDayKey, aiDayLabel, needsConsent, questionText } from '../components';
-import { actionLabel, aiRequestError, defaultAiLanguage } from '../format';
+import { actionLabel, aiRequestError, DEFAULT_AI_LANGUAGE } from '../format';
 import { AiLimitationsNotice } from '../grounding';
 import { useAiConversation, useAiStatus, useDeleteAiConversation, useSendAiMessage, useUpdateAiConversation, type SendInput } from '../queries';
 import { aiRoutes } from '../routes';
@@ -62,7 +62,7 @@ export function AiConversationScreen({ mode }: { mode: 'new' | 'existing' }) {
     caseParam: mode === 'new' ? (params.case ?? '') : '',
     documentParam: mode === 'new' ? (params.document ?? '') : '',
     modeParam: mode === 'new' ? (params.mode ?? '') : '',
-    language: defaultAiLanguage(i18n.language),
+    language: DEFAULT_AI_LANGUAGE,
   });
   // A suggested question from the AI home waits in the composer.
   const [draft, setDraft] = useState(mode === 'new' ? (params.prompt ?? '') : '');
@@ -439,6 +439,7 @@ function ConversationOptions({ conversation, open, onClose }: { conversation: Ai
               if (language !== conversation.language) update.mutate({ language });
             }}
             options={[
+              { value: 'auto', label: t('ai.languages.auto') },
               { value: 'en', label: t('ai.languages.en') },
               { value: 'hi', label: t('ai.languages.hi') },
             ]}

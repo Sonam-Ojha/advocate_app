@@ -16,7 +16,7 @@ import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
 
 import { AiAvailabilityNotice, AiAvatar, AiDisclaimer, ConsentCard, UsageMeter } from '../components';
-import { defaultAiLanguage } from '../format';
+import { uiAiLanguage } from '../format';
 import { useAiConversations, useAiStatus } from '../queries';
 import { aiRoutes } from '../routes';
 import type { AiConversation, AiConversationKind } from '../types';
@@ -64,7 +64,7 @@ export function AiHistoryScreen() {
     setKind('');
   };
   const wide = layout.columns > 1;
-  const appLanguage = defaultAiLanguage(i18n.language);
+  const appLanguage = uiAiLanguage(i18n.language);
 
   const newChat: ReactNode = (
     <Pressable
@@ -155,7 +155,8 @@ export function AiHistoryScreen() {
                       <Text variant="caption" weight="medium" tone="primary" testID={`ai-conversation-kind-${conversation.uuid}`}>
                         {t(`ai.kinds.${itemKind}`)}
                       </Text>
-                      {conversation.language !== appLanguage ? <Badge tone="neutral" label={t(`ai.languages.${conversation.language}`)} /> : null}
+                      {/* Only a language fixed to other than the app's is worth a badge. */}
+                      {conversation.language !== 'auto' && conversation.language !== appLanguage ? <Badge tone="neutral" label={t(`ai.languages.${conversation.language}`)} /> : null}
                       <Text variant="caption">
                         {[
                           t('ai.home.messages', { count: conversation.message_count }),

@@ -12,7 +12,7 @@ import NewAiConversation from '@/app/advocate/ai/new';
 import SettingsLayout from '@/app/advocate/settings/_layout';
 import SettingsIndex from '@/app/advocate/settings/index';
 import { richBlocks } from '@/features/ai/components';
-import { aiRequestError, defaultAiLanguage, messageErrorText } from '@/features/ai/format';
+import { aiRequestError, DEFAULT_AI_LANGUAGE, messageErrorText, uiAiLanguage } from '@/features/ai/format';
 import type { AiConversation, AiMessage, AiStatus } from '@/features/ai/types';
 import type { AuthUser } from '@/features/auth/types';
 import { ApiError } from '@/lib/api/client';
@@ -465,7 +465,8 @@ describe('Legal AI conversation', () => {
 
     expect(await screen.findByText('Hi, Asha')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('ai-attach'));
-    expect(screen.getByRole('radio', { name: 'English' })).toBeSelected();
+    // Auto by default (the answer follows the language of the question); a language can be fixed.
+    expect(screen.getByRole('radio', { name: 'Auto' })).toBeSelected();
     await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'जमानत क्या है?');
     await fireEvent.press(screen.getByTestId('ai-send'));
@@ -495,6 +496,9 @@ describe('Legal AI conversation', () => {
     await waitFor(() => expect(calls(mock, 'PATCH', '/ai/conversations/c-1')).toHaveLength(1));
     expect(lastBody(mock, 'PATCH', '/ai/conversations/c-1')).toEqual({ language: 'hi' });
     await waitFor(() => expect(screen.getByRole('radio', { name: 'हिन्दी' })).toBeSelected());
+    await fireEvent.press(screen.getByRole('radio', { name: 'Auto' }));
+    await waitFor(() => expect(lastBody(mock, 'PATCH', '/ai/conversations/c-1')).toEqual({ language: 'auto' }));
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Auto' })).toBeSelected());
 
     await fireEvent.press(screen.getByTestId('ai-options-toggle'));
     await fireEvent.changeText(screen.getByTestId('ai-title-input'), 'Money suit limitation');
@@ -521,11 +525,12 @@ describe('Legal AI conversation', () => {
 // ── Helpers ──────────────────────────────────────────────────────────────
 
 describe('Legal AI helpers', () => {
-  it('picks the conversation language from the app language', () => {
-    expect(defaultAiLanguage('hi')).toBe('hi');
-    expect(defaultAiLanguage('hi-IN')).toBe('hi');
-    expect(defaultAiLanguage('en')).toBe('en');
-    expect(defaultAiLanguage(undefined)).toBe('en');
+  it('starts conversations on Auto and reads the app language as an answer language', () => {
+    expect(DEFAULT_AI_LANGUAGE).toBe('auto');
+    expect(uiAiLanguage('hi')).toBe('hi');
+    expect(uiAiLanguage('hi-IN')).toBe('hi');
+    expect(uiAiLanguage('en')).toBe('en');
+    expect(uiAiLanguage(undefined)).toBe('en');
   });
 
   it('translates every provider error code and falls back for unknown ones', () => {

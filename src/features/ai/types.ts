@@ -4,7 +4,8 @@
  * keep in sync. The Super Admin console is web-only: the app has no admin types.
  */
 
-export const AI_LANGUAGES = ['en', 'hi'] as const;
+/** `auto` answers in the language of each question; `en` and `hi` fix the language. */
+export const AI_LANGUAGES = ['auto', 'en', 'hi'] as const;
 export type AiLanguage = (typeof AI_LANGUAGES)[number];
 
 /** Why the assistant cannot answer right now (`null` when it can). */

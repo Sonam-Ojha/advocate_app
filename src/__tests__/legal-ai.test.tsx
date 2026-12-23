@@ -531,7 +531,7 @@ describe('new conversation kinds', () => {
     await fireEvent.press(screen.getByTestId('ai-action-case_summary'));
 
     await waitFor(() => expect(screen).toHavePathname('/advocate/ai/c-new'));
-    expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ action: 'case_summary', language: 'en', kind: 'case', case: 'case-1' });
+    expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ action: 'case_summary', language: 'auto', kind: 'case', case: 'case-1' });
     expect(within(await screen.findByTestId('ai-message-q-1')).getByText('Summarise the case')).toBeTruthy();
     expect(screen.getByTestId('ai-kind')).toHaveTextContent('About a case');
     expect(screen.getByTestId('ai-limitations')).toBeTruthy();
@@ -569,7 +569,7 @@ describe('new conversation kinds', () => {
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'Who is the complainant?');
     await fireEvent.press(screen.getByTestId('ai-send'));
     await waitFor(() => expect(screen).toHavePathname('/advocate/ai/c-doc'));
-    expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ content: 'Who is the complainant?', language: 'en', kind: 'document', document: 'doc-1' });
+    expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ content: 'Who is the complainant?', language: 'auto', kind: 'document', document: 'doc-1' });
     expect(within(await screen.findByTestId('ai-context-document')).getByText('FIR copy')).toBeTruthy();
   });
 
@@ -600,7 +600,7 @@ describe('new conversation kinds', () => {
     await fireEvent.press(screen.getByTestId('ai-law-submit'));
 
     await waitFor(() => expect(screen).toHavePathname('/advocate/ai/c-law'));
-    expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ action: 'explain_law', params: { act: 'BNS', section: '103' }, language: 'en' });
+    expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ action: 'explain_law', params: { act: 'BNS', section: '103' }, language: 'auto' });
     expect(within(await screen.findByTestId('ai-message-q-1')).getByText('Explain section 103 of BNS')).toBeTruthy();
   });
 

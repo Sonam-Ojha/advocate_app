@@ -6,8 +6,11 @@ import { ApiError } from '@/lib/api/client';
 
 import { AI_ERROR_CODES, type AiAction, type AiActionParams, type AiErrorCode, type AiLanguage, type AiLimitKind, type AiUsageWindow } from './types';
 
-/** New conversations answer in the app language (Hindi → `hi`, everything else → `en`). */
-export function defaultAiLanguage(language: string | undefined): AiLanguage {
+/** New conversations answer in the language of each question (Hindi question → Hindi answer). Same as the web copy. */
+export const DEFAULT_AI_LANGUAGE: AiLanguage = 'auto';
+
+/** The app language as an answer language (Hindi → `hi`, everything else → `en`). */
+export function uiAiLanguage(language: string | undefined): AiLanguage {
   return (language ?? 'en').split('-')[0] === 'hi' ? 'hi' : 'en';
 }
 

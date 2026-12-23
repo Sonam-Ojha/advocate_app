@@ -1771,6 +1771,7 @@
       "extra_other": "Includes {{count}} extra requests from the platform team"
     },
     "languages": {
+      "auto": "Auto",
       "en": "English",
       "hi": "हिन्दी"
     },

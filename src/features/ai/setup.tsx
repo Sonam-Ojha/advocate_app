@@ -297,6 +297,7 @@ export function SetupSheet({ setup, status, open, onClose }: { setup: NewConvers
             value={setup.language}
             onChange={setup.setLanguage}
             options={[
+              { value: 'auto', label: t('ai.languages.auto') },
               { value: 'en', label: t('ai.languages.en') },
               { value: 'hi', label: t('ai.languages.hi') },
             ]}
