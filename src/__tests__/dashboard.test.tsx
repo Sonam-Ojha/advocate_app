@@ -87,7 +87,6 @@ function advocateDashboard(
         recent: [{ uuid: 'doc-1', title: 'Vakalatnama signed', category: 'vakalatnama', extension: 'pdf', case: { uuid: 'case-1', title: 'Sharma v. State of UP' }, created_at: '2026-12-08T09:00:00+00:00' }],
       }),
       chambers: ready({ invitations: [], memberships: [], current: null }),
-      court_tracker: unavailable('court_tracker'),
       legal_ai: ready({
         available: true,
         reason: null,
@@ -197,9 +196,10 @@ function routes(user: AuthUser) {
     'advocate/index': AdvocateHome,
     'advocate/settings/_layout': SectionStack,
     'advocate/settings/index': () => <Text>advocate-settings</Text>,
-    'advocate/settings/ai/index': () => <Text>ai-home-stub</Text>,
-    'advocate/settings/ai/new': () => <Text>ai-new-stub</Text>,
-    'advocate/settings/ai/[uuid]': () => <Text>ai-conversation-stub</Text>,
+    'advocate/ai/_layout': SectionStack,
+    'advocate/ai/index': () => <Text>ai-home-stub</Text>,
+    'advocate/ai/new': () => <Text>ai-new-stub</Text>,
+    'advocate/ai/[uuid]': () => <Text>ai-conversation-stub</Text>,
     'advocate/cases/_layout': SectionStack,
     'advocate/cases/index': () => <Text>cases-stub</Text>,
     'advocate/cases/new': () => <Text>new-case-stub</Text>,
@@ -235,17 +235,10 @@ describe('advocate dashboard', () => {
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
 
     expect(await screen.findByText('Welcome, Asha Verma')).toBeTruthy();
-    expect(screen.getByText(/Verma Chambers/)).toBeTruthy();
-    expect(screen.getByTestId('verification-badge')).toHaveTextContent('Under review');
+    // The practice name and the verification badge are no longer on the greeting (owner request 2026-12-22).
+    expect(screen.queryByText(/Verma Chambers/)).toBeNull();
+    expect(screen.queryByTestId('verification-badge')).toBeNull();
     expect(screen.queryByTestId('widget-account-setup')).toBeNull();
-  });
-
-  it('shows modules that are not built yet as honest notices without figures', async () => {
-    mockApi({ 'GET /dashboard/advocate': ok(advocateDashboard()) });
-    await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
-    await screen.findByText('Welcome, Asha Verma');
-
-    expect(screen.queryByTestId('widget-court_tracker')).toBeNull();
   });
 
   it('shows real case, hearing and client figures from the API', async () => {
@@ -266,8 +259,8 @@ describe('advocate dashboard', () => {
     expect(within(hearings).getByText(/10:30 am · In 2 days/)).toBeTruthy();
     expect(within(hearings).getByText(/Court 4 · Arguments/)).toBeTruthy();
 
-    // Clients, tasks, today's hearings, documents, money and the court tracker are not on the home screen (owner request 2026-12-16).
-    for (const id of ['widget-clients', 'widget-tasks', 'widget-today_hearings', 'widget-court_tracker', 'widget-income_summary', 'widget-expense_summary', 'widget-chambers']) {
+    // Clients, tasks, today's hearings, documents and money are not on the home screen (owner request 2026-12-16).
+    for (const id of ['widget-clients', 'widget-tasks', 'widget-today_hearings', 'widget-income_summary', 'widget-expense_summary', 'widget-chambers']) {
       expect(screen.queryByTestId(id)).toBeNull();
     }
   });
@@ -378,7 +371,7 @@ describe('advocate dashboard', () => {
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
     await screen.findByText('Welcome, Asha Verma');
     await fireEvent.press(screen.getByTestId('action-ask_legal_ai'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/new'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/new'));
   });
 
   it('keeps Ask Legal AI disabled when the assistant is not available to the account', async () => {

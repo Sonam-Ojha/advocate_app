@@ -12,7 +12,6 @@ export type AdvocateWidgetKey =
   | 'active_cases'
   | 'pending_tasks'
   | 'recent_clients'
-  | 'court_tracker'
   | 'recent_documents'
   | 'unread_messages'
   | 'notifications'

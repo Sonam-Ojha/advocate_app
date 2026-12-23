@@ -1,10 +1,10 @@
 import { History, RefreshCw, RotateCcw, Save, ScanText, Share2, Upload } from 'lucide-react-native';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Badge, Button, Card, EmptyState, Notice, TextField } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Notice, TextField, Switch } from '@/components/ui';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import { formatDateTime } from '@/features/dashboard/format';
 import { ConfirmAction, DetailRows, Pager, QueryState, Section, practiceStyles as s } from '@/features/practice/components';
@@ -190,7 +190,6 @@ export function SharingPanel({ detail, readOnly }: { detail: DocumentDetail; rea
                 disabled={readOnly || Boolean(blocked)}
                 onValueChange={(on) => setSelected((list) => (on ? [...list, client.uuid] : list.filter((uuid) => uuid !== client.uuid)))}
                 accessibilityLabel={client.name}
-                trackColor={{ true: tokens.color.primary, false: tokens.color.border }}
                 testID={`share-${client.uuid}`}
               />
             </View>

@@ -5,10 +5,8 @@ import {
   CalendarCheck,
   CalendarClock,
   FileText,
-  Landmark,
   ListChecks,
   MessagesSquare,
-  ShieldCheck,
   SlidersHorizontal,
   Sparkles,
   Users,
@@ -19,7 +17,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
-import { Badge, BottomSheet, Button, ScreenHeader, SkeletonDashboard, type Tone } from '@/components/ui';
+import { BottomSheet, Button, ScreenHeader, SkeletonDashboard } from '@/components/ui';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 
 import { PracticeLostNotice, PracticeSwitcher } from '@/features/chambers/components';
@@ -39,12 +37,13 @@ import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
 
 import { ADVOCATE_WIDGETS, fixedLayout, splitColumns } from './customize';
+import { DashboardHero } from './DashboardHero';
 import { formatToday } from './format';
 import { StatTiles } from './StatTiles';
 import { LockedWidget } from './NewWidgets';
 import { AdvocateCases, AdvocateHearings, ViewAll } from './PracticeWidgets';
 import { useAdvocateDashboard } from './queries';
-import type { AdvocateDashboardData, QuickAction, QuickActionKey } from './types';
+import type { QuickAction, QuickActionKey } from './types';
 import { DashboardError, ModuleWidgetCard, QuickActions, WidgetColumns } from './widgets';
 
 /** Quick actions that open a form the user may not use in the selected practice (Phase 08). */
@@ -56,12 +55,6 @@ const ACTION_PERMISSION: Partial<Record<QuickActionKey, ChamberPermission>> = {
   upload_document: 'documents.upload',
 };
 
-const VERIFICATION_TONE: Record<AdvocateDashboardData['verification_status'], Tone> = {
-  unverified: 'neutral',
-  pending: 'warning',
-  verified: 'success',
-};
-
 /** Icons for the locked state of each widget key. */
 const WIDGET_ICONS: Record<string, LucideIcon> = {
   today_hearings: CalendarCheck,
@@ -69,7 +62,6 @@ const WIDGET_ICONS: Record<string, LucideIcon> = {
   active_cases: Briefcase,
   pending_tasks: ListChecks,
   recent_clients: Users,
-  court_tracker: Landmark,
   recent_documents: FileText,
   unread_messages: MessagesSquare,
   ai_shortcuts: Sparkles,
@@ -108,7 +100,8 @@ export function AdvocateDashboardScreen() {
   const prefs = preferences.data;
 
 
-  const subtitle = [formatToday(i18n.language), data?.practice ? t('dashboard.practiceLabel', { name: data.practice.name }) : null].filter(Boolean).join(' · ');
+  // Today's date only: the practice name was removed from the greeting (owner request 2026-12-22).
+  const subtitle = formatToday(i18n.language);
 
   /** The saved selection and order with the server's availability, else the dashboard's own list. */
   const quickActions: QuickAction[] = prefs
@@ -141,14 +134,11 @@ export function AdvocateDashboardScreen() {
 
   return (
     <Screen testID="advocate-dashboard" refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
-      <View style={styles.titleRow}>
-        <View style={[styles.flex, wide && styles.flexWide]}>
-          <ScreenHeader title={data ? t('dashboard.welcome', { name: data.user.name }) : t('dashboard.advocateTitle')} description={subtitle} />
-        </View>
-      </View>
       {data ? (
-        <Badge tone={VERIFICATION_TONE[data.verification_status]} icon={ShieldCheck} label={t(`account.verificationStatus.${data.verification_status}`)} testID="verification-badge" />
-      ) : null}
+        <DashboardHero data={data} subtitle={subtitle} />
+      ) : (
+        <ScreenHeader title={t('dashboard.advocateTitle')} description={subtitle} />
+      )}
 
       <PracticeLostNotice />
       <PracticeSwitcher />
@@ -176,6 +166,8 @@ export function AdvocateDashboardScreen() {
       ) : null}
 
       {data ? <WidgetColumns wide={wide} single={cards} left={columns.left} right={columns.right} /> : null}
+      {/* Room under the last card so the floating Legal AI button never covers it. */}
+      <View style={styles.fabSpace} />
 
       <BottomSheet visible={notePicker} onClose={() => setNotePicker(false)} title={t('dashboard.notePicker.title')} description={t('dashboard.notePicker.description')} testID="note-picker">
         {recentCases.map((item) => (
@@ -223,9 +215,7 @@ function importantActions(actions: QuickAction[]): QuickAction[] {
 
 const styles = themedStyles(() =>
   StyleSheet.create({
-    titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: tokens.space.sm },
-    flex: { minWidth: 0, flexBasis: '100%', flexGrow: 1, flexShrink: 1 },
-    flexWide: { flexBasis: 0 },
+    fabSpace: { height: 64 },
     pickRow: {
       gap: tokens.space.xxs,
       minHeight: tokens.layout.touchTarget,

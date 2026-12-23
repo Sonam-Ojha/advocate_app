@@ -1,4 +1,4 @@
-/** An advocate's community profile (Phase 14): headline, counts, follow / unfollow. */
+/** An advocate's community profile (Phase 14): name, counts, follow / unfollow. */
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { BadgeCheck, UserCheck, UserPlus } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -40,7 +40,6 @@ export function AdvocateProfileScreen() {
                 <Text variant="title">{data.name}</Text>
                 {data.verified ? <BadgeCheck size={20} color={c.primary} accessibilityLabel={t('community.verified')} /> : null}
               </View>
-              {data.headline || data.city ? <Text variant="small">{[data.headline, data.city].filter(Boolean).join(' · ')}</Text> : null}
               <View style={styles.stats}>
                 {(['posts', 'followers', 'following'] as const).map((key) => (
                   <View key={key} style={styles.stat}>

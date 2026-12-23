@@ -12,7 +12,6 @@ export type DashboardModule =
   | 'clients'
   | 'documents'
   | 'tasks'
-  | 'court_tracker'
   | 'legal_ai'
   | 'messaging';
 
@@ -23,9 +22,6 @@ export type DashboardModule =
 export type Widget<T> =
   | { status: 'ready'; module: null; data: T }
   | { status: 'unavailable'; module: DashboardModule; data: null };
-
-/** Widgets whose modules arrive in later phases; their data shape is defined then. */
-export type ModuleWidget = Widget<Record<string, unknown>>;
 
 export interface NotificationItem {
   id: string;
@@ -226,7 +222,6 @@ export interface AdvocateDashboardData {
     clients: Widget<ClientsWidgetData>;
     documents: Widget<DocumentsWidgetData>;
     chambers: Widget<ChambersWidgetData>;
-    court_tracker: ModuleWidget;
     legal_ai: Widget<LegalAiWidgetData>;
     notifications: Widget<NotificationsData>;
     account_setup: Widget<AccountSetupData>;

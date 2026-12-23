@@ -71,6 +71,8 @@ function RoleTabsNavigator({ navigation, userUuid }: { navigation: RoleNavigatio
   return (
     <View style={styles.root}>
     <Tabs
+      // Back from a screen of no tab (Notifications) returns to the tab it was opened from, not to the Dashboard.
+      backBehavior="history"
       screenOptions={{
         tabBarPosition: sidebar ? 'left' : 'bottom',
         tabBarVariant: sidebar ? 'material' : 'uikit',
@@ -123,6 +125,7 @@ function RoleTabsNavigator({ navigation, userUuid }: { navigation: RoleNavigatio
             ),
         headerTitleAlign: 'left',
         // Phase 15 (D9): menu (drawer) on the left, brand + title, then the screen's action, search and the bell.
+        // Only the Dashboard (the one tab without its own stack) shows this header, so the menu button is Dashboard-only.
         headerLeft: () => <MenuButton />,
         headerTitle: ({ children }) => <BrandTitle title={children} />,
         headerRight: () => <HeaderActions />,

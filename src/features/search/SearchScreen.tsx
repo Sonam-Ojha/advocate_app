@@ -19,8 +19,6 @@ import {
   Newspaper,
   NotebookPen,
   Search as SearchIcon,
-  Send,
-  UserRound,
   Users,
   UsersRound,
   X,
@@ -54,8 +52,6 @@ const ICONS: Record<SearchType, LucideIcon> = {
   tasks: ListChecks,
   documents: FileText,
   notes: NotebookPen,
-  advocates: UserRound,
-  referrals: Send,
   chats: MessagesSquare,
   groups: UsersRound,
   posts: Newspaper,
@@ -173,6 +169,8 @@ export function SearchScreen() {
       </View>
       <ChoiceChips<Category>
         label={t('search.category')}
+        hideLabel
+        scrollable
         value={category}
         onChange={setCategory}
         options={[{ value: 'all', label: t('search.types.all') }, ...types.map((type) => ({ value: type as Category, label: t(`search.types.${type}`) }))]}
@@ -183,38 +181,46 @@ export function SearchScreen() {
 
   let body: ReactNode;
   if (input.trim().length === 0) {
-    body = (
-      <Card padding="none" style={styles.card} testID="recent-searches">
-        <View style={styles.sectionHead}>
-          <Text variant="label" weight="semibold" accessibilityRole="header">
-            {t('search.recent.title')}
-          </Text>
-          {recent.items.length > 0 ? <Button title={t('search.recent.clear')} variant="ghost" size="sm" onPress={recent.clear} testID="recent-clear" /> : null}
-        </View>
-        {recent.items.length === 0 ? (
-          <Text variant="small" style={styles.pad}>
+    // Nothing typed: the recent searches (kept only on this device), or a quiet hint when there are none.
+    body =
+      recent.items.length === 0 ? (
+        <View style={styles.hint} testID="recent-searches">
+          <IconTile icon={Clock} size="lg" />
+          <Text variant="small" style={styles.hintText}>
             {t('search.recent.empty')}
           </Text>
-        ) : (
-          recent.items.map((item) => (
-            <View key={item} style={styles.recentRow}>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('search.recent.run', { query: item })} onPress={() => setInput(item)} style={styles.recentMain} testID={`recent-${item}`}>
-                <Clock size={tokens.iconSize.sm + 2} color={tokens.color.muted} />
-                <Text style={styles.flex} numberOfLines={1}>
-                  {item}
-                </Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel={t('search.recent.remove', { query: item })} onPress={() => recent.remove(item)} hitSlop={6} style={styles.iconButton}>
-                <X size={tokens.iconSize.sm} color={tokens.color.muted} />
-              </Pressable>
-            </View>
-          ))
-        )}
-        <Text variant="caption" style={styles.pad}>
-          {t('search.recent.privacy')}
-        </Text>
-      </Card>
-    );
+        </View>
+      ) : (
+        <View style={styles.recent} testID="recent-searches">
+          <View style={styles.recentHead}>
+            <Text variant="caption" weight="semibold" style={styles.recentTitle} accessibilityRole="header">
+              {t('search.recent.title')}
+            </Text>
+            <Button title={t('search.recent.clear')} variant="ghost" size="sm" onPress={recent.clear} testID="recent-clear" />
+          </View>
+          <Card padding="none" style={styles.card}>
+            {recent.items.map((item, index) => (
+              <View key={item} style={[styles.recentRow, index > 0 && styles.divider]}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('search.recent.run', { query: item })}
+                  onPress={() => setInput(item)}
+                  style={({ pressed }) => [styles.recentMain, pressed && styles.pressed]}
+                  testID={`recent-${item}`}
+                >
+                  <Clock size={tokens.iconSize.sm + 2} color={tokens.color.muted} />
+                  <Text style={styles.flex} numberOfLines={1}>
+                    {item}
+                  </Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={t('search.recent.remove', { query: item })} onPress={() => recent.remove(item)} hitSlop={6} style={styles.iconButton}>
+                  <X size={tokens.iconSize.sm} color={tokens.color.muted} />
+                </Pressable>
+              </View>
+            ))}
+          </Card>
+        </View>
+      );
   } else if (!ready) {
     body = <EmptyState icon={SearchIcon} title={t('search.tooShort.title')} description={t('search.tooShort.body', { count: MIN_QUERY })} />;
   } else if (category === 'all') {
@@ -310,11 +316,17 @@ export function SearchScreen() {
 const styles = themedStyles(() =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: tokens.color.background },
-    scroll: { padding: tokens.space.md, alignItems: 'center' },
+    scroll: { padding: tokens.space.md },
     listContent: { padding: tokens.space.md, gap: tokens.space.xs },
     column: { width: '100%', alignSelf: 'center', gap: tokens.space.md },
-    header: { gap: tokens.space.sm + 4 },
-    searchRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs },
+    header: { gap: tokens.space.sm + 4, minWidth: 0 },
+    searchRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs, minWidth: 0 },
+    hint: { alignItems: 'center', gap: tokens.space.sm + 4, paddingTop: tokens.space.xxl, paddingHorizontal: tokens.space.lg },
+    hintText: { textAlign: 'center' },
+    recent: { gap: tokens.space.xs },
+    recentHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: tokens.space.xs },
+    recentTitle: { textTransform: 'uppercase', letterSpacing: 0.6 },
+    divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tokens.color.border },
     flex: { flex: 1, minWidth: 0 },
     iconButton: { minWidth: tokens.layout.touchTarget, minHeight: tokens.layout.touchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.pill },
     groups: { gap: tokens.space.md },
@@ -335,6 +347,6 @@ const styles = themedStyles(() =>
     mark: { backgroundColor: tokens.color.primarySoft, color: tokens.color.primary },
     showAll: { alignSelf: 'flex-start', marginHorizontal: tokens.space.sm, marginBottom: tokens.space.sm },
     recentRow: { flexDirection: 'row', alignItems: 'center', paddingLeft: tokens.space.md },
-    recentMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 2, minHeight: tokens.layout.touchTarget },
+    recentMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4, minHeight: tokens.layout.touchTarget + 4, borderRadius: tokens.radius.control },
   }),
 );

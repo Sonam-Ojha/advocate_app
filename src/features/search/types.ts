@@ -9,14 +9,12 @@ export type SearchType =
   | 'tasks'
   | 'documents'
   | 'notes'
-  | 'advocates'
-  | 'referrals'
   | 'chats'
   | 'groups'
   | 'posts'
   | 'library';
 
-export const ADVOCATE_SEARCH_TYPES: SearchType[] = ['cases', 'clients', 'hearings', 'tasks', 'documents', 'notes', 'advocates', 'referrals', 'chats', 'groups', 'posts', 'library'];
+export const ADVOCATE_SEARCH_TYPES: SearchType[] = ['cases', 'clients', 'hearings', 'tasks', 'documents', 'notes', 'chats', 'groups', 'posts', 'library'];
 export const CLIENT_SEARCH_TYPES: SearchType[] = ['cases', 'hearings', 'documents', 'chats'];
 
 /** Where a result leads: `type` plus the uuids it needs (same idea as notification links). */

@@ -1,11 +1,14 @@
+import * as Clipboard from 'expo-clipboard';
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { act } from 'react';
 import { Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
-import AiConversationRoute from '@/app/advocate/settings/ai/[uuid]';
-import AiHome from '@/app/advocate/settings/ai/index';
-import NewAiConversation from '@/app/advocate/settings/ai/new';
+import AiConversationRoute from '@/app/advocate/ai/[uuid]';
+import AiHistory from '@/app/advocate/ai/history';
+import AiHome from '@/app/advocate/ai/index';
+import AiLayout from '@/app/advocate/ai/_layout';
+import NewAiConversation from '@/app/advocate/ai/new';
 import SettingsLayout from '@/app/advocate/settings/_layout';
 import SettingsIndex from '@/app/advocate/settings/index';
 import { richBlocks } from '@/features/ai/components';
@@ -177,9 +180,11 @@ function routes(user: AuthUser) {
     'advocate/documents': stub('documents'),
     'advocate/settings/_layout': SettingsLayout,
     'advocate/settings/index': SettingsIndex,
-    'advocate/settings/ai/index': AiHome,
-    'advocate/settings/ai/new': NewAiConversation,
-    'advocate/settings/ai/[uuid]': AiConversationRoute,
+    'advocate/ai/_layout': AiLayout,
+    'advocate/ai/index': AiHome,
+    'advocate/ai/history': AiHistory,
+    'advocate/ai/new': NewAiConversation,
+    'advocate/ai/[uuid]': AiConversationRoute,
   };
 }
 
@@ -198,8 +203,12 @@ describe('Legal AI home', () => {
     await open('/advocate/settings');
     expect(await screen.findByTestId('account-screen')).toBeTruthy();
     expect(screen.queryByTestId('more-legal-ai')).toBeNull();
-    await open('/advocate/settings/ai');
-    expect(await screen.findByTestId('ai-home')).toBeTruthy();
+    await open('/advocate/ai');
+    expect(await screen.findByTestId('ai-welcome')).toBeTruthy();
+    expect(screen.getByText('Hi, Asha')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('ai-history-button'));
+    expect(await screen.findByTestId('ai-history')).toBeTruthy();
+    expect(screen).toHavePathname('/advocate/ai/history');
   });
 
   it('hides the Settings entry without the ai.assistant.use permission', async () => {
@@ -217,7 +226,7 @@ describe('Legal AI home', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai');
+    await open('/advocate/ai/history');
 
     const list = await screen.findByTestId('ai-conversations');
     expect(within(list).getByText('Limitation for a money suit')).toBeTruthy();
@@ -243,7 +252,7 @@ describe('Legal AI home', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai');
+    await open('/advocate/ai/history');
     expect(await screen.findByText('Question page 1')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
     expect(await screen.findByText('Question page 2')).toBeTruthy();
@@ -262,7 +271,7 @@ describe('Legal AI home', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai');
+    await open('/advocate/ai/history');
 
     const card = within(await screen.findByTestId('ai-consent'));
     expect(card.getByText('Messages you send here are processed by: Claude.')).toBeTruthy();
@@ -286,7 +295,7 @@ describe('Legal AI home', () => {
       if (method === 'DELETE' && path === '/ai/consent') return ok(makeStatus({ external_consent_at: null }));
       return undefined;
     });
-    await open('/advocate/settings/ai');
+    await open('/advocate/ai/history');
     await fireEvent.press(within(await screen.findByTestId('ai-consent-given')).getByRole('button', { name: 'Withdraw confirmation' }));
     await fireEvent.press(screen.getByTestId('confirm-action'));
     await waitFor(() => expect(calls(mock, 'DELETE', '/ai/consent')).toHaveLength(1));
@@ -299,7 +308,7 @@ describe('Legal AI home', () => {
       if (method === 'GET' && path === '/ai/conversations') return ok({ items: [], pagination: pagination(1, 0) });
       return undefined;
     });
-    await open('/advocate/settings/ai');
+    await open('/advocate/ai/history');
     expect(await screen.findByText('No AI provider is set up yet. The platform administrator needs to configure one.')).toBeTruthy();
     expect(screen.getByText('No conversations yet')).toBeTruthy();
     expect(screen.getByTestId('ai-new-conversation')).toBeDisabled();
@@ -317,7 +326,7 @@ describe('Legal AI layout', () => {
   ])('uses %s', async (_label, width, height, shown, hidden) => {
     const layout = jest.spyOn(deviceLayout, 'useDeviceLayout').mockReturnValue(deviceLayout.getDeviceLayout(width, height));
     mockApi();
-    await open('/advocate/settings/ai');
+    await open('/advocate/ai/history');
     expect(await screen.findByTestId('ai-conversations')).toBeTruthy();
     expect(screen.getByTestId(shown)).toBeTruthy();
     expect(screen.queryByTestId(hidden)).toBeNull();
@@ -330,13 +339,18 @@ describe('Legal AI layout', () => {
 describe('Legal AI conversation', () => {
   it('shows the history with the provider and a fallback note', async () => {
     mockApi();
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     const answer = within(await screen.findByTestId('ai-message-m-2'));
     expect(answer.getByText(/Article 113 of the Limitation Act/)).toBeTruthy();
     expect(answer.getByText('Answered by Ollama')).toBeTruthy();
     expect(answer.getByText('Fallback provider used')).toBeTruthy();
     expect(within(screen.getByTestId('ai-message-m-1')).getByText('What is the limitation period for a money suit?')).toBeTruthy();
     expect(within(screen.getByTestId('ai-message-m-1')).queryByText(/Answered by/)).toBeNull();
+    // Answers can be copied; questions cannot.
+    expect(screen.queryByTestId('ai-copy-m-1')).toBeNull();
+    await fireEvent.press(screen.getByTestId('ai-copy-m-2'));
+    await waitFor(() => expect(Clipboard.setStringAsync).toHaveBeenCalledWith(expect.stringContaining('Article 113 of the Limitation Act')));
+    expect(await screen.findByText('Answer copied')).toBeTruthy();
   });
 
   it('sends a question, shows "thinking" while waiting, then the answer', async () => {
@@ -349,7 +363,7 @@ describe('Legal AI conversation', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
 
     expect(screen.getByTestId('ai-send')).toBeDisabled();
@@ -386,7 +400,7 @@ describe('Legal AI conversation', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
 
     const failed = within(await screen.findByTestId('ai-message-m-4'));
     expect(failed.getByText('No answer')).toBeTruthy();
@@ -408,7 +422,7 @@ describe('Legal AI conversation', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'One more question');
     await fireEvent.press(screen.getByTestId('ai-send'));
@@ -422,7 +436,7 @@ describe('Legal AI conversation', () => {
       if (method === 'POST' && path === '/ai/conversations/c-1/messages') return fail(503, 'ai_unavailable');
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'Hello');
     await fireEvent.press(screen.getByTestId('ai-send'));
@@ -434,7 +448,7 @@ describe('Legal AI conversation', () => {
       if (method === 'GET' && path === '/ai/status') return ok(makeStatus({ available: false, reason: 'consent_required', external_consent_at: null }));
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     expect(await screen.findByTestId('ai-consent')).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'Hello');
     expect(screen.getByTestId('ai-send')).toBeDisabled();
@@ -447,15 +461,16 @@ describe('Legal AI conversation', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/new');
+    await open('/advocate/ai/new');
 
-    expect(await screen.findByText('Ask your first question')).toBeTruthy();
+    expect(await screen.findByText('Hi, Asha')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('ai-attach'));
     expect(screen.getByRole('radio', { name: 'English' })).toBeSelected();
     await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'जमानत क्या है?');
     await fireEvent.press(screen.getByTestId('ai-send'));
 
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/c-new'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/c-new'));
     expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ content: 'जमानत क्या है?', language: 'hi' });
     expect(await screen.findByText('जमानत एक अस्थायी रिहाई है।')).toBeTruthy();
   });
@@ -471,9 +486,11 @@ describe('Legal AI conversation', () => {
       if (method === 'DELETE' && path === '/ai/conversations/c-1') return ok(null);
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
 
+    // Language, rename and delete live in the options sheet behind the header's "⋮" button.
+    await fireEvent.press(screen.getByTestId('ai-options-toggle'));
     await fireEvent.press(screen.getByRole('radio', { name: 'हिन्दी' }));
     await waitFor(() => expect(calls(mock, 'PATCH', '/ai/conversations/c-1')).toHaveLength(1));
     expect(lastBody(mock, 'PATCH', '/ai/conversations/c-1')).toEqual({ language: 'hi' });
@@ -489,13 +506,13 @@ describe('Legal AI conversation', () => {
     expect(screen.getByText(/This cannot be undone/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId('confirm-action'));
     await waitFor(() => expect(calls(mock, 'DELETE', '/ai/conversations/c-1')).toHaveLength(1));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai'));
   });
 
   it('renders in Hindi', async () => {
     mockApi();
     await act(() => i18n.changeLanguage('hi'));
-    await open('/advocate/settings/ai/c-1', advocate({ locale: 'hi' }));
+    await open('/advocate/ai/c-1', advocate({ locale: 'hi' }));
     expect(await screen.findByText('Ollama द्वारा उत्तर')).toBeTruthy();
     expect(screen.getByText('वैकल्पिक प्रदाता का उपयोग हुआ')).toBeTruthy();
   });

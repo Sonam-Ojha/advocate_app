@@ -1,11 +1,11 @@
 import { Pencil, Save } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
 import { Text } from '@/components/Text';
-import { Button, Notice } from '@/components/ui';
+import { Button, Notice, Switch } from '@/components/ui';
 import { formError } from '@/features/auth/formErrors';
 import { usePracticeMembers } from '@/features/hearings/queries';
 import type { PracticeMember } from '@/features/hearings/types';
@@ -99,7 +99,6 @@ function CaseTeamForm({ record, members, onDone }: { record: LegalCase; members:
               onValueChange={(on) => setSelected((current) => (on ? [...current, member.uuid] : current.filter((u) => u !== member.uuid)))}
               disabled={!selected.includes(member.uuid) && team.length >= 20}
               accessibilityLabel={t('chambers.assignment.onTeam', { name: member.name })}
-              trackColor={{ true: c.primary, false: c.border }}
               testID={`team-${member.uuid}`}
             />
           </View>

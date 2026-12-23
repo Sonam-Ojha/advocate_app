@@ -19,7 +19,6 @@ import { chatRoutes } from '@/features/chat/routes';
 import { communityRoutes } from '@/features/community/routes';
 import { documentRoutes } from '@/features/documents/routes';
 import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
-import { networkRoutes } from '@/features/network/routes';
 import { practiceRoutes } from '@/features/practice/routes';
 import { supportRoutes } from '@/features/support/routes';
 import { verificationRoutes } from '@/features/verification/routes';
@@ -97,7 +96,7 @@ const SECURITY_KINDS = ['security_new_sign_in', 'security_failed_attempts'];
 
 /**
  * Screen a tapped notification opens. Hearing messages send `data.hearing` / `data.case`;
- * Phase 13 messages send `data.referral`, `data.advocate` (a connection), `data.fee` or `data.payment`;
+ * Phase 13 messages send `data.fee` or `data.payment`;
  * Phase 14 sends `{type:'chat', conversation}`, `{type:'post', post}` and `{type:'group'|'group_invitation', group}`.
  */
 export function notificationHref(data: Record<string, unknown> | null | undefined, role: 'advocate' | 'client'): Href | null {
@@ -131,10 +130,6 @@ export function notificationHref(data: Record<string, unknown> | null | undefine
   const hearing = id('hearing');
   const caseUuid = id('case');
   if (role === 'advocate') {
-    const referral = id('referral');
-    const advocate = id('advocate');
-    if (referral) return networkRoutes.referral(referral);
-    if (advocate) return networkRoutes.advocate(advocate);
     if (hearing) return hearingRoutes.hearing(hearing);
     return caseUuid ? practiceRoutes.case(caseUuid) : null;
   }

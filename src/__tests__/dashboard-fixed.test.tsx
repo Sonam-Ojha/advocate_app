@@ -32,7 +32,6 @@ function advocateData(): AdvocateDashboardData {
       tasks: ready({ open: 0, due_today: 0, overdue: 0, urgent: 0, items: [] }),
       clients: ready({ total: 0, with_portal: 0, recent: [] }),
       documents: ready({ total: 0, this_week: 0, shared: 0, recent: [] }),
-      court_tracker: unavailable('court_tracker'),
       legal_ai: unavailable('legal_ai'),
       messages: ready({ unread_total: 3, conversations: [{ uuid: 'conv-1', title: 'Ravi Kumar', type: 'direct', unread: 3 }] }),
       notifications: { status: 'ready', module: null, data: { unread_count: 0, items: [] } },

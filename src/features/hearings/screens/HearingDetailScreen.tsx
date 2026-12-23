@@ -1,7 +1,7 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { ArrowRight, BellRing, Briefcase, CalendarCheck, Pencil } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -9,7 +9,7 @@ import { useCurrentPractice } from '@/features/chambers/queries';
 
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, Card, DateField, Notice, SegmentedControl, TextField, TimeField } from '@/components/ui';
+import { Button, Card, DateField, Notice, SegmentedControl, TextField, TimeField, Switch } from '@/components/ui';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import { formatDateTime } from '@/features/dashboard/format';
 import { DetailRows, QueryState, Section, practiceStyles as s } from '@/features/practice/components';
@@ -243,7 +243,6 @@ function OutcomeForm({ hearing }: { hearing: Hearing }) {
               value={draft.scheduleNext}
               onValueChange={set('scheduleNext')}
               accessibilityLabel={t('hearings.outcome.scheduleNext')}
-              trackColor={{ true: tokens.color.primary, false: tokens.color.border }}
               testID="schedule-next"
             />
           </View>

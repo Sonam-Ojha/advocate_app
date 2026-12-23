@@ -13,7 +13,8 @@ import AdvocateChatLayout from '@/app/advocate/chat/_layout';
 import AdvocateChatHome from '@/app/advocate/chat/index';
 import SettingsLayout from '@/app/advocate/settings/_layout';
 import AdvocateDisplay from '@/app/advocate/settings/display';
-import AdvocateNotifications from '@/app/advocate/settings/notifications';
+import AdvocateNotifications from '@/app/advocate/notifications';
+import AdvocateNotificationsLayout from '@/app/advocate/notifications/_layout';
 import { Text } from '@/components/Text';
 import { bottomBarHeight, FAB_GAP, FAB_MARGIN, FAB_SIZE, fabLayout, framesOverlap } from '@/features/shell/fab';
 import { moreItems, moreSections } from '@/features/shell/MoreMenu';
@@ -45,8 +46,9 @@ describe('tab sets (Phase 14, D7)', () => {
     expect(visibleTabs(advocateNavigation).map((tab) => tab.name)).toEqual(['index', 'cases', 'clients', 'chat', 'settings']);
     expect(visibleTabs(clientNavigation).map((tab) => tab.name)).toEqual(['index', 'cases', 'chat', 'settings']);
     // Hearings and Documents remain routes of the area, without a tab button.
-    expect(advocateNavigation.tabs.filter((tab) => tab.hidden).map((tab) => tab.name)).toEqual(['hearings', 'documents']);
-    expect(clientNavigation.tabs.filter((tab) => tab.hidden).map((tab) => tab.name)).toEqual(['documents']);
+    // Notifications belong to no tab (2026-12-22): a hidden tab, so nothing in the bar is highlighted.
+    expect(advocateNavigation.tabs.filter((tab) => tab.hidden).map((tab) => tab.name)).toEqual(['hearings', 'documents', 'ai', 'notifications', 'profile']);
+    expect(clientNavigation.tabs.filter((tab) => tab.hidden).map((tab) => tab.name)).toEqual(['documents', 'notifications', 'profile']);
     for (const nav of [advocateNavigation, clientNavigation]) {
       expect(nav.tabs.find((tab) => tab.name === 'settings')).toMatchObject({ labelKey: 'nav.more', stack: true });
       expect(nav.tabs.some((tab) => /admin|moderation/i.test(tab.name))).toBe(false);
@@ -60,54 +62,57 @@ describe('tab sets (Phase 14, D7)', () => {
 // ── More ─────────────────────────────────────────────────────────────────
 
 describe('More tab', () => {
-  it('keeps every existing settings route under the same paths', () => {
+  it('keeps the settings routes under the same paths (notifications have their own tab)', () => {
     const settings = join(__dirname, '../app/advocate/settings');
-    for (const route of ['index.tsx', '_layout.tsx', 'ai', 'chambers', 'network', 'subscription', 'notifications.tsx', 'display.tsx']) {
+    for (const route of ['index.tsx', '_layout.tsx', 'chambers', 'subscription', 'display.tsx']) {
       expect(existsSync(join(settings, route))).toBe(true);
     }
     expect(readFileSync(join(settings, '_layout.tsx'), 'utf8')).toContain('SectionStack');
     const client = join(__dirname, '../app/client/settings');
-    for (const route of ['index.tsx', '_layout.tsx', 'notifications.tsx', 'display.tsx']) {
+    for (const route of ['index.tsx', '_layout.tsx', 'display.tsx']) {
       expect(existsSync(join(client, route))).toBe(true);
+    }
+    // Notifications moved out of More into their own hidden tab (2026-12-22).
+    for (const role of ['advocate', 'client']) {
+      expect(existsSync(join(__dirname, `../app/${role}/settings/notifications.tsx`))).toBe(false);
+      expect(existsSync(join(__dirname, `../app/${role}/notifications/index.tsx`))).toBe(true);
+      // The profile too, opened from the side menu (2026-12-23).
+      expect(existsSync(join(__dirname, `../app/${role}/settings/profile.tsx`))).toBe(false);
+      expect(existsSync(join(__dirname, `../app/${role}/profile/index.tsx`))).toBe(true);
     }
   });
 
   it('groups the More menu into categories', () => {
     const t = (key: string) => key;
     const advocate = moreSections('advocate', {}, t, ['ai.assistant.use']);
+    // Daily work first, no one-row sections (2026-12-22). Groups and Community live only in the Chat tabs.
     expect(advocate.map((section) => [section.key, section.items.map((item) => item.key)])).toEqual([
-      ['account', ['verification', 'sign-in', 'security']],
-      ['practice', ['hearings', 'documents', 'chambers', 'subscription', 'network']],
-      // Groups and Community live only in the Chat tabs.
-      ['communication', ['notification-settings']],
-      ['app', ['display']],
-      ['help', ['support']],
-      ['privacy', ['delete-account']],
+      ['work', ['hearings', 'documents', 'chambers']],
+      ['account', ['verification', 'subscription', 'sign-in', 'security']],
+      ['settings', ['notification-settings', 'display']],
+      ['help', ['support', 'delete-account']],
     ]);
     expect(moreItems('advocate', {}, t).map((item) => item.href)).toEqual([
-      '/advocate/settings/verification',
-      '/advocate/settings/sign-in',
-      '/advocate/settings/security',
       '/advocate/hearings',
       '/advocate/documents',
       '/advocate/settings/chambers',
+      '/advocate/settings/verification',
       '/advocate/settings/subscription',
-      '/advocate/settings/network',
+      '/advocate/settings/sign-in',
+      '/advocate/settings/security',
       '/advocate/settings/notification-settings',
       '/advocate/settings/display',
       '/advocate/settings/support',
       '/advocate/settings/delete-account',
     ]);
     expect(moreSections('client', {}, t).map((section) => [section.key, section.items.map((item) => item.key)])).toEqual([
+      ['work', ['documents']],
       ['account', ['invitation', 'sign-in', 'security']],
-      ['practice', ['documents']],
-      ['communication', ['notification-settings']],
-      ['app', ['display']],
-      ['help', ['support']],
-      ['privacy', ['delete-account']],
+      ['settings', ['notification-settings', 'display']],
+      ['help', ['support', 'delete-account']],
     ]);
     // Switched-off features disappear from the menu; the Legal AI assistant needs its permission.
-    const keys = moreItems('advocate', { messaging: false, network: false }, t).map((item) => item.key);
+    const keys = moreItems('advocate', { messaging: false }, t).map((item) => item.key);
     expect(keys).not.toContain('network');
     expect(keys).not.toContain('legal-ai');
   });
@@ -134,9 +139,10 @@ describe('More tab', () => {
         'advocate/settings/_layout': SettingsLayout,
         'advocate/settings/index': stub('more-stub'),
         'advocate/settings/display': AdvocateDisplay,
-        'advocate/settings/notifications': AdvocateNotifications,
+        'advocate/notifications/_layout': AdvocateNotificationsLayout,
+        'advocate/notifications/index': AdvocateNotifications,
       },
-      { initialUrl: '/advocate/settings/notifications' },
+      { initialUrl: '/advocate/notifications' },
     );
     const list = await screen.findByTestId('notification-list');
     expect(within(list).getByText('Hearing tomorrow')).toBeTruthy();
@@ -164,12 +170,13 @@ describe('More tab', () => {
         'advocate/index': stub('home-stub'),
         'advocate/settings/_layout': SettingsLayout,
         'advocate/settings/index': stub('more-stub'),
-        'advocate/settings/notifications': AdvocateNotifications,
+        'advocate/notifications/_layout': AdvocateNotificationsLayout,
+        'advocate/notifications/index': AdvocateNotifications,
         'advocate/chat/_layout': AdvocateChatLayout,
         'advocate/chat/index': stub('chat-stub'),
         'advocate/chat/community/[uuid]/index': stub('post-stub'),
       },
-      { initialUrl: '/advocate/settings/notifications' },
+      { initialUrl: '/advocate/notifications' },
     );
     await fireEvent.press(await screen.findByTestId('notification-n1'));
     await waitFor(() => expect(screen).toHavePathname('/advocate/chat/community/post-1'));
@@ -207,7 +214,7 @@ describe('floating buttons', () => {
     expect(action?.bottom).toBe(bottomBarHeight(34) + FAB_MARGIN);
   });
 
-  it('shows no floating buttons on the phone chat screen (the AI button is on the home screen only)', async () => {
+  it('floats only the New chat button on the phone chat screen (the AI button is on the home screen only)', async () => {
     jest.spyOn(deviceLayout, 'useDeviceLayout').mockReturnValue(deviceLayout.getDeviceLayout(375, 667));
     mockApi({ 'GET /chat/conversations?filter=all&page=1': ok({ items: [], pagination: { page: 1, per_page: 15, total: 0, last_page: 1 }, unread: { conversations: 0, messages: 0 } }) });
     await renderRouter(
@@ -220,11 +227,11 @@ describe('floating buttons', () => {
       },
       { initialUrl: '/advocate/chat' },
     );
-    // The new-chat "+" sits in the chat hero, so nothing floats on this screen.
-    const action = await screen.findByTestId('chat-hero-action');
+    // "New chat" floats at the bottom right (owner request 2026-12-22); the AI button does not.
+    const action = await screen.findByTestId('chat-new');
     expect(action.props.accessibilityLabel).toBe('New chat');
+    expect(screen.queryByTestId('header-action-chat-new')).toBeNull();
     expect(screen.queryByTestId('fab-ai')).toBeNull();
-    expect(screen.queryByTestId('fab-action')).toBeNull();
   });
 
   it('shows no AI button to an advocate without the AI permission', async () => {

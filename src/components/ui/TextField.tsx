@@ -13,10 +13,12 @@ export interface TextFieldProps extends TextInputProps {
   label: string;
   hint?: string;
   error?: string;
+  /** The label is only read out (a card title above already names the field). */
+  hideLabel?: boolean;
 }
 
 /** Labelled text input with hint and error text; 8px radius, 44pt minimum height. */
-export function TextField({ label, hint, error, style, onFocus, onBlur, ...props }: TextFieldProps) {
+export function TextField({ label, hint, error, hideLabel = false, style, onFocus, onBlur, ...props }: TextFieldProps) {
   const { i18n } = useTranslation();
   const scale = useFontScale();
   const [focused, setFocused] = useState(false);
@@ -24,7 +26,7 @@ export function TextField({ label, hint, error, style, onFocus, onBlur, ...props
 
   return (
     <View style={styles.field}>
-      <Text variant="label">{label}</Text>
+      {hideLabel ? null : <Text variant="label">{label}</Text>}
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={error ?? hint}

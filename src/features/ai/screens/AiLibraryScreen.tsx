@@ -19,7 +19,7 @@ import { themedStyles } from '@/theme/themedStyles';
 const BODY_PREVIEW = 3000;
 
 /**
- * Legal reference library entry (/advocate/settings/ai/library/:uuid[?section=]),
+ * Legal reference library entry (/advocate/ai/library/:uuid[?section=]),
  * read-only (Phase 10): opened from a verified citation or a source. An act shows the
  * cited section (or all sections), its status (in force / repealed) and amendments; an
  * act that is only an official link says so; a judgment shows its citations, court,

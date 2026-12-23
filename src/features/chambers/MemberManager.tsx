@@ -1,10 +1,10 @@
 import { RotateCcw, Save, UserMinus } from 'lucide-react-native';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Button, Notice } from '@/components/ui';
+import { Button, Notice, Switch } from '@/components/ui';
 import { formError } from '@/features/auth/formErrors';
 import { ChoiceChips, ConfirmAction } from '@/features/practice/components';
 import { tokens } from '@/theme/tokens';
@@ -178,7 +178,6 @@ export function PermissionSwitch({
         onValueChange={onChange}
         disabled={disabled || !onChange}
         accessibilityLabel={label}
-        trackColor={{ true: c.primary, false: c.border }}
         testID={testID}
       />
     </View>

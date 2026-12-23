@@ -47,7 +47,6 @@ export type ActivityType =
   | 'hearing_held'
   | 'hearing_adjourned'
   | 'hearing_cancelled'
-  | 'court_record_updated'
   | 'case_referred'
   | 'fee_recorded'
   | 'event';

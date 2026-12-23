@@ -1,17 +1,16 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { Archive, ArchiveRestore, CalendarClock, Eye, History, Lock, MessageSquare, Pencil, Trash2 } from 'lucide-react-native';
 import { useState } from 'react';
-import { Switch, View } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, Card, DateField, EmptyState, Notice, SegmentedControl, TextField } from '@/components/ui';
+import { Button, Card, DateField, EmptyState, Notice, SegmentedControl, TextField, Switch } from '@/components/ui';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import { formatDateTime } from '@/features/dashboard/format';
 import { AskAiAboutCase } from '@/features/ai/EntryPoints';
 import { MessageAboutCase } from '@/features/chat/EntryPoints';
-import { CaseCourtSection } from '@/features/courts/CaseCourtSection';
 import { CaseDocumentsSection } from '@/features/documents/CaseDocumentsSection';
 import { CaseHearingsSection, CaseTasksSection } from '@/features/hearings/CaseSections';
 import { CaseTeamSection } from '@/features/chambers/AssignmentSections';
@@ -36,8 +35,8 @@ import { TimelineEntries } from '../TimelineEntries';
 import type { CaseNote, LegalCase, NoteVisibility } from '../types';
 import { practiceRoutes } from '../routes';
 
-type Tab = 'overview' | 'hearings' | 'court' | 'tasks' | 'documents' | 'notes' | 'timeline';
-const TABS: Tab[] = ['overview', 'hearings', 'court', 'tasks', 'documents', 'notes', 'timeline'];
+type Tab = 'overview' | 'hearings' | 'tasks' | 'documents' | 'notes' | 'timeline';
+const TABS: Tab[] = ['overview', 'hearings', 'tasks', 'documents', 'notes', 'timeline'];
 
 /** Advocate: one case — overview, hearings, tasks, documents, notes (private or shared with the client) and the timeline. */
 export function CaseDetailScreen() {
@@ -138,7 +137,6 @@ export function CaseDetailScreen() {
         options={[
           { value: 'overview', label: t('practice.cases.tabOverview') },
           { value: 'hearings', label: `${t('hearings.case.tab')} (${data.counts.hearings ?? 0})` },
-          { value: 'court', label: t('courts.record.tab') },
           { value: 'tasks', label: `${t('tasks.case.tab')} (${data.counts.tasks ?? 0})` },
           { value: 'documents', label: `${t('documents.case.tab')} (${data.counts.documents ?? 0})` },
           { value: 'notes', label: `${t('practice.cases.tabNotes')} (${data.counts.notes})` },
@@ -148,7 +146,6 @@ export function CaseDetailScreen() {
 
       {tab === 'overview' ? <Overview record={record} /> : null}
       {tab === 'hearings' ? <CaseHearingsSection caseUuid={record.uuid} readOnly={record.archived || !can('hearings.manage')} /> : null}
-      {tab === 'court' ? <CaseCourtSection caseUuid={record.uuid} /> : null}
       {tab === 'tasks' ? <CaseTasksSection caseUuid={record.uuid} readOnly={record.archived} /> : null}
       {tab === 'documents' ? <CaseDocumentsSection caseUuid={record.uuid} readOnly={record.archived || !can('documents.upload')} total={data.counts.documents} /> : null}
       {tab === 'notes' ? <Notes caseUuid={record.uuid} readOnly={record.archived || !canManage} /> : null}
@@ -371,7 +368,6 @@ function Timeline({ caseUuid, readOnly }: { caseUuid: string; readOnly: boolean 
               value={visible}
               onValueChange={setVisible}
               accessibilityLabel={t('practice.timeline.showToClient')}
-              trackColor={{ true: tokens.color.primary, false: tokens.color.border }}
             />
           </View>
           {message ? <Notice tone="danger" message={message} /> : null}

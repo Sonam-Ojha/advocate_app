@@ -27,7 +27,6 @@ import type { QuickAction, QuickActionKey, Widget } from './types';
 import { softTone } from '@/components/ui/tones';
 import { themedStyles } from '@/theme/themedStyles';
 
-import { solidTone } from './StatTiles';
 
 const c = tokens.color;
 
@@ -44,17 +43,21 @@ interface DashboardWidgetProps {
 /** Dashboard card: icon, title, description and a body (same structure as the web widget). */
 export function DashboardWidget({ icon, tone = 'primary', title, description, action, children, testID }: DashboardWidgetProps) {
   return (
-    <Card padding="lg" testID={testID}>
+    <Card padding="lg" style={styles.widget} testID={testID}>
       <View style={styles.header}>
-        <IconTile icon={icon} tone={tone} size="sm" />
+        <IconTile icon={icon} tone={tone} size="md" />
         <View style={styles.headerText}>
-          <Text variant="label" weight="semibold" accessibilityRole="header">
+          <Text variant="heading" accessibilityRole="header" numberOfLines={1}>
             {title}
           </Text>
-          {description ? <Text variant="small">{description}</Text> : null}
+          {description ? (
+            <Text variant="caption" numberOfLines={2}>
+              {description}
+            </Text>
+          ) : null}
         </View>
+        {action ? <View style={styles.headerAction}>{action}</View> : null}
       </View>
-      {action}
       {children}
     </Card>
   );
@@ -97,7 +100,8 @@ export function ModuleWidgetCard<T = Record<string, unknown>>({
       icon={icon}
       tone={tone}
       title={t(`dashboard.widgets.${copyKey}.title`)}
-      description={t(`dashboard.widgets.${copyKey}.description`)}
+      // With data the figures say it all; the description only explains a module that is not available.
+      description={widget.status === 'ready' ? undefined : t(`dashboard.widgets.${copyKey}.description`)}
       action={widget.status === 'ready' ? action : undefined}
       testID={testID ?? `widget-${copyKey}`}
     >
@@ -167,17 +171,19 @@ export function QuickActions({
   const { t } = useTranslation();
   // flexBasis + flexGrow so exactly `perRow` tiles share a row whatever the gap (a fixed % width plus the gap overflowed).
   const width: ViewStyle = { flexBasis: perRow === 3 ? '28%' : '40%', flexGrow: 1 };
+  const known = actions.filter((action) => isKnownAction(action.key));
+  const someLocked = known.some((action) => !action.available || (!routes[action.key] && !handlers[action.key]));
 
   return (
     <Card padding="lg" testID="quick-actions">
-      <View>
+      <View style={styles.sectionHead}>
         <Text variant="heading" accessibilityRole="header">
           {t('dashboard.quickActions.title')}
         </Text>
-        <Text variant="small">{t('dashboard.quickActions.description')}</Text>
+        {someLocked ? <Text variant="small">{t('dashboard.quickActions.description')}</Text> : null}
       </View>
       <View style={styles.tiles}>
-        {actions.filter((action) => isKnownAction(action.key)).map((action) => {
+        {known.map((action) => {
           const Icon = ACTION_ICONS[action.key];
           const label = t(`dashboard.quickActions.${action.key}`);
           const href = routes[action.key];
@@ -185,18 +191,22 @@ export function QuickActions({
           const tone = ACTION_TONES[action.key] ?? 'primary';
           if (action.available && handler) {
             return (
-              <LinkTile key={action.key} accessibilityRole="button" accessibilityLabel={label} width={width} tone={tone} onPress={handler} testID={`action-${action.key}`}>
+              <LinkTile key={action.key} accessibilityRole="button" accessibilityLabel={label} width={width} onPress={handler} testID={`action-${action.key}`}>
                 <ActionIcon icon={Icon} tone={tone} />
-                <Text variant="label" weight="semibold">{label}</Text>
+                <Text variant="caption" weight="medium" tone="default" style={styles.tileLabel} numberOfLines={2}>
+                  {label}
+                </Text>
               </LinkTile>
             );
           }
           if (action.available && href) {
             return (
               <Link key={action.key} href={href} asChild>
-                <LinkTile accessibilityRole="link" accessibilityLabel={label} width={width} tone={tone} testID={`action-${action.key}`}>
+                <LinkTile accessibilityRole="link" accessibilityLabel={label} width={width} testID={`action-${action.key}`}>
                   <ActionIcon icon={Icon} tone={tone} />
-                  <Text variant="label" weight="semibold">{label}</Text>
+                  <Text variant="caption" weight="medium" tone="default" style={styles.tileLabel} numberOfLines={2}>
+                    {label}
+                  </Text>
                 </LinkTile>
               </Link>
             );
@@ -204,7 +214,7 @@ export function QuickActions({
           return (
             <View
               key={action.key}
-              style={[styles.tile, styles.tileDisabled, width]}
+              style={[styles.tile, width]}
               accessible
               accessibilityRole="button"
               // aria-disabled works on native and in react-native-web (which ignores accessibilityState on a View).
@@ -212,11 +222,11 @@ export function QuickActions({
               accessibilityLabel={`${label}, ${unavailableBadge(action, t)}`}
               testID={`action-${action.key}`}
             >
-              <IconTile icon={Icon} tone="neutral" size="sm" />
-              <Text variant="label" tone="muted">
+              <ActionIcon icon={Icon} tone="neutral" muted />
+              <Text variant="caption" tone="muted" style={styles.tileLabel} numberOfLines={2}>
                 {label}
               </Text>
-              <Badge label={unavailableBadge(action, t)} />
+              <Badge label={unavailableBadge(action, t)} style={styles.centre} />
             </View>
           );
         })}
@@ -230,20 +240,15 @@ export function QuickActions({
  * (like `Button`), because on the web `Link asChild` drops a style function
  * passed to the child, which left the tile unstyled.
  */
-function LinkTile({ width, tone, style: _linkStyle, ...props }: PressableProps & { width: ViewStyle; tone: Tone }) {
-  return (
-    <Pressable
-      {...props}
-      style={({ pressed }) => [styles.tile, styles.tileColour, width, { backgroundColor: softTone[tone].background }, pressed && styles.tilePressed]}
-    />
-  );
+function LinkTile({ width, style: _linkStyle, ...props }: PressableProps & { width: ViewStyle }) {
+  return <Pressable {...props} style={({ pressed }) => [styles.tile, width, pressed && styles.tilePressed]} />;
 }
 
-/** White icon on the tone's strong colour. */
-function ActionIcon({ icon: Icon, tone }: { icon: LucideIcon; tone: Tone }) {
+/** The tone's icon on its soft colour, in a rounded square (a dashed outline when the action is not available). */
+function ActionIcon({ icon: Icon, tone, muted = false }: { icon: LucideIcon; tone: Tone; muted?: boolean }) {
   return (
-    <View style={[styles.actionIcon, { backgroundColor: solidTone(tone) }]}>
-      <Icon size={18} color={c.surface} />
+    <View style={[styles.actionIcon, { backgroundColor: softTone[tone].background }, muted && styles.actionIconMuted]}>
+      <Icon size={22} color={softTone[tone].foreground} />
     </View>
   );
 }
@@ -290,8 +295,10 @@ export function WidgetColumns({ wide, left, right, single }: { wide: boolean; le
 }
 
 const styles = themedStyles(() => StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.sm + 4 },
-  headerText: { flex: 1, gap: tokens.space.xxs },
+  widget: { borderRadius: 20 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4 },
+  headerText: { flex: 1, minWidth: 0, gap: tokens.space.xxs },
+  headerAction: { marginRight: -tokens.space.sm },
   flex: { flex: 1 },
   alignStart: { alignSelf: 'flex-start' },
   unavailable: {
@@ -304,20 +311,19 @@ const styles = themedStyles(() => StyleSheet.create({
     backgroundColor: c.background,
   },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
-  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm + 4 },
+  sectionHead: { gap: tokens.space.xxs },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', rowGap: tokens.space.md, columnGap: tokens.space.sm },
   tile: {
+    alignItems: 'center',
     gap: tokens.space.sm,
-    padding: tokens.space.sm + 4,
-    minHeight: 96,
-    borderRadius: tokens.radius.control,
-    borderWidth: 1,
-    borderColor: c.border,
-    backgroundColor: c.surface,
+    paddingVertical: tokens.space.xs,
+    borderRadius: 16,
   },
-  tilePressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  tileColour: { borderWidth: 0, borderRadius: 16, boxShadow: tokens.shadow.card },
-  actionIcon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  tileDisabled: { borderStyle: 'dashed', backgroundColor: c.background },
+  tilePressed: { opacity: 0.7, transform: [{ scale: 0.97 }] },
+  tileLabel: { textAlign: 'center' },
+  centre: { alignSelf: 'center' },
+  actionIcon: { width: 56, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  actionIconMuted: { borderWidth: 1, borderStyle: 'dashed', borderColor: c.borderStrong },
   columns: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.space.md },
   column: { gap: tokens.space.md },
 }));

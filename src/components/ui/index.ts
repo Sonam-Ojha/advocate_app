@@ -7,6 +7,7 @@ export { EmptyState } from './EmptyState';
 export { IconTile } from './IconTile';
 export { Notice } from './Notice';
 export { ScreenHeader } from './ScreenHeader';
+export { Switch, type SwitchProps } from './Switch';
 export { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 export { TextField } from './TextField';
 export type { Tone } from './tones';

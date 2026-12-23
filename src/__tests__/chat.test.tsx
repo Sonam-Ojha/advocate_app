@@ -166,11 +166,9 @@ describe('chat inbox', () => {
     expect(within(screen.getByTestId('unread-c1')).getByText('3')).toBeTruthy();
     expect(screen.queryByTestId('unread-c2')).toBeNull();
     expect(screen.getByTestId('online-c1')).toBeTruthy();
-    // The three sections for advocates in the dark hero, with the "+" for a new chat and the unread summary.
+    // The three sections for advocates under the standard header; "New chat" floats at the bottom right.
     expect(screen.getByTestId('chat-sections')).toBeTruthy();
-    expect(screen.getByTestId('chat-hero-action').props.accessibilityLabel).toBe('New chat');
-    expect(screen.getByTestId('chat-hero-subtitle')).toHaveTextContent('3 unread from Meera Nair');
-    expect(screen.queryByTestId('fab-action')).toBeNull();
+    expect(screen.getByTestId('chat-new')).toBeTruthy();
 
     await fireEvent.press(first);
     await waitFor(() => expect(screen).toHavePathname('/advocate/chat/c1'));

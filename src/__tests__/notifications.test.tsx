@@ -130,27 +130,27 @@ async function renderSettings(user: AuthUser) {
 }
 
 describe('notification preferences', () => {
-  it('saves one switch at a time and keeps locked / unavailable channels disabled', async () => {
+  it('saves one channel at a time, keeps in-app locked on and hides unavailable channels', async () => {
     const fetchMock = mockSettingsApi();
     await renderSettings(makeUser(['advocate']));
 
     const push = await screen.findByTestId('pref-hearing_reminders-push');
-    expect(push.props.value).toBe(true);
-    expect(screen.getByTestId('pref-hearing_reminders-in_app').props.disabled).toBe(true);
-    expect(screen.getByTestId('pref-hearing_reminders-sms').props.disabled).toBe(true);
-    expect(screen.getByTestId('pref-hearing_reminders-sms').props.value).toBe(false);
-    const reminders = within(screen.getByTestId('preferences-hearing_reminders'));
-    expect(reminders.getByText('Always on')).toBeTruthy();
-    expect(reminders.getByText('Not available yet on this service.')).toBeTruthy();
+    expect(push).toBeChecked();
+    const inApp = screen.getByTestId('pref-hearing_reminders-in_app');
+    expect(inApp).toBeChecked();
+    expect(inApp).toBeDisabled();
+    // Channels the service does not offer yet are not shown at all.
+    expect(screen.queryByTestId('pref-hearing_reminders-sms')).toBeNull();
+    expect(within(screen.getByTestId('preferences-hearing_reminders')).queryByText('Not available yet on this service.')).toBeNull();
     expect(screen.getByLabelText('Push notification for Hearing reminders')).toBeTruthy();
 
     await fireEvent(push, 'valueChange', false);
     await waitFor(() =>
       expect(lastBody(fetchMock, 'PUT', '/account/notification-preferences')).toEqual({ categories: { hearing_reminders: { push: false } } }),
     );
-    await waitFor(() => expect(screen.getByTestId('pref-hearing_reminders-push').props.value).toBe(false));
+    await waitFor(() => expect(screen.getByTestId('pref-hearing_reminders-push')).not.toBeChecked());
     // The other category is untouched.
-    expect(screen.getByTestId('pref-hearing_updates-push').props.value).toBe(true);
+    expect(screen.getByTestId('pref-hearing_updates-push')).toBeChecked();
   });
 
   it('lists delivery history and explains test-mode deliveries', async () => {

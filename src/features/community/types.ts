@@ -26,8 +26,6 @@ export interface CommunityAuthor {
   initials: string;
   role: string | null;
   presence: Presence | null;
-  headline: string | null;
-  city: string | null;
   verified: boolean;
 }
 

@@ -2,7 +2,7 @@
  * Support tickets (Phase 16). Mirrors backend App\Services\SupportTickets\SupportTicketPayloads (the requester's view:
  * no internal notes, priority or assignee; the support side is only "support").
  */
-export const TICKET_CATEGORIES = ['account', 'billing', 'technical', 'verification', 'ai', 'courts', 'other'] as const;
+export const TICKET_CATEGORIES = ['account', 'billing', 'technical', 'verification', 'ai', 'other'] as const;
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
 export const TICKET_STATUSES = ['open', 'assigned', 'in_progress', 'waiting_for_user', 'resolved', 'closed'] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];

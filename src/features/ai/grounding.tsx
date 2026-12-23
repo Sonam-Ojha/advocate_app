@@ -6,7 +6,7 @@
  * document; everything else is marked "not verified — check the source".
  */
 import { useRouter } from 'expo-router';
-import { Ban, BookOpen, Briefcase, ChevronDown, ChevronUp, ExternalLink, FileText, Link2, MessageSquare, ShieldCheck, TriangleAlert } from 'lucide-react-native';
+import { Ban, BookOpen, Briefcase, ChevronDown, ChevronUp, ExternalLink, FileText, Link2, MessageSquare, ShieldAlert, ShieldCheck, TriangleAlert } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -36,7 +36,14 @@ export function KindBadge({ kind, testID }: { kind: AiConversationKind; testID?:
 /** Shown with every conversation: AI answers can be wrong; unchecked references are marked. */
 export function AiLimitationsNotice() {
   const { t } = useTranslation();
-  return <Notice tone="warning" title={t('ai.limitations.title')} message={t('ai.limitations.body')} testID="ai-limitations" />;
+  return (
+    <View style={styles.limitations} testID="ai-limitations">
+      <ShieldAlert size={14} color={tokens.color.warningStrong} />
+      <Text variant="caption" style={styles.limitationsText}>
+        {t('ai.limitations.short')}
+      </Text>
+    </View>
+  );
 }
 
 /** Where a verified citation is found, or null (not verified / no source). */
@@ -191,6 +198,20 @@ export function AnswerGrounding({ message }: { message: AiMessage }) {
 
 const styles = themedStyles(() => StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  // A centred system note at the top of a chat, like a messaging app (2026-12-23).
+  limitations: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    maxWidth: '92%',
+    gap: tokens.space.xs + 2,
+    paddingHorizontal: tokens.space.sm + 4,
+    paddingVertical: tokens.space.sm,
+    borderRadius: tokens.radius.control,
+    backgroundColor: tokens.color.surfaceMuted,
+  },
+  limitationsText: { flexShrink: 1, textAlign: 'center' },
   grounding: { gap: tokens.space.sm, marginTop: tokens.space.xs },
   block: {
     gap: tokens.space.xs,

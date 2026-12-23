@@ -12,10 +12,12 @@ import CasesLayout from '@/app/advocate/cases/_layout';
 import CaseDetail from '@/app/advocate/cases/[uuid]/index';
 import DocumentsLayout from '@/app/advocate/documents/_layout';
 import DocumentDetail from '@/app/advocate/documents/[uuid]';
-import AiConversationRoute from '@/app/advocate/settings/ai/[uuid]';
-import AiHome from '@/app/advocate/settings/ai/index';
-import AiLibraryRoute from '@/app/advocate/settings/ai/library/[uuid]';
-import NewAiConversation from '@/app/advocate/settings/ai/new';
+import AiConversationRoute from '@/app/advocate/ai/[uuid]';
+import AiHistory from '@/app/advocate/ai/history';
+import AiHome from '@/app/advocate/ai/index';
+import AiLayout from '@/app/advocate/ai/_layout';
+import AiLibraryRoute from '@/app/advocate/ai/library/[uuid]';
+import NewAiConversation from '@/app/advocate/ai/new';
 import SettingsLayout from '@/app/advocate/settings/_layout';
 import SettingsIndex from '@/app/advocate/settings/index';
 import { actionLabel, aiRequestError } from '@/features/ai/format';
@@ -307,10 +309,12 @@ function routes(user: AuthUser) {
     'advocate/documents/[uuid]': DocumentDetail,
     'advocate/settings/_layout': SettingsLayout,
     'advocate/settings/index': SettingsIndex,
-    'advocate/settings/ai/index': AiHome,
-    'advocate/settings/ai/new': NewAiConversation,
-    'advocate/settings/ai/[uuid]': AiConversationRoute,
-    'advocate/settings/ai/library/[uuid]': AiLibraryRoute,
+    'advocate/ai/_layout': AiLayout,
+    'advocate/ai/index': AiHome,
+    'advocate/ai/history': AiHistory,
+    'advocate/ai/new': NewAiConversation,
+    'advocate/ai/[uuid]': AiConversationRoute,
+    'advocate/ai/library/[uuid]': AiLibraryRoute,
   };
 }
 
@@ -383,7 +387,7 @@ describe('streamed answers', () => {
     status = makeStatus({ streaming: true });
     const streaming = mockStreaming();
     mockApi();
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
 
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'Can the delay be condoned?');
@@ -437,7 +441,7 @@ describe('streamed answers', () => {
     status = makeStatus({ streaming: true });
     const streaming = mockStreaming();
     const mock = mockApi();
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
     const loads = calls(mock, 'GET', '/ai/conversations/c-1').length;
 
@@ -467,7 +471,7 @@ describe('streamed answers', () => {
       json: () => Promise.resolve({ success: false, code: 'ai_local_unavailable', message: 'Local AI unavailable' }),
     });
     mockApi();
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'Summarise');
     await fireEvent.press(screen.getByTestId('ai-send'));
@@ -489,7 +493,7 @@ describe('streamed answers', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await screen.findByTestId('ai-message-m-2');
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'Hello');
     await fireEvent.press(screen.getByTestId('ai-send'));
@@ -519,14 +523,14 @@ describe('new conversation kinds', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/new?case=case-1');
+    await open('/advocate/ai/new?case=case-1');
 
     expect(within(await screen.findByTestId('picked-case')).getByText('Sharma v. State of UP')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'About a case' })).toBeSelected();
+    expect(screen.getByTestId('ai-setup-mode')).toHaveTextContent('About a case');
     expect(screen.getByTestId('ai-search-mode')).toHaveTextContent('Documents are searched by meaning (local embedding model).');
     await fireEvent.press(screen.getByTestId('ai-action-case_summary'));
 
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/c-new'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/c-new'));
     expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ action: 'case_summary', language: 'en', kind: 'case', case: 'case-1' });
     expect(within(await screen.findByTestId('ai-message-q-1')).getByText('Summarise the case')).toBeTruthy();
     expect(screen.getByTestId('ai-kind')).toHaveTextContent('About a case');
@@ -549,10 +553,11 @@ describe('new conversation kinds', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/new');
-    await screen.findByTestId('ai-new-setup');
-    // A document question needs a document first.
+    await open('/advocate/ai/new');
+    // "+" beside the composer chooses what the question is about; a document question needs a document first.
+    await fireEvent.press(await screen.findByTestId('ai-attach'));
     await fireEvent.press(screen.getByRole('radio', { name: 'About a document' }));
+    expect(screen.getByTestId('ai-setup-mode')).toHaveTextContent('About a document');
     expect(screen.getByTestId('ai-composer').props.editable).toBe(false);
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Choose Sharma v. State of UP' }));
@@ -563,7 +568,7 @@ describe('new conversation kinds', () => {
 
     await fireEvent.changeText(screen.getByTestId('ai-composer'), 'Who is the complainant?');
     await fireEvent.press(screen.getByTestId('ai-send'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/c-doc'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/c-doc'));
     expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ content: 'Who is the complainant?', language: 'en', kind: 'document', document: 'doc-1' });
     expect(within(await screen.findByTestId('ai-context-document')).getByText('FIR copy')).toBeTruthy();
   });
@@ -584,8 +589,9 @@ describe('new conversation kinds', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/new');
-    await fireEvent.press(await screen.findByRole('radio', { name: 'Explain a law section' }));
+    await open('/advocate/ai/new');
+    await fireEvent.press(await screen.findByTestId('ai-attach'));
+    await fireEvent.press(screen.getByRole('radio', { name: 'Explain a law section' }));
     expect(screen.queryByTestId('ai-composer')).toBeNull();
     expect(screen.getByTestId('ai-law-submit')).toBeDisabled();
 
@@ -593,7 +599,7 @@ describe('new conversation kinds', () => {
     await fireEvent.changeText(screen.getByTestId('ai-law-section'), '103');
     await fireEvent.press(screen.getByTestId('ai-law-submit'));
 
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/c-law'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/c-law'));
     expect(lastBody(mock, 'POST', '/ai/conversations')).toEqual({ action: 'explain_law', params: { act: 'BNS', section: '103' }, language: 'en' });
     expect(within(await screen.findByTestId('ai-message-q-1')).getByText('Explain section 103 of BNS')).toBeTruthy();
   });
@@ -601,7 +607,8 @@ describe('new conversation kinds', () => {
   it('keeps case and document questions off honestly when the local AI model is unavailable', async () => {
     status = makeStatus({ local_available: false, case_ai_available: false, document_search: 'unavailable' });
     mockApi();
-    await open('/advocate/settings/ai/new');
+    await open('/advocate/ai/new');
+    await fireEvent.press(await screen.findByTestId('ai-attach'));
     expect(await screen.findByTestId('ai-case-unavailable')).toHaveTextContent(/never goes to external providers/);
     expect(screen.getByRole('radio', { name: 'About a case' })).toBeDisabled();
     expect(screen.getByRole('radio', { name: 'About a document' })).toBeDisabled();
@@ -641,7 +648,7 @@ describe('grounded answers', () => {
 
   it('marks verified and not verified references, the partial reading and the sources', async () => {
     caseConversationApi();
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     const answer = within(await screen.findByTestId('ai-message-m-2'));
 
     expect(answer.getByText('2 verified · 1 not verified')).toBeTruthy();
@@ -660,10 +667,10 @@ describe('grounded answers', () => {
 
   it('opens a verified library citation in the library viewer at its section', async () => {
     const mock = caseConversationApi();
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await fireEvent.press(within(await screen.findByTestId('ai-message-m-2')).getByTestId('ai-citation-open-0'));
 
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/library/lib-1'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/library/lib-1'));
     expect(await screen.findByText('Bharatiya Nyaya Sanhita, 2023')).toBeTruthy();
     expect(calls(mock, 'GET', '/ai/library/lib-1').at(-1)!.url.searchParams.get('section')).toBe('103');
     expect(within(screen.getByTestId('ai-library-section-103')).getByText('Section 103 — Punishment for murder')).toBeTruthy();
@@ -711,7 +718,7 @@ describe('grounded answers', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     const answer = within(await screen.findByTestId('ai-message-m-2'));
     expect(answer.getByTestId('ai-message-provider')).toHaveTextContent('Answered by the reference library (not written by AI)');
 
@@ -736,7 +743,7 @@ describe('grounded answers', () => {
 
   it('opens a citation found in a case document on the document screen', async () => {
     caseConversationApi();
-    await open('/advocate/settings/ai/c-1');
+    await open('/advocate/ai/c-1');
     await fireEvent.press(within(await screen.findByTestId('ai-message-m-2')).getByTestId('ai-citation-open-2'));
     await waitFor(() => expect(screen).toHavePathname('/advocate/documents/doc-1'));
   });
@@ -759,7 +766,7 @@ describe('legal library viewer', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai/library/lib-1?section=103');
+    await open('/advocate/ai/library/lib-1?section=103');
 
     expect(await screen.findByText('Section 103')).toBeTruthy();
     expect(screen.getByTestId('ai-library-notice')).toHaveTextContent(/imported from official or openly licensed sources/);
@@ -779,7 +786,7 @@ describe('legal library viewer', () => {
         ? ok(makeLibrary({ uuid: 'lib-2', kind: 'judgment', title: 'A v. B', short_name: null, citations: ['(2017) 10 SCC 1'], court: 'Supreme Court of India', sections: [], sections_count: 0, summary: 'Privacy is a fundamental right.' }))
         : undefined,
     );
-    await open('/advocate/settings/ai/library/lib-2');
+    await open('/advocate/ai/library/lib-2');
     expect(await screen.findByText('A v. B')).toBeTruthy();
     expect(screen.getByText('(2017) 10 SCC 1')).toBeTruthy();
     expect(screen.getByText('Supreme Court of India')).toBeTruthy();
@@ -812,7 +819,7 @@ describe('legal library viewer: status and judgment text', () => {
           )
         : undefined,
     );
-    await open('/advocate/settings/ai/library/lib-ipc?section=302');
+    await open('/advocate/ai/library/lib-ipc?section=302');
 
     expect(await screen.findByText('The Indian Penal Code, 1860')).toBeTruthy();
     expect(screen.getByTestId('ai-library-repealed')).toHaveTextContent('Repealed');
@@ -856,7 +863,7 @@ describe('legal library viewer: status and judgment text', () => {
           )
         : undefined,
     );
-    await open('/advocate/settings/ai/library/lib-j');
+    await open('/advocate/ai/library/lib-j');
 
     expect(await screen.findByText('Asha Rani v. State of NCT of Delhi')).toBeTruthy();
     expect(screen.getByText('CRL.M.C./1411/2023')).toBeTruthy();
@@ -882,7 +889,7 @@ describe('conversation list kinds', () => {
       }
       return undefined;
     });
-    await open('/advocate/settings/ai');
+    await open('/advocate/ai/history');
     const list = within(await screen.findByTestId('ai-conversations'));
     expect(list.getByTestId('ai-conversation-kind-c-1')).toHaveTextContent('General question');
     expect(list.getByTestId('ai-conversation-kind-c-2')).toHaveTextContent('About a case');
@@ -901,7 +908,7 @@ describe('Ask AI entry points', () => {
     mockApi();
     await open('/advocate/cases/case-1');
     await fireEvent.press(await screen.findByTestId('ask-ai-case'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/new'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/new'));
     expect(within(await screen.findByTestId('picked-case')).getByText('Sharma v. State of UP')).toBeTruthy();
   });
 
@@ -909,9 +916,9 @@ describe('Ask AI entry points', () => {
     mockApi();
     await open('/advocate/documents/doc-1');
     await fireEvent.press(await screen.findByTestId('ask-ai-document'));
-    await waitFor(() => expect(screen).toHavePathname('/advocate/settings/ai/new'));
+    await waitFor(() => expect(screen).toHavePathname('/advocate/ai/new'));
     expect(within(await screen.findByTestId('ai-picked-document')).getByText('FIR copy')).toBeTruthy();
-    expect(screen.getByRole('radio', { name: 'About a document' })).toBeSelected();
+    expect(screen.getByTestId('ai-setup-mode')).toHaveTextContent('About a document');
   });
 
   it('is hidden without the assistant permission', async () => {
@@ -951,7 +958,7 @@ describe('Hindi', () => {
         : undefined,
     );
     await act(() => i18n.changeLanguage('hi'));
-    await open('/advocate/settings/ai/c-1', advocate({ locale: 'hi' }));
+    await open('/advocate/ai/c-1', advocate({ locale: 'hi' }));
     expect(await screen.findByText('सत्यापित नहीं — स्रोत जाँचें')).toBeTruthy();
     expect(screen.getByTestId('ai-kind')).toHaveTextContent('केस के बारे में');
   });

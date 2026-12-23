@@ -30,7 +30,7 @@ const DocumentPicker = jest.requireMock('expo-document-picker') as { getDocument
 const FileSystem = jest.requireMock('expo-file-system') as { File: { downloadFileAsync: jest.Mock } };
 
 const ok = <T,>(data: T) => ({ body: { success: true, data } });
-const OPTIONS = { categories: ['account', 'billing', 'technical', 'verification', 'ai', 'courts', 'other'], statuses: [], max_files: 3, max_upload_mb: 10, file_types: ['pdf', 'jpg'], reopen_days: 7 };
+const OPTIONS = { categories: ['account', 'billing', 'technical', 'verification', 'ai', 'other'], statuses: [], max_files: 3, max_upload_mb: 10, file_types: ['pdf', 'jpg'], reopen_days: 7 };
 
 function summary(overrides: Partial<TicketSummary> = {}): TicketSummary {
   return {

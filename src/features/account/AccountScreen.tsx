@@ -1,14 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Stack } from 'expo-router';
-import { ChevronRight, KeyRound, LogOut, Monitor, Save, ShieldCheck, Smartphone } from 'lucide-react-native';
+import { BadgeCheck, KeyRound, LogOut, Mail, Monitor, Phone, Save, Scale, ShieldCheck, Smartphone, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Avatar, Badge, Button, Card, ConfirmDialog, Notice, ScreenHeader, SkeletonRows, TextField, useToast } from '@/components/ui';
+import { Avatar, Badge, Button, Card, ConfirmDialog, IconTile, Notice, ScreenHeader, SkeletonRows, TextField, useToast, type Tone } from '@/components/ui';
 import { accountApi, type DeviceKind, type DeviceSession } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/context';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
@@ -27,8 +26,8 @@ import { themedStyles } from '@/theme/themedStyles';
 const devicesKey = ['account', 'devices'] as const;
 
 /**
- * The More tab for advocates and clients (owner request 2026-12-16): a grouped menu of categories, the practice switcher
- * for advocates, and sign-out. Profile, password and devices, and notification settings open their own screens.
+ * The More tab for advocates and clients (owner request 2026-12-16): a grouped menu of categories and the practice switcher
+ * for advocates (sign-out is in the side menu). Profile, password and devices, and notification settings open their own screens.
  */
 export function AccountScreen() {
   const { t } = useTranslation();
@@ -41,12 +40,16 @@ export function AccountScreen() {
     <Screen testID="account-screen">
       <ScreenHeader title={t('account.title')} />
       {advocate ? <PracticeSwitcher /> : null}
-      {role ? <MoreMenu role={role} user={user} footer={<SignOutSection advocate={advocate} compact />} /> : null}
+      {/* No sign-out here: it is in the side menu, and "Sign out everywhere" in Password and devices (owner request 2026-12-22). */}
+      {role ? <MoreMenu role={role} user={user} /> : null}
     </Screen>
   );
 }
 
-/** Profile, language and (advocates) the professional details. */
+/**
+ * Profile (opened from the side menu; redesigned 2026-12-23): who you are at the top, then personal details and
+ * (advocates) the professional details, each a card with an icon. The language is in More → Display only.
+ */
 export function ProfileSettingsScreen() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -54,6 +57,7 @@ export function ProfileSettingsScreen() {
   return (
     <Screen testID="profile-settings-screen">
       <Stack.Screen options={{ title: t('account.profileTitle') }} />
+      <ProfileHero user={user} />
       <ProfileSection key={`profile-${user.uuid}`} user={user} />
       {user.roles.includes('advocate') ? <AdvocateSection key={`advocate-${user.uuid}`} user={user} /> : null}
     </Screen>
@@ -90,14 +94,16 @@ export function NotificationSettingsScreen() {
   );
 }
 
-function Section({ title, description, children, testID }: { title: string; description?: string; children: ReactNode; testID?: string }) {
+/** A settings card (profile, password and devices): an icon, a title and an optional badge, no description. */
+function Group({ icon, tone = 'primary', title, badge, children, testID }: { icon: LucideIcon; tone?: Tone; title: string; badge?: ReactNode; children: ReactNode; testID?: string }) {
   return (
     <Card padding="lg" testID={testID}>
-      <View style={styles.sectionHeader}>
-        <Text variant="heading" accessibilityRole="header">
+      <View style={styles.groupHeader}>
+        <IconTile icon={icon} tone={tone} />
+        <Text variant="heading" accessibilityRole="header" style={styles.groupTitle} numberOfLines={1}>
           {title}
         </Text>
-        {description ? <Text variant="small">{description}</Text> : null}
+        {badge ? <View>{badge}</View> : null}
       </View>
       {children}
     </Card>
@@ -109,10 +115,49 @@ function useFeedback(error: unknown) {
   return { errors: fieldErrors(error), message: formError(error, t('auth.genericError'), t('auth.networkError')) };
 }
 
+/** Avatar, name, roles and how to reach you, each with whether it is verified (the mobile number cannot be changed here). */
+function ProfileHero({ user }: { user: AuthUser }) {
+  const { t } = useTranslation();
+  return (
+    <Card padding="lg" testID="profile-hero">
+      <View style={styles.hero}>
+        <Avatar name={user.name} size={64} />
+        <View style={styles.heroText}>
+          <Text variant="title" numberOfLines={2}>
+            {user.name}
+          </Text>
+          <View style={styles.inline}>
+            {user.roles.map((role) => (
+              <Badge key={role} label={t(`roles.${role}`)} tone="primary" />
+            ))}
+          </View>
+        </View>
+      </View>
+      <View style={styles.contacts}>
+        {user.phone ? <ContactRow icon={Phone} value={user.phone} verified={Boolean(user.phone_verified_at)} testID="profile-phone" /> : null}
+        {user.email ? <ContactRow icon={Mail} value={user.email} verified={Boolean(user.email_verified_at)} testID="profile-email" /> : null}
+      </View>
+    </Card>
+  );
+}
 
-
-
-
+function ContactRow({ icon: Icon, value, verified, testID }: { icon: LucideIcon; value: string; verified: boolean; testID: string }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.contact} testID={testID}>
+      <Icon size={16} color={tokens.color.muted} />
+      <Text variant="small" numberOfLines={1} style={styles.contactValue}>
+        {value}
+      </Text>
+      <Badge
+        label={verified ? t('account.verified') : t('account.notVerified')}
+        tone={verified ? 'success' : 'warning'}
+        icon={verified ? BadgeCheck : undefined}
+        style={styles.center}
+      />
+    </View>
+  );
+}
 
 function ProfileSection({ user }: { user: AuthUser }) {
   const { t } = useTranslation();
@@ -121,45 +166,33 @@ function ProfileSection({ user }: { user: AuthUser }) {
   const [email, setEmail] = useState(user.email ?? '');
   const save = useMutation({ mutationFn: accountApi.updateProfile, onSuccess: setUser });
   const { errors, message } = useFeedback(save.error);
+  const changed = name.trim() !== user.name || (email.trim() || null) !== (user.email ?? null);
 
   return (
-    <Section title={t('account.profileTitle')} description={t('account.profileDescription')} testID="profile-section">
-      <View style={styles.identity}>
-        <Avatar name={user.name} size={48} />
-        <View style={styles.identityText}>
-          <Text weight="semibold">{user.name}</Text>
-          <Text variant="small">{user.roles.map((role) => t(`roles.${role}`)).join(', ')}</Text>
-        </View>
-      </View>
+    <Group icon={UserRound} title={t('account.personalTitle')} testID="profile-section">
       {message ? <Notice tone="danger" message={message} /> : null}
-      {save.isSuccess ? <Notice tone="success" message={t('account.saved')} /> : null}
+      {save.isSuccess && !changed ? <Notice tone="success" message={t('account.saved')} /> : null}
       <TextField label={t('account.name')} value={name} onChangeText={setName} error={errors.name} autoComplete="name" />
       <TextField
         label={t('account.email')}
         value={email}
         onChangeText={setEmail}
         error={errors.email}
-        hint={user.email ? (user.email_verified_at ? t('account.verified') : t('account.notVerified')) : undefined}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
       />
       <EmailVerification key={`email-${user.email ?? ''}`} user={user} />
-      <View style={styles.readOnly}>
-        <Text variant="label">{t('account.phone')}</Text>
-        <View style={styles.inline}>
-          <Text>{user.phone ?? t('account.notSet')}</Text>
-          {user.phone ? (
-            <Badge label={user.phone_verified_at ? t('account.verified') : t('account.notVerified')} tone={user.phone_verified_at ? 'success' : 'neutral'} />
-          ) : null}
-        </View>
-        <Text variant="small">{t('account.phoneNote')}</Text>
-      </View>
-      <Button title={t('account.save')} icon={Save} loading={save.isPending} onPress={() => save.mutate({ name, email: email.trim() || null })} />
-      <View style={styles.divider} />
-      <LanguageSwitcher />
-      <Text variant="small">{t('account.languageHint')}</Text>
-    </Section>
+      <Button
+        title={t('account.save')}
+        icon={Save}
+        block
+        disabled={!changed}
+        loading={save.isPending}
+        onPress={() => save.mutate({ name, email: email.trim() || null })}
+        testID="profile-save"
+      />
+    </Group>
   );
 }
 
@@ -172,31 +205,41 @@ function AdvocateSection({ user }: { user: AuthUser }) {
   const status = profile?.verification_status ?? 'unverified';
   const save = useMutation({ mutationFn: accountApi.updateAdvocateProfile, onSuccess: setUser });
   const { errors, message } = useFeedback(save.error);
+  const changed = enrollment.trim() !== (profile?.enrollment_number ?? '') || council.trim() !== (profile?.bar_council ?? '');
 
   return (
-    <Section title={t('account.advocateTitle')} description={t('account.advocateDescription')} testID="advocate-section">
-      <View style={styles.inline}>
-        <Text variant="label">{t('account.verification')}:</Text>
+    <Group
+      icon={Scale}
+      tone="warning"
+      title={t('account.advocateTitle')}
+      badge={
         <Badge
           label={t(`account.verificationStatus.${status}`)}
           tone={status === 'verified' ? 'success' : status === 'pending' ? 'warning' : 'neutral'}
           testID="verification-status"
         />
-      </View>
-      <Link href={verificationRoutes.home} asChild>
-        <Button title={t('verification.open')} variant="secondary" size="sm" icon={ShieldCheck} iconRight={ChevronRight} testID="open-verification" />
-      </Link>
+      }
+      testID="advocate-section"
+    >
       {message ? <Notice tone="danger" message={message} /> : null}
-      {save.isSuccess ? <Notice tone="success" message={t('account.saved')} /> : null}
+      {save.isSuccess && !changed ? <Notice tone="success" message={t('account.saved')} /> : null}
       <TextField label={t('account.enrollmentNumber')} value={enrollment} onChangeText={setEnrollment} error={errors.enrollment_number} autoCapitalize="characters" />
       <TextField label={t('account.barCouncil')} value={council} onChangeText={setCouncil} error={errors.bar_council} />
-      <Button
-        title={t('account.save')}
-        icon={Save}
-        loading={save.isPending}
-        onPress={() => save.mutate({ enrollment_number: enrollment.trim() || null, bar_council: council.trim() || null })}
-      />
-    </Section>
+      <View style={styles.actions}>
+        <Link href={verificationRoutes.home} asChild>
+          <Button title={t('verification.open')} variant="secondary" icon={ShieldCheck} style={styles.action} testID="open-verification" />
+        </Link>
+        <Button
+          title={t('account.save')}
+          icon={Save}
+          disabled={!changed}
+          loading={save.isPending}
+          onPress={() => save.mutate({ enrollment_number: enrollment.trim() || null, bar_council: council.trim() || null })}
+          style={styles.action}
+          testID="advocate-save"
+        />
+      </View>
+    </Group>
   );
 }
 
@@ -219,14 +262,20 @@ function PasswordSection({ user }: { user: AuthUser }) {
     },
   });
   const { errors, message } = useFeedback(save.error);
-  const description = user.has_password ? t('account.passwordDescription', { min: minPassword }) : t('account.setPasswordDescription');
+  const hint = user.has_password ? t('account.passwordDescription', { min: minPassword }) : t('account.setPasswordDescription');
 
   return (
-    <Section title={t('account.passwordTitle')} description={description} testID="password-section">
+    <Group
+      icon={KeyRound}
+      title={t('account.passwordTitle')}
+      badge={<Badge label={user.has_password ? t('account.passwordIsSet') : t('account.notSet')} tone={user.has_password ? 'success' : 'neutral'} />}
+      testID="password-section"
+    >
       {!user.email ? (
         <Notice message={t('account.passwordNeedsEmail')} />
       ) : (
         <>
+          <Text variant="small">{hint}</Text>
           {message ? <Notice tone="danger" message={message} /> : null}
           {save.isSuccess ? <Notice tone="success" message={t('account.passwordSaved')} /> : null}
           {user.has_password ? (
@@ -253,6 +302,7 @@ function PasswordSection({ user }: { user: AuthUser }) {
           <Button
             title={user.has_password ? t('account.updatePassword') : t('account.setPassword')}
             icon={KeyRound}
+            block
             loading={save.isPending}
             onPress={() =>
               save.mutate({ current_password: user.has_password ? current : undefined, password, password_confirmation: confirmation })
@@ -260,7 +310,7 @@ function PasswordSection({ user }: { user: AuthUser }) {
           />
         </>
       )}
-    </Section>
+    </Group>
   );
 }
 
@@ -292,9 +342,10 @@ function DevicesSection({ advocate }: { advocate: boolean }) {
   const items = (devices.data ?? []).filter((device) => advocate || kindOf(device) === 'app');
 
   return (
-    <Section
+    <Group
+      icon={ShieldCheck}
       title={advocate ? t('account.devicesTitleAll') : t('account.devicesTitle')}
-      description={advocate ? t('account.devicesDescriptionAll') : t('account.devicesDescription')}
+      badge={items.length > 0 ? <Badge label={String(items.length)} tone="primary" /> : null}
       testID="devices-section"
     >
       {devices.isPending ? (
@@ -304,39 +355,48 @@ function DevicesSection({ advocate }: { advocate: boolean }) {
       ) : items.length === 0 ? (
         <Text variant="small">{advocate ? t('account.noDevicesAll') : t('account.noDevices')}</Text>
       ) : (
-        items.map((device) => {
-          const web = kindOf(device) === 'web';
-          const Icon = web ? Monitor : Smartphone;
-          return (
-            <View key={`${kindOf(device)}-${device.id}`} style={styles.device} testID={`device-${kindOf(device)}-${device.id}`}>
-              <Icon size={20} color={tokens.color.muted} />
-              <View style={styles.deviceText}>
-                <View style={styles.inline}>
-                  <Text weight="medium" numberOfLines={1}>
-                    {device.name}
-                  </Text>
-                  {device.current ? <Badge label={t('account.thisDevice')} tone="primary" /> : null}
+        <View style={styles.deviceList}>
+          {items.map((device, index) => {
+            const web = kindOf(device) === 'web';
+            return (
+              <View
+                key={`${kindOf(device)}-${device.id}`}
+                style={[styles.device, index > 0 && styles.deviceDivider]}
+                testID={`device-${kindOf(device)}-${device.id}`}
+              >
+                <IconTile icon={web ? Monitor : Smartphone} tone={device.current ? 'primary' : 'neutral'} />
+                <View style={styles.deviceText}>
+                  <View style={styles.inline}>
+                    <Text weight="semibold" numberOfLines={1} style={styles.deviceName}>
+                      {device.name}
+                    </Text>
+                    {device.current ? <Badge label={t('account.thisDevice')} tone="success" /> : null}
+                  </View>
+                  <View style={styles.meta}>
+                    <Text variant="caption">{web ? t('account.kindWeb') : t('account.kindApp')}</Text>
+                    <Text variant="caption">·</Text>
+                    <Text variant="caption">
+                      {device.last_used_at ? t('account.lastUsed', { date: format(device.last_used_at) }) : t('account.neverUsed')}
+                    </Text>
+                  </View>
+                  {web && device.network ? <Text variant="caption">{t('account.network', { network: device.network })}</Text> : null}
                 </View>
-                <Text variant="caption">{web ? t('account.kindWeb') : t('account.kindApp')}</Text>
-                {web && device.network ? <Text variant="small">{t('account.network', { network: device.network })}</Text> : null}
-                <Text variant="small">
-                  {device.last_used_at ? t('account.lastUsed', { date: format(device.last_used_at) }) : t('account.neverUsed')}
-                </Text>
+                {device.current ? null : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={LogOut}
+                    title={t('account.signOutDevice')}
+                    accessibilityLabel={t('account.signOutDeviceLabel', { name: device.name })}
+                    loading={end.isPending && end.variables?.id === device.id && kindOf(end.variables) === kindOf(device)}
+                    onPress={() => setConfirming(device)}
+                    testID={`end-${kindOf(device)}-${device.id}`}
+                  />
+                )}
               </View>
-              {device.current ? null : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  title={t('account.signOutDevice')}
-                  accessibilityLabel={t('account.signOutDeviceLabel', { name: device.name })}
-                  loading={end.isPending && end.variables?.id === device.id && kindOf(end.variables) === kindOf(device)}
-                  onPress={() => setConfirming(device)}
-                  testID={`end-${kindOf(device)}-${device.id}`}
-                />
-              )}
-            </View>
-          );
-        })
+            );
+          })}
+        </View>
       )}
       <ConfirmDialog
         visible={confirming !== null}
@@ -351,7 +411,7 @@ function DevicesSection({ advocate }: { advocate: boolean }) {
         onCancel={() => setConfirming(null)}
         testID="end-device-dialog"
       />
-    </Section>
+    </Group>
   );
 }
 
@@ -360,8 +420,8 @@ function kindOf(device: DeviceSession): DeviceKind {
   return device.kind === 'web' ? 'web' : 'app';
 }
 
-/** Sign out; `compact` (the More menu) shows only "Sign out", the full one also signs out everywhere. */
-function SignOutSection({ advocate, compact = false }: { advocate: boolean; compact?: boolean }) {
+/** Sign out here or everywhere (Password and devices). */
+function SignOutSection({ advocate }: { advocate: boolean }) {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const [pending, setPending] = useState<'here' | 'everywhere' | null>(null);
@@ -371,32 +431,34 @@ function SignOutSection({ advocate, compact = false }: { advocate: boolean; comp
     void signOut({ everywhere });
   };
 
-  if (compact) {
-    return (
-      <Button variant="secondary" icon={LogOut} title={t('account.signOut')} loading={pending === 'here'} disabled={pending !== null} onPress={() => run(false)} testID="more-sign-out" />
-    );
-  }
-
   return (
-    <Section title={t('account.sessionTitle')} description={advocate ? t('account.sessionDescriptionAll') : t('account.sessionDescription')}>
-      <View style={styles.inline}>
-        <Button variant="secondary" icon={LogOut} title={t('account.signOut')} loading={pending === 'here'} disabled={pending !== null} onPress={() => run(false)} />
-        <Button variant="danger" icon={LogOut} title={t('account.signOutEverywhere')} loading={pending === 'everywhere'} disabled={pending !== null} onPress={() => run(true)} />
-      </View>
-      <Text variant="small" testID="sign-out-everywhere-note">
+    <Group icon={LogOut} tone="danger" title={t('account.sessionTitle')}>
+      <Button variant="secondary" icon={LogOut} block title={t('account.signOut')} loading={pending === 'here'} disabled={pending !== null} onPress={() => run(false)} />
+      <Button variant="danger" icon={LogOut} block title={t('account.signOutEverywhere')} loading={pending === 'everywhere'} disabled={pending !== null} onPress={() => run(true)} />
+      <Text variant="caption" style={styles.note} testID="sign-out-everywhere-note">
         {advocate ? t('account.signOutEverywhereNoteAll') : t('account.signOutEverywhereNote')}
       </Text>
-    </Section>
+    </Group>
   );
 }
 
 const styles = themedStyles(() => StyleSheet.create({
-  sectionHeader: { gap: tokens.space.xxs },
-  identity: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4 },
-  identityText: { flex: 1, gap: tokens.space.xxs },
-  readOnly: { gap: tokens.space.xs + 2 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md },
+  heroText: { flex: 1, minWidth: 0, gap: tokens.space.xs },
+  contacts: { gap: tokens.space.sm, paddingTop: tokens.space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tokens.color.border },
+  contact: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  contactValue: { flex: 1, minWidth: 0 },
+  center: { alignSelf: 'center' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
+  action: { flexGrow: 1 },
   inline: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: tokens.space.sm },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: tokens.color.border },
-  device: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4 },
+  groupHeader: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4 },
+  groupTitle: { flex: 1 },
+  deviceList: { gap: 0 },
+  device: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4, paddingVertical: tokens.space.sm + 2 },
+  deviceDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tokens.color.border },
   deviceText: { flex: 1, minWidth: 0, gap: tokens.space.xxs },
+  deviceName: { flexShrink: 1 },
+  meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: tokens.space.xs },
+  note: { textAlign: 'center' },
 }));

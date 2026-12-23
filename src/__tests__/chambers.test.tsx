@@ -267,7 +267,8 @@ const ready = <T,>(data: T): Widget<T> => ({ status: 'ready', module: null, data
 function dashboard(practiceName: string, chambers: ChambersWidgetData = { invitations: [], memberships: [], current: null }): AdvocateDashboardData {
   const empty = { status: 'unavailable', module: 'billing', data: null } as const;
   return {
-    user: { name: 'Asha Verma' },
+    // The greeting no longer names the practice (2026-12-22), so the tests tell the dashboards apart by the welcome line.
+    user: { name: practiceName },
     practice: { uuid: 'x', name: practiceName, type: 'chamber', role: 'owner' },
     verification_status: 'verified',
     widgets: {
@@ -277,7 +278,6 @@ function dashboard(practiceName: string, chambers: ChambersWidgetData = { invita
       clients: ready({ total: 0, with_portal: 0, recent: [] }),
       documents: ready({ total: 0, this_week: 0, shared: 0, recent: [] }),
       chambers: ready(chambers),
-      court_tracker: { ...empty, module: 'court_tracker' },
       legal_ai: { ...empty, module: 'legal_ai' },
       notifications: ready({ unread_count: 0, items: [] }),
       account_setup: ready({ completed: 4, total: 4, items: [] }),
@@ -452,8 +452,9 @@ describe('practice selection', () => {
   it('forgets the selected practice on sign-out', async () => {
     setSelectedPractice('ch-1');
     mockApi();
-    await open('/advocate/settings');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
+    await open('/advocate');
+    await fireEvent.press(await screen.findByTestId('open-profile-drawer'));
+    await fireEvent.press(await screen.findByTestId('drawer-sign-out'));
     await waitFor(() => expect(getSelectedPractice()).toBeNull());
   });
 });
@@ -751,7 +752,7 @@ describe('chamber detail', () => {
 
     // The owner role is shown but locked.
     await fireEvent.press(within(await screen.findByTestId('role-picker')).getByRole('radio', { name: 'Owner' }));
-    expect(screen.getByTestId('role-owner-audit.view').props.disabled).toBe(true);
+    expect(screen.getByTestId('role-owner-audit.view')).toBeDisabled();
     expect(screen.queryByTestId('save-role-owner')).toBeNull();
 
     await fireEvent.press(within(screen.getByTestId('role-picker')).getByRole('radio', { name: 'Junior advocate' }));
@@ -759,7 +760,7 @@ describe('chamber detail', () => {
     expect(section.getByText('Customized')).toBeTruthy();
     expect(section.getByText('Share documents')).toBeTruthy();
     expect(section.getByText("Share documents with the case's clients.")).toBeTruthy();
-    expect(screen.getByTestId('role-junior_advocate-documents.share').props.value).toBe(false);
+    expect(screen.getByTestId('role-junior_advocate-documents.share')).not.toBeChecked();
 
     await fireEvent(screen.getByTestId('role-junior_advocate-documents.share'), 'valueChange', true);
     await fireEvent.press(screen.getByTestId('save-role-junior_advocate'));
@@ -880,7 +881,7 @@ describe('assignment', () => {
     await fireEvent.press(within(screen.getByTestId('case-responsible')).getByRole('radio', { name: 'Priya Singh' }));
     // Priya is now responsible, so she is not offered for the team; Rohan stays, Asha joins.
     expect(screen.queryByTestId('team-u-3')).toBeNull();
-    expect(screen.getByTestId('team-u-2').props.value).toBe(true);
+    expect(screen.getByTestId('team-u-2')).toBeChecked();
     await fireEvent(screen.getByTestId(`team-${ME}`), 'valueChange', true);
     await fireEvent.press(screen.getByTestId('save-team'));
 

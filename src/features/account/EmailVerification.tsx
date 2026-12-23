@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { MailCheck, Send } from 'lucide-react-native';
+import { MailCheck, MailWarning, Send } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import type { TFunction } from 'i18next';
 
 import { Text } from '@/components/Text';
 import { Badge, Button, Notice, TextField } from '@/components/ui';
+import { softTone } from '@/components/ui/tones';
 import { accountApi } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/context';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
@@ -48,9 +49,8 @@ export function EmailVerification({ user }: { user: AuthUser }) {
 
   if (user.email_verified_at) {
     return (
-      <View style={styles.box} testID="email-verification">
+      <View style={styles.verifiedBox} testID="email-verification">
         <View style={styles.inline}>
-          <Text variant="label">{t('account.emailVerification.title')}:</Text>
           <Badge tone="success" icon={MailCheck} label={t('account.verified')} testID="email-verification-status" />
         </View>
         {verify.isSuccess ? <Notice tone="success" message={t('account.emailVerification.verified')} /> : null}
@@ -65,11 +65,13 @@ export function EmailVerification({ user }: { user: AuthUser }) {
 
   return (
     <View style={styles.box} testID="email-verification">
-      <View style={styles.inline}>
-        <Text variant="label">{t('account.emailVerification.title')}:</Text>
+      <View style={styles.row}>
+        <MailWarning size={18} color={softTone.warning.foreground} />
+        <Text variant="small" weight="semibold" style={styles.grow} accessibilityLabel={t('account.emailVerification.description', { email: user.email })}>
+          {t('account.emailVerification.title')}
+        </Text>
         <Badge tone="warning" label={t('account.notVerified')} testID="email-verification-status" />
       </View>
-      <Text variant="small">{t('account.emailVerification.description', { email: user.email })}</Text>
 
       {sendMessage ? <Notice tone="danger" message={sendMessage} testID="email-send-error" /> : null}
       {sent ? (
@@ -85,11 +87,12 @@ export function EmailVerification({ user }: { user: AuthUser }) {
 
       <Button
         title={sent ? t('account.emailVerification.resend') : t('account.emailVerification.send')}
-        variant="secondary"
+        variant={sent ? 'secondary' : 'primary'}
+        size="sm"
         icon={Send}
         loading={send.isPending}
         onPress={() => send.mutate()}
-        style={styles.alignStart}
+        block
         testID="email-send-code"
       />
 
@@ -113,7 +116,7 @@ export function EmailVerification({ user }: { user: AuthUser }) {
             disabled={code.length < 4}
             loading={verify.isPending}
             onPress={() => verify.mutate(code)}
-            style={styles.alignStart}
+            block
             testID="email-verify"
           />
         </>
@@ -123,7 +126,9 @@ export function EmailVerification({ user }: { user: AuthUser }) {
 }
 
 const styles = themedStyles(() => StyleSheet.create({
-  box: { gap: tokens.space.sm + 2 },
+  box: { gap: tokens.space.sm + 2, padding: tokens.space.sm + 4, borderRadius: tokens.radius.control, backgroundColor: softTone.warning.background },
+  verifiedBox: { gap: tokens.space.sm, marginTop: -tokens.space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  grow: { flex: 1, minWidth: 0 },
   inline: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: tokens.space.sm },
-  alignStart: { alignSelf: 'flex-start' },
 }));

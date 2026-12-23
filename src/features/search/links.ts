@@ -9,7 +9,6 @@ import { chatRoutes } from '@/features/chat/routes';
 import { communityRoutes } from '@/features/community/routes';
 import { documentRoutes } from '@/features/documents/routes';
 import { hearingRoutes, taskRoutes } from '@/features/hearings/routes';
-import { networkRoutes } from '@/features/network/routes';
 import { notificationHref } from '@/features/notifications/push';
 import { practiceRoutes } from '@/features/practice/routes';
 
@@ -47,10 +46,6 @@ export function searchHref(item: Pick<SearchItem, 'type' | 'uuid' | 'link'>, rol
       return role === 'advocate' ? documentRoutes.document(own) : documentRoutes.myDocument(own);
     case 'note':
       return role === 'advocate' && caseUuid ? (`${practiceRoutes.case(caseUuid) as string}?tab=notes` as Href) : null;
-    case 'advocate':
-      return role === 'advocate' ? networkRoutes.advocate(own) : null;
-    case 'referral':
-      return role === 'advocate' ? networkRoutes.referral(own) : null;
     case 'chat':
     case 'conversation':
       return chatRoutes(role).conversation(id('conversation') ?? own);

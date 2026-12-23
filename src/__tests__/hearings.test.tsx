@@ -440,6 +440,8 @@ describe('tasks', () => {
     expect(within(screen.getByTestId('task-row-task-2')).getByText(/No due date/)).toBeTruthy();
     expect(screen.getByText('Showing 1–15 of 16')).toBeTruthy();
 
+    // Priority and due date sit in the Filters sheet.
+    await fireEvent.press(screen.getByTestId('tasks-filters'));
     await fireEvent.press(within(screen.getByTestId('task-priority-filter')).getByRole('radio', { name: 'Urgent' }));
     await waitFor(() => expect(requests(mock, 'GET', '/tasks').at(-1)!.url.searchParams.get('priority')).toBe('urgent'));
     await fireEvent.press(within(screen.getByTestId('task-due-filter')).getByRole('radio', { name: 'Overdue' }));

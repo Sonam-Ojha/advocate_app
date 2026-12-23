@@ -15,11 +15,8 @@ export const PLAN_FEATURES = [
   'ai_assistant',
   'legal_ai',
   'chambers',
-  'networking',
   'community',
-  'court_tracker',
   'groups',
-  'case_referrals',
   'advanced_analytics',
   'legal_knowledge',
 ] as const;
@@ -37,7 +34,6 @@ export const PLAN_LIMITS = [
   'chamber_members',
   'junior_advocates',
   'groups',
-  'case_referrals_monthly',
 ] as const;
 export type PlanLimit = (typeof PLAN_LIMITS)[number];
 

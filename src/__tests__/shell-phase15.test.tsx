@@ -6,7 +6,6 @@ import { Keyboard, Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
 import SearchRoute from '@/app/search';
-import { env } from '@/config/env';
 import type { AuthUser } from '@/features/auth/types';
 import { isConversationPath } from '@/features/shell/FloatingActions';
 import { setHeaderAction } from '@/features/shell/headerAction';
@@ -44,12 +43,13 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe('header (D9)', () => {
-  it('has the menu on the left, the brand name from configuration, search and the bell on the right', async () => {
+  it('has the menu on the left, the title without the brand name, search and the bell on the right', async () => {
     mockApi({});
     await renderRouter(routes(aiAdvocate()), { initialUrl: '/advocate' });
     await screen.findByText('home-stub');
     expect(screen.getByTestId('open-profile-drawer').props.accessibilityLabel).toBe('Open menu');
-    expect(screen.getByTestId('header-brand-name')).toHaveTextContent(env.appName);
+    // The purple brand name above the title was removed (2026-12-22).
+    expect(screen.queryByTestId('header-brand-name')).toBeNull();
     expect(screen.getByTestId('notification-bell')).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId('header-search'));

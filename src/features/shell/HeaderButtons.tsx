@@ -1,6 +1,6 @@
 /**
- * Header of the role areas (Phase 15, D9): the menu button (left, opens the drawer), the brand
- * name from the configuration, and on the right the screen's own action, search and the
+ * Header of the role areas (Phase 15, D9): the menu button (left, opens the drawer, Dashboard only), the
+ * screen title, and on the right the screen's own action, search and the
  * notification bell.
  */
 import { router } from 'expo-router';
@@ -10,7 +10,6 @@ import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
 import { useAuth } from '@/features/auth/context';
-import { useBranding } from '@/features/branding/context';
 import { searchRoutes } from '@/features/search/routes';
 import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
@@ -41,14 +40,10 @@ export function MenuButton() {
 /** @deprecated Phase 14 name of the menu button. */
 export const ProfileButton = MenuButton;
 
-/** The brand (from configuration) above the screen title. */
+/** The screen title in the header (the brand name above it was removed on 2026-12-22). */
 export function BrandTitle({ title }: { title?: string }) {
-  const { appName } = useBranding();
   return (
     <View style={styles.title} testID="header-brand">
-      <Text variant="caption" weight="semibold" tone="primary" numberOfLines={1} testID="header-brand-name">
-        {appName}
-      </Text>
       {title ? (
         <Text variant="heading" numberOfLines={1} accessibilityRole="header">
           {title}

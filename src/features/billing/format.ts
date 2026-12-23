@@ -139,7 +139,7 @@ export function limitValue(key: string, value: number | null | undefined, t: TFu
 export const USAGE_GROUPS: { key: 'practice' | 'ai' | 'team'; limits: PlanLimit[] }[] = [
   { key: 'practice', limits: ['active_cases', 'clients', 'storage_mb', 'upload_mb'] },
   { key: 'ai', limits: ['ai_daily_requests', 'ai_monthly_requests', 'ai_monthly_tokens'] },
-  { key: 'team', limits: ['chamber_members', 'junior_advocates', 'groups', 'case_referrals_monthly'] },
+  { key: 'team', limits: ['chamber_members', 'junior_advocates', 'groups'] },
 ];
 
 /** Share of a limit used, 0–100 (null when there is no limit or nothing is counted). */

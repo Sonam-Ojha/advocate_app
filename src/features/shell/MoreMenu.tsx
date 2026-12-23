@@ -1,6 +1,6 @@
 /**
  * The More tab as a grouped settings menu (owner request 2026-12-16; the profile is in the side menu): every screen sorted into
- * categories (account, practice, messages and alerts, app settings, help and support, privacy). Forms that used to sit
+ * categories (your work, account and billing, settings, help and privacy; 2026-12-22). Forms that used to sit
  * on this screen (profile, password and devices, notification settings) have their own screens. Routes only from the
  * features' route helpers; a feature switched off for the platform or the person hides its row.
  */
@@ -17,7 +17,6 @@ import {
   MailPlus,
   Palette,
   ShieldCheck,
-  UsersRound,
   UserX,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -26,11 +25,11 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Badge, Card } from '@/components/ui';
+import { Badge, Card, type Tone } from '@/components/ui';
+import { softTone } from '@/components/ui/tones';
 import { accountRoutes } from '@/features/account/routes';
 import { useAuth } from '@/features/auth/context';
-import { featureFlags, featureState, type FeatureKey } from '@/features/auth/featureAccess';
-import { FeatureNotice } from '@/features/account/FeatureNotice';
+import { featureFlags } from '@/features/auth/featureAccess';
 import type { AuthUser } from '@/features/auth/types';
 import { AccessBadge } from '@/features/billing/components';
 import { useSubscriptionAccess } from '@/features/billing/queries';
@@ -40,7 +39,6 @@ import { chamberRoutes } from '@/features/chambers/routes';
 import { clientInvitationRoutes } from '@/features/clientInvitation/routes';
 import { documentRoutes } from '@/features/documents/routes';
 import { hearingRoutes } from '@/features/hearings/routes';
-import { networkRoutes } from '@/features/network/routes';
 import { LinkRow } from '@/features/practice/components';
 import { supportRoutes } from '@/features/support/routes';
 import { usePublicConfig } from '@/features/system/queries';
@@ -59,77 +57,73 @@ export interface MoreItem {
 }
 
 export interface MoreSection {
-  key: 'account' | 'practice' | 'communication' | 'app' | 'help' | 'privacy';
+  key: 'work' | 'account' | 'settings' | 'help';
   title: string;
+  /** Colour of the section's row icons, so each group is easy to tell apart. */
+  tone: Tone;
   items: MoreItem[];
 }
 
-/** Advocates may use the Legal AI assistant (Phase 09). */
-
 /**
- * The menu for a role. `features` is the platform switches merged with the person's own (`false` hides a row);
- * `permissions` gates the Legal AI assistant.
+ * The menu for a role (regrouped 2026-12-22: daily work first, no one-row sections). `_features` (the platform switches
+ * merged with the person's own) and `permissions` are kept for callers: no row depends on them now.
  */
-export function moreSections(role: AppRole, features: Record<string, boolean> | undefined, t: (key: string) => string, permissions: string[] = []): MoreSection[] {
+export function moreSections(role: AppRole, _features: Record<string, boolean> | undefined, t: (key: string) => string, _permissions: string[] = []): MoreSection[] {
   const shell = shellRoutes(role);
   const account = accountRoutes(role);
-  const on = (key: string) => features?.[key] !== false;
   const advocate = role === 'advocate';
 
   const item = (key: string, label: string, icon: LucideIcon, href: Href, testID = `more-${key}`): MoreItem => ({ key, label, icon, href, testID });
-  const sections: { key: MoreSection['key']; title: string; items: (MoreItem | false)[] }[] = [
+  const sections: { key: MoreSection['key']; title: string; tone: Tone; items: (MoreItem | false)[] }[] = [
     {
-      key: 'account',
-      title: t('shell.more.sections.account'),
-      items: [
-        advocate && item('verification', t('verification.title'), ShieldCheck, verificationRoutes.home, 'account-link-verification'),
-        !advocate && item('invitation', t('clientInvitation.title'), MailPlus, clientInvitationRoutes.accept(), 'account-link-invitation'),
-        item('sign-in', t('shell.more.items.signIn'), KeyRound, account.devices),
-        item('security', t('security.title'), Fingerprint, shell.security),
-      ],
-    },
-    {
-      key: 'practice',
-      title: advocate ? t('shell.more.sections.practice') : t('shell.more.sections.cases'),
+      // What the person opens every day.
+      key: 'work',
+      title: advocate ? t('shell.more.sections.work') : t('shell.more.sections.cases'),
+      tone: 'primary',
       items: advocate
         ? [
             item('hearings', t('nav.hearings'), CalendarClock, hearingRoutes.home()),
             item('documents', t('nav.documents'), FileText, documentRoutes.documents),
             item('chambers', t('chambers.settings.title'), Building2, chamberRoutes.home),
-            item('subscription', t('billing.settings.title'), CreditCard, billingRoutes.home),
-            on('network') && item('network', t('network.settings.title'), UsersRound, networkRoutes.home),
           ]
         : [item('documents', t('nav.documents'), FileText, documentRoutes.myDocuments)],
     },
     {
-      key: 'communication',
-      title: t('shell.more.sections.communication'),
+      // Who the person is, what they pay and how they sign in.
+      key: 'account',
+      title: advocate ? t('shell.more.sections.account') : t('shell.more.sections.clientAccount'),
+      tone: 'accent',
+      items: [
+        advocate && item('verification', t('verification.title'), ShieldCheck, verificationRoutes.home, 'account-link-verification'),
+        !advocate && item('invitation', t('clientInvitation.title'), MailPlus, clientInvitationRoutes.accept(), 'account-link-invitation'),
+        advocate && item('subscription', t('billing.settings.title'), CreditCard, billingRoutes.home),
+        item('sign-in', t('shell.more.items.signIn'), KeyRound, account.devices),
+        item('security', t('security.title'), Fingerprint, shell.security),
+      ],
+    },
+    {
+      // How the app behaves for this person.
+      key: 'settings',
+      title: t('shell.more.sections.settings'),
+      tone: 'warning',
       items: [
         item('notification-settings', t('shell.more.items.notificationSettings'), BellRing, account.notificationSettings),
+        item('display', t('shell.display.title'), Palette, shell.display),
       ],
     },
     {
-      key: 'app',
-      title: t('shell.more.sections.app'),
-      items: [item('display', t('shell.display.title'), Palette, shell.display)],
-    },
-    {
+      // Getting help, and leaving (last, so it is never pressed by accident).
       key: 'help',
       title: t('shell.more.sections.help'),
+      tone: 'neutral',
       items: [
         item('support', t('support.title'), LifeBuoy, supportRoutes(role).home, 'account-link-support'),
-      ],
-    },
-    {
-      key: 'privacy',
-      title: t('shell.more.sections.privacy'),
-      items: [
         item('delete-account', t('accountDeletion.title'), UserX, account.deletion, 'account-link-delete-account'),
       ],
     },
   ];
   return sections
-    .map((section) => ({ key: section.key, title: section.title, items: section.items.filter((entry): entry is MoreItem => entry !== false) }))
+    .map((section) => ({ ...section, items: section.items.filter((entry): entry is MoreItem => entry !== false) }))
     .filter((section) => section.items.length > 0);
 }
 
@@ -158,14 +152,6 @@ export function MoreMenu({ role, user, footer }: { role: AppRole; user: AuthUser
   // Phase 16: a feature switched off for this person (auth/me `features`) hides its row like a platform switch does.
   const sections = moreSections(role, { ...config.data?.features, ...featureFlags(current) }, t, user.permissions);
   const status = user.advocate_profile?.verification_status;
-  // A feature locked for this advocate (verification, restriction) stays listed with the reason instead of a link.
-  const locked: { key: FeatureKey; testID: string; label: string; icon: LucideIcon }[] =
-    role === 'advocate'
-      ? [
-          { key: 'network' as const, testID: 'network', label: t('network.settings.title'), icon: UsersRound, show: true },
-        ].filter((entry) => entry.show && config.data?.features?.[entry.key] !== false && !featureState(current, entry.key).enabled)
-      : [];
-
   return (
     <View style={styles.menu} testID="more-menu">
       {sections.map((section) => (
@@ -177,8 +163,8 @@ export function MoreMenu({ role, user, footer }: { role: AppRole; user: AuthUser
             {section.items.map((entry, index) => (
               <LinkRow key={entry.key} href={entry.href} first={index === 0} label={entry.label} testID={entry.testID}>
                 <View style={styles.row}>
-                  <View style={styles.icon}>
-                    <entry.icon size={18} color={tokens.color.primary} />
+                  <View style={[styles.icon, { backgroundColor: softTone[iconTone(section.tone, entry.key)].background }]}>
+                    <entry.icon size={18} color={softTone[iconTone(section.tone, entry.key)].foreground} />
                   </View>
                   <Text weight="medium" style={styles.label}>
                     {entry.label}
@@ -190,27 +176,17 @@ export function MoreMenu({ role, user, footer }: { role: AppRole; user: AuthUser
                 </View>
               </LinkRow>
             ))}
-            {section.key === 'practice'
-              ? locked.map((entry) => (
-                  <View key={entry.key} style={[styles.lockedRow, styles.divider]} testID={`${entry.testID}-section`}>
-                    <View style={styles.row}>
-                      <View style={styles.icon}>
-                        <entry.icon size={18} color={tokens.color.muted} />
-                      </View>
-                      <Text weight="medium" style={styles.label}>
-                        {entry.label}
-                      </Text>
-                    </View>
-                    <FeatureNotice reason={featureState(current, entry.key).reason} advocate feature={entry.key} testID={`${entry.testID}-unavailable`} />
-                  </View>
-                ))
-              : null}
           </Card>
         </View>
       ))}
       {footer}
     </View>
   );
+}
+
+/** A row's icon colour: its section's, except Delete account, which is red. */
+function iconTone(sectionTone: Tone, itemKey: string): Tone {
+  return itemKey === 'delete-account' ? 'danger' : sectionTone;
 }
 
 const styles = themedStyles(() =>

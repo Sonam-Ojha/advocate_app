@@ -7,7 +7,7 @@ import { AppState, Platform, Text, type AppStateStatus } from 'react-native';
 import AdvocateSecurity from '@/app/advocate/settings/security';
 import type { AuthUser } from '@/features/auth/types';
 import { AppLock } from '@/features/security/AppLock';
-import { BIOMETRIC_LOCK_KEY, biometricSupport, LOCK_AFTER_BACKGROUND_MS } from '@/features/security/biometric';
+import { BIOMETRIC_LOCK_KEY, biometricSupport, LOCK_AFTER_BACKGROUND_MS, biometricMethod } from '@/features/security/biometric';
 import { AppProviders } from '@/providers/AppProviders';
 import { makeUser, mockApi, testQueryClient } from '@/test/utils';
 
@@ -139,7 +139,7 @@ describe('app lock settings', () => {
     auth.authenticateAsync.mockImplementationOnce(() => Promise.resolve({ success: false, error: 'user_cancel' }) as never);
     await renderRouter(routes(), { initialUrl: '/advocate/settings/security' });
     const toggle = await screen.findByTestId('security-toggle');
-    await waitFor(() => expect(screen.getByTestId('security-toggle').props.disabled).toBeFalsy());
+    await waitFor(() => expect(screen.getByTestId('security-toggle')).not.toBeDisabled());
 
     await fireEvent(toggle, 'valueChange', true);
     expect(await screen.findByText('Not confirmed. Nothing was changed.')).toBeTruthy();
@@ -148,20 +148,29 @@ describe('app lock settings', () => {
     await fireEvent(screen.getByTestId('security-toggle'), 'valueChange', true);
     expect(await screen.findByText('App lock is on.')).toBeTruthy();
     expect(await SecureStore.getItemAsync(BIOMETRIC_LOCK_KEY)).toBe('1');
-    expect(screen.getByTestId('security-toggle').props.value).toBe(true);
+    expect(screen.getByTestId('security-toggle')).toBeChecked();
   });
 
   it('explains when the device has no sensor', async () => {
     auth.hasHardwareAsync.mockImplementation(() => Promise.resolve(false));
     await renderRouter(routes(), { initialUrl: '/advocate/settings/security' });
     expect(await screen.findByTestId('security-unavailable')).toHaveTextContent(/no fingerprint or face sensor/);
-    expect(screen.getByTestId('security-toggle').props.disabled).toBe(true);
+    expect(screen.getByTestId('security-toggle')).toBeDisabled();
   });
 
   it('explains when nothing is enrolled', async () => {
     auth.isEnrolledAsync.mockImplementation(() => Promise.resolve(false));
     await renderRouter(routes(), { initialUrl: '/advocate/settings/security' });
     expect(await screen.findByTestId('security-unavailable')).toHaveTextContent(/No fingerprint or face is set up/);
+  });
+
+  it('names the method the way the device does (Face ID / Touch ID on iPhone)', () => {
+    expect(biometricMethod(['face'], 'ios')).toBe('faceId');
+    expect(biometricMethod(['fingerprint'], 'ios')).toBe('touchId');
+    expect(biometricMethod([], 'ios')).toBe('faceId');
+    expect(biometricMethod(['face'], 'android')).toBe('face');
+    expect(biometricMethod(['fingerprint', 'face'], 'android')).toBe('fingerprint');
+    expect(biometricMethod([], 'web')).toBe('biometric');
   });
 
   it('is not available in the browser', async () => {

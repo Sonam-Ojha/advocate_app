@@ -1,4 +1,4 @@
-import { Briefcase, CalendarClock, FileText, LayoutDashboard, Menu, MessagesSquare, Users, type LucideIcon } from 'lucide-react-native';
+import { Bell, Briefcase, CalendarClock, FileText, LayoutDashboard, Menu, MessagesSquare, Sparkles, UserRound, Users, type LucideIcon } from 'lucide-react-native';
 
 import type { Role } from '@/features/auth/types';
 
@@ -43,6 +43,10 @@ export const advocateNavigation: RoleNavigation = {
     { name: 'settings', labelKey: 'nav.more', icon: Menu, stack: true },
     { name: 'hearings', labelKey: 'nav.hearings', icon: CalendarClock, stack: true, hidden: true },
     { name: 'documents', labelKey: 'nav.documents', icon: FileText, stack: true, hidden: true },
+    // The Legal AI assistant, the notifications and the profile belong to no tab, so no tab is highlighted (owner request 2026-12-22).
+    { name: 'ai', labelKey: 'ai.title', icon: Sparkles, stack: true, hidden: true },
+    { name: 'notifications', labelKey: 'shell.notifications.title', icon: Bell, stack: true, hidden: true },
+    { name: 'profile', labelKey: 'account.profileTitle', icon: UserRound, stack: true, hidden: true },
   ],
 };
 
@@ -56,6 +60,8 @@ export const clientNavigation: RoleNavigation = {
     { name: 'chat', labelKey: 'nav.chat', icon: MessagesSquare, stack: true },
     { name: 'settings', labelKey: 'nav.more', icon: Menu, stack: true },
     { name: 'documents', labelKey: 'nav.documents', icon: FileText, stack: true, hidden: true },
+    { name: 'notifications', labelKey: 'shell.notifications.title', icon: Bell, stack: true, hidden: true },
+    { name: 'profile', labelKey: 'account.profileTitle', icon: UserRound, stack: true, hidden: true },
   ],
 };
 

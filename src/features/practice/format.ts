@@ -86,11 +86,6 @@ export function describeActivity(activity: CaseActivity, t: TFunction, language:
     }
     case 'hearing_cancelled':
       return t('practice.activity.hearing_cancelled', { date: formatDate(str(p.date), language) });
-    case 'court_record_updated':
-      return t(`practice.activity.court_record_${str(p.what)}`, {
-        defaultValue: t('practice.activity.court_record_status'),
-        source: t(`courts.source.${str(p.source)}`, { defaultValue: str(p.source) }),
-      });
     case 'case_referred':
       return t('practice.activity.case_referred', { reference: str(p.reference), to: str(p.to) });
     case 'fee_recorded':

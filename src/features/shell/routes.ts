@@ -4,7 +4,7 @@ import type { AuthUser } from '@/features/auth/types';
 
 /**
  * Links to the app frame screens (Phase 14): the "More" tab (the former Settings stack, same
- * `/…/settings` paths), notifications and the text size setting.
+ * `/…/settings` paths), notifications (their own hidden tab since 2026-12-22) and the text size setting.
  */
 const href = (path: string) => path as Href;
 
@@ -21,7 +21,7 @@ export function shellRoutes(role: AppRole) {
   return {
     home: href(`/${role}`),
     more: href(`/${role}/settings`),
-    notifications: href(`/${role}/settings/notifications`),
+    notifications: href(`/${role}/notifications`),
     display: href(`/${role}/settings/display`),
     /** Phase 15 (D7): the biometric app lock. */
     security: href(`/${role}/settings/security`),

@@ -1,16 +1,16 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Plus, Save, Trash2, UserPlus, X } from 'lucide-react-native';
-import { useState } from 'react';
+import { Briefcase, CalendarDays, Landmark, ListChecks, NotebookPen, Plus, Save, ScrollText, Trash2, UserPlus, UserRound, Users, UsersRound, X, type LucideIcon } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, DateField, Notice, TextField, useToast } from '@/components/ui';
+import { Button, Card, DateField, IconTile, Notice, TextField, useToast, type Tone } from '@/components/ui';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import { tokens } from '@/theme/tokens';
 
-import { ChoiceChips, QueryState, Section, practiceStyles as s } from '../components';
+import { ChoiceChips, QueryState, practiceStyles as s } from '../components';
 import { useDebouncedValue } from '../hooks';
 import { useCase, useClient, useClients, useSaveCase } from '../queries';
 import { CASE_CATEGORIES, CASE_PRIORITIES, CASE_STATUSES, CLIENT_SIDES, type CaseInput, type LegalCase } from '../types';
@@ -141,99 +141,124 @@ function CaseForm({ title, record, initialClients }: { title: string; record?: L
   return (
     <Screen testID="case-form">
       <Stack.Screen options={{ title }} />
-      <Text variant="small">{t('practice.cases.formDescription')}</Text>
       {message ? <Notice tone="danger" message={message} /> : null}
 
-      <Section title={t('practice.cases.sectionCase')}>
-        <TextField label={t('practice.cases.caseTitle')} hint={t('practice.cases.caseTitleHint')} {...field('title')} />
-        <TextField label={t('practice.cases.caseNumber')} hint={t('practice.cases.caseNumberHint')} {...field('case_number')} />
-        <TextField label={t('practice.cases.cnr')} hint={t('practice.cases.cnrHint')} autoCapitalize="characters" maxLength={20} {...field('cnr_number')} />
-        <TextField label={t('practice.cases.filingYear')} keyboardType="number-pad" maxLength={4} {...field('filing_year')} />
+      <FormCard icon={Briefcase} title={t('practice.cases.sectionCase')}>
+        <TextField label={t('practice.cases.caseTitle')} placeholder={t('practice.cases.form.titlePlaceholder')} {...field('title')} />
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <TextField label={t('practice.cases.caseNumber')} placeholder={t('practice.cases.form.numberPlaceholder')} {...field('case_number')} />
+          </View>
+          <View style={styles.half}>
+            <TextField label={t('practice.cases.filingYear')} placeholder={t('practice.cases.form.yearPlaceholder')} keyboardType="number-pad" maxLength={4} {...field('filing_year')} />
+          </View>
+        </View>
+        <TextField label={t('practice.cases.cnr')} placeholder={t('practice.cases.form.cnrPlaceholder')} autoCapitalize="characters" maxLength={20} {...field('cnr_number')} />
+        <TextField label={t('practice.cases.caseType')} placeholder={t('practice.cases.form.typePlaceholder')} {...field('case_type')} />
+      </FormCard>
+
+      <FormCard icon={ListChecks} tone="accent" title={t('practice.cases.form.sectionStatus')}>
         <ChoiceChips
           label={t('practice.cases.category')}
           value={category}
           onChange={setCategory}
           error={errors.category}
+          scrollable
           options={CASE_CATEGORIES.map((v) => ({ value: v, label: t(`practice.category.${v}`) }))}
         />
-        <TextField label={t('practice.cases.caseType')} hint={t('practice.cases.caseTypeHint')} {...field('case_type')} />
-        <ChoiceChips
-          label={t('practice.cases.status')}
-          value={status}
-          onChange={setStatus}
-          options={CASE_STATUSES.map((v) => ({ value: v, label: t(`practice.status.${v}`) }))}
-        />
-        <ChoiceChips
-          label={t('practice.cases.priority')}
-          hint={t('practice.cases.priorityHint')}
-          value={priority}
-          onChange={setPriority}
-          options={CASE_PRIORITIES.map((v) => ({ value: v, label: t(`practice.priority.${v}`) }))}
-        />
-        <DateField label={t('practice.cases.filedOn')} {...dateField('filed_on')} optional testID="filed-on" />
-        <DateField
-          label={t('practice.cases.nextHearing')}
-          {...dateField('next_hearing_date')}
-          hint={t('practice.cases.nextHearingHint')}
-          optional
-          testID="next-hearing-date"
-        />
-      </Section>
+        <ChoiceChips label={t('practice.cases.status')} value={status} onChange={setStatus} scrollable options={CASE_STATUSES.map((v) => ({ value: v, label: t(`practice.status.${v}`) }))} />
+        <ChoiceChips label={t('practice.cases.priority')} value={priority} onChange={setPriority} scrollable options={CASE_PRIORITIES.map((v) => ({ value: v, label: t(`practice.priority.${v}`) }))} />
+      </FormCard>
 
-      <Section title={t('practice.cases.sectionClients')} description={t('practice.cases.clientsHint')}>
+      <FormCard icon={Users} tone="success" title={t('practice.cases.sectionClients')}>
         <ClientPicker value={clients} onChange={setClients} error={clientError} />
-      </Section>
+      </FormCard>
 
-      <Section title={t('practice.cases.sectionCourt')}>
-        <TextField label={t('practice.cases.court')} {...field('court_name')} />
-        <TextField label={t('practice.cases.courtLocation')} {...field('court_location')} />
-        <TextField label={t('practice.cases.judge')} {...field('judge_name')} />
-      </Section>
+      <FormCard icon={CalendarDays} tone="warning" title={t('practice.cases.form.sectionDates')}>
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <DateField label={t('practice.cases.filedOn')} {...dateField('filed_on')} optional testID="filed-on" />
+          </View>
+          <View style={styles.half}>
+            <DateField label={t('practice.cases.nextHearing')} {...dateField('next_hearing_date')} optional testID="next-hearing-date" />
+          </View>
+        </View>
+        {/* Changing the date moves (or cancels) a scheduled hearing: worth saying when editing. */}
+        {record ? (
+          <Text variant="caption" testID="next-hearing-hint">
+            {t('practice.cases.nextHearingHint')}
+          </Text>
+        ) : null}
+      </FormCard>
 
-      <Section title={t('practice.cases.sectionParties')}>
+      <FormCard icon={Landmark} tone="warning" title={t('practice.cases.sectionCourt')}>
+        <TextField label={t('practice.cases.court')} placeholder={t('practice.cases.form.courtPlaceholder')} {...field('court_name')} />
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <TextField label={t('practice.cases.courtLocation')} {...field('court_location')} />
+          </View>
+          <View style={styles.half}>
+            <TextField label={t('practice.cases.judge')} {...field('judge_name')} />
+          </View>
+        </View>
+      </FormCard>
+
+      <FormCard icon={UsersRound} tone="accent" title={t('practice.cases.sectionParties')}>
         <ChoiceChips<'' | NonNullable<CaseInput['client_side']>>
           label={t('practice.cases.clientSide')}
           value={clientSide}
           onChange={setClientSide}
+          scrollable
           options={[{ value: '', label: t('practice.cases.clientSideUnset') }, ...CLIENT_SIDES.map((v) => ({ value: v, label: t(`practice.clientSide.${v}`) }))]}
         />
         <TextField label={t('practice.cases.petitioner')} multiline {...field('petitioner')} />
         <TextField label={t('practice.cases.respondent')} multiline {...field('respondent')} />
         <TextField label={t('practice.cases.opposingAdvocate')} {...field('opposing_advocate')} />
-      </Section>
+      </FormCard>
 
-      <Section title={t('practice.cases.sectionActs')} description={t('practice.cases.actsHint')}>
+      <FormCard icon={ScrollText} tone="success" title={t('practice.cases.sectionActs')}>
         {acts.map((act, index) => (
-          <View key={index} style={styles.act}>
-            <TextField
-              label={t('practice.cases.act')}
-              placeholder={t('practice.cases.actPlaceholder')}
-              value={act.act}
-              error={errors[`acts.${index}.act`]}
-              onChangeText={(value) => setActs((list) => list.map((a, i) => (i === index ? { ...a, act: value } : a)))}
-            />
-            <TextField
-              label={t('practice.cases.sections')}
-              placeholder={t('practice.cases.sectionsPlaceholder')}
-              value={act.sections}
-              error={errors[`acts.${index}.sections`]}
-              onChangeText={(value) => setActs((list) => list.map((a, i) => (i === index ? { ...a, sections: value } : a)))}
-            />
-            <Button
-              title={t('practice.cases.removeAct', { number: index + 1 })}
-              variant="ghost"
-              size="sm"
-              icon={Trash2}
+          <View key={index} style={styles.act} testID={`case-act-${index}`}>
+            <View style={styles.actFields}>
+              <TextField
+                label={t('practice.cases.act')}
+                placeholder={t('practice.cases.actPlaceholder')}
+                value={act.act}
+                error={errors[`acts.${index}.act`]}
+                onChangeText={(value) => setActs((list) => list.map((a, i) => (i === index ? { ...a, act: value } : a)))}
+              />
+              <TextField
+                label={t('practice.cases.sections')}
+                placeholder={t('practice.cases.sectionsPlaceholder')}
+                value={act.sections}
+                error={errors[`acts.${index}.sections`]}
+                onChangeText={(value) => setActs((list) => list.map((a, i) => (i === index ? { ...a, sections: value } : a)))}
+              />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('practice.cases.removeAct', { number: index + 1 })}
+              hitSlop={tokens.space.xs}
               onPress={() => setActs((list) => list.filter((_, i) => i !== index))}
-            />
+              style={({ pressed }) => [styles.remove, pressed && styles.removePressed]}
+            >
+              <Trash2 size={18} color={tokens.color.danger} />
+            </Pressable>
           </View>
         ))}
         <Button title={t('practice.cases.addAct')} variant="secondary" size="sm" icon={Plus} onPress={() => setActs((list) => [...list, { act: '', sections: '' }])} />
-      </Section>
+      </FormCard>
 
-      <Section title={t('practice.cases.descriptionLabel')} description={t('practice.cases.descriptionHint')}>
-        <TextField label={t('practice.cases.descriptionLabel')} multiline style={s.multiline} {...field('description')} />
-      </Section>
+      <FormCard icon={NotebookPen} tone="accent" title={t('practice.cases.descriptionLabel')}>
+        <TextField
+          label={t('practice.cases.descriptionLabel')}
+          hideLabel
+          placeholder={t('practice.cases.form.descriptionPlaceholder')}
+          multiline
+          style={s.multiline}
+          {...field('description')}
+        />
+      </FormCard>
 
       <Button
         title={record ? t('practice.saveChanges') : t('practice.cases.create')}
@@ -244,6 +269,21 @@ function CaseForm({ title, record, initialClients }: { title: string; record?: L
         testID="submit-case"
       />
     </Screen>
+  );
+}
+
+/** A form card with an icon and a title (redesign 2026-12-23: no descriptions). */
+function FormCard({ icon, tone = 'primary', title, children }: { icon: LucideIcon; tone?: Tone; title: string; children: ReactNode }) {
+  return (
+    <Card padding="lg">
+      <View style={styles.cardHead}>
+        <IconTile icon={icon} tone={tone} size="sm" />
+        <Text variant="heading" accessibilityRole="header" style={styles.cardTitle} numberOfLines={1}>
+          {title}
+        </Text>
+      </View>
+      {children}
+    </Card>
   );
 }
 
@@ -280,42 +320,61 @@ function ClientPicker({ value, onChange, error }: { value: PickedClient[]; onCha
       ) : null}
       <TextField
         label={t('practice.cases.findClient')}
+        hideLabel
         placeholder={t('practice.clients.searchPlaceholder')}
         value={search}
         onChangeText={setSearch}
         error={error}
         autoCorrect={false}
       />
-      <View style={styles.results} accessibilityLabel={t('practice.cases.clientResults')} testID="client-results">
-        {options.length === 0 ? (
-          <Text variant="small" style={styles.result}>
-            {results.isFetching ? t('practice.loading') : t('practice.cases.noClientResults')}
-          </Text>
-        ) : (
-          options.map((client, index) => (
-            <Pressable
-              key={client.uuid}
-              accessibilityRole="button"
-              accessibilityLabel={`${t('practice.cases.addClient')} ${client.name}`}
-              onPress={() => onChange([...value, { uuid: client.uuid, name: client.name }])}
-              style={({ pressed }) => [styles.result, index > 0 && styles.divider, pressed && styles.pressed]}
-            >
-              <View style={s.flex}>
-                <Text weight="medium">{client.name}</Text>
-                <Text variant="small">{client.phone ?? client.email ?? ''}</Text>
-              </View>
-              <Plus size={18} color={tokens.color.primary} />
-            </Pressable>
-          ))
-        )}
-      </View>
+      {options.length === 0 && q.trim() === '' && !results.isFetching ? null : (
+        <View style={styles.results} accessibilityLabel={t('practice.cases.clientResults')} testID="client-results">
+          {options.length === 0 ? (
+            <Text variant="small" style={styles.result}>
+              {results.isFetching ? t('practice.loading') : t('practice.cases.noClientResults')}
+            </Text>
+          ) : (
+            options.map((client, index) => (
+              <Pressable
+                key={client.uuid}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('practice.cases.addClient')} ${client.name}`}
+                onPress={() => onChange([...value, { uuid: client.uuid, name: client.name }])}
+                style={({ pressed }) => [styles.result, index > 0 && styles.divider, pressed && styles.pressed]}
+              >
+                <IconTile icon={UserRound} tone="primary" size="sm" />
+                <View style={s.flex}>
+                  <Text weight="medium">{client.name}</Text>
+                  {client.phone || client.email ? <Text variant="caption">{client.phone ?? client.email}</Text> : null}
+                </View>
+                <Plus size={18} color={tokens.color.primary} />
+              </Pressable>
+            ))
+          )}
+        </View>
+      )}
       <Button title={t('practice.cases.createClientFirst')} variant="ghost" size="sm" icon={UserPlus} onPress={() => router.push(practiceRoutes.newClient)} />
     </View>
   );
 }
 
 const styles = themedStyles(() => StyleSheet.create({
-  act: { gap: tokens.space.sm, padding: tokens.space.sm + 4, borderRadius: tokens.radius.control, borderWidth: 1, borderColor: tokens.color.border },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 2 },
+  cardTitle: { flex: 1 },
+  // Two short fields side by side; they wrap on very narrow screens.
+  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm + 4 },
+  half: { flexGrow: 1, flexBasis: 130, minWidth: 0 },
+  act: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: tokens.space.sm,
+    padding: tokens.space.sm + 4,
+    borderRadius: tokens.radius.control,
+    backgroundColor: tokens.color.surfaceMuted,
+  },
+  actFields: { flex: 1, minWidth: 0, gap: tokens.space.sm },
+  remove: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  removePressed: { backgroundColor: tokens.color.dangerSoft },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

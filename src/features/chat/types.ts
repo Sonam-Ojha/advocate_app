@@ -49,7 +49,7 @@ export interface ChatPerson {
 }
 
 export interface ChatContact extends ChatPerson {
-  relation: 'client' | 'connection' | 'chamber' | 'advocate';
+  relation: 'client' | 'chamber' | 'advocate';
 }
 
 export interface GroupSummary {

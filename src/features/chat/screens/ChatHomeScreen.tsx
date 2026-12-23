@@ -7,7 +7,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Compass, Inbox, MailPlus, MessageSquarePlus, MessagesSquare, PenSquare, Plus, SearchX, UsersRound } from 'lucide-react-native';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -19,7 +19,8 @@ import { communityRoutes } from '@/features/community/routes';
 import { CommunityFeed } from '@/features/community/screens/CommunityFeed';
 import { Pager } from '@/features/practice/components';
 import { useDebouncedValue, usePage } from '@/features/practice/hooks';
-import { bottomBarHeight } from '@/features/shell/fab';
+import { bottomBarHeight, fabClearance } from '@/features/shell/fab';
+import { useFloatingAction } from '@/features/shell/useFloatingAction';
 import { usePublicConfig } from '@/features/system/queries';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { tokens } from '@/theme/tokens';
@@ -77,7 +78,8 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
     void sendHeartbeat();
   }, []);
 
-  // The "+" of the hero: a new chat, group or post (tablets: a button in the list header).
+  // A new chat, group or post: the floating button at the bottom right (owner request 2026-12-22; tablets: a button
+  // in the list header).
   const action = useMemo(
     () =>
       section === 'community'
@@ -88,6 +90,8 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
     [section, t, routes.newChat, routes.newGroup],
   );
   const insets = useSafeAreaInsets();
+  const openAction = useCallback(() => router.push(action.href), [action.href]);
+  const onScroll = useFloatingAction({ key: 'chat-new', label: action.label, icon: action.icon, onPress: openAction, testID: 'chat-new', enabled: !split && config.data?.features?.messaging !== false });
 
   const changeSection = (next: ChatSection) => {
     setSection(next);
@@ -127,18 +131,8 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
       />
     ) : null;
 
-  const renderHero = (subtitle: string | undefined, below?: ReactNode) => (
-    <ChatHero<ChatSection>
-      tabs={sectionTabs}
-      tab={section}
-      onTab={changeSection}
-      // The tabs already name the section; with tabs the bar reads "Chat".
-      title={sectionTabs.length > 1 ? t('chat.title') : t(`chat.sections.${section}`)}
-      subtitle={subtitle}
-      actionLabel={action.label}
-      actionIcon={action.icon}
-      onAction={() => router.push(action.href)}
-    >
+  const renderHero = (below?: ReactNode) => (
+    <ChatHero<ChatSection> tabs={sectionTabs} tab={section} onTab={changeSection}>
       {below}
     </ChatHero>
   );
@@ -200,17 +194,19 @@ export function ChatHomeScreen({ role }: { role: ChatRole }) {
 
   return (
     <View style={[styles.safe, styles.phone]} testID="chat-home">
-      <Stack.Screen options={{ title: t('chat.title'), headerShown: false }} />
+      <Stack.Screen options={{ title: t('chat.title') }} />
       <ScrollView
-        contentContainerStyle={{ paddingBottom: bottomBarHeight(insets.bottom) + tokens.space.lg }}
+        contentContainerStyle={{ paddingBottom: bottomBarHeight(insets.bottom) + fabClearance(1) }}
         keyboardShouldPersistTaps="handled"
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         refreshControl={refreshControl}
         testID="chat-scroll"
       >
         {section === 'community' ? (
           <>
-            {renderHero(t('chat.hero.community'))}
-            <View style={[styles.body, { maxWidth: layout.contentMaxWidth }]}>{list}</View>
+            {renderHero()}
+            <View style={[styles.body, styles.communityPad, { maxWidth: layout.contentMaxWidth }]}>{list}</View>
           </>
         ) : (
           <InboxList role={role} section={section} selected={null} onOpen={open} split={false} renderHero={renderHero} />
@@ -234,8 +230,8 @@ function InboxList({
   selected: string | null;
   onOpen: (uuid: string) => void;
   split: boolean;
-  /** Phones: the search and the filters go into the header, the rows sit flat below it. */
-  renderHero?: (subtitle: string | undefined, below: ReactNode) => ReactNode;
+  /** Phones: the search and the filters go under the section tabs, the rows sit flat below them. */
+  renderHero?: (below: ReactNode) => ReactNode;
 }) {
   const { t } = useTranslation();
   const routes = chatRoutes(role);
@@ -275,14 +271,6 @@ function InboxList({
 
   if (renderHero) {
     const unreadChats = data?.unread.conversations ?? 0;
-    const unreadItems = data?.items.filter((item) => item.unread_count > 0) ?? [];
-    const subtitle = !data
-      ? undefined
-      : unreadChats === 1 && unreadItems.length === 1
-        ? t('chat.hero.unreadFrom', { count: unreadItems[0].unread_count, name: unreadItems[0].title })
-        : unreadChats > 0
-          ? t('chat.hero.unreadChats', { count: unreadChats })
-          : t('chat.hero.caughtUp');
     const pills =
       section === 'chats' ? (
         <HeroPills
@@ -310,7 +298,6 @@ function InboxList({
     return (
       <>
         {renderHero(
-          subtitle,
           <>
             <HeroSearch
               label={section === 'groups' ? t('chat.groups.search') : t('chat.search')}
@@ -507,6 +494,7 @@ const styles = themedStyles(() => StyleSheet.create({
   phone: { backgroundColor: c.surface },
   body: { width: '100%', alignSelf: 'center', gap: tokens.space.md },
   emptyPad: { paddingHorizontal: tokens.space.md, paddingTop: tokens.space.md },
+  communityPad: { paddingHorizontal: tokens.space.md, paddingTop: tokens.space.md },
   pills: { gap: tokens.space.sm, paddingVertical: 2 },
   pill: { paddingHorizontal: tokens.space.md, paddingVertical: tokens.space.sm, borderRadius: 999, backgroundColor: c.surface, boxShadow: tokens.shadow.card },
   pillOn: { backgroundColor: c.primary },

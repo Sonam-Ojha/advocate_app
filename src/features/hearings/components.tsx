@@ -19,10 +19,33 @@ import { themedStyles } from '@/theme/themedStyles';
 
 const c = tokens.color;
 
-const HEARING_TONE: Record<HearingStatus, Tone> = { scheduled: 'primary', held: 'success', adjourned: 'warning', cancelled: 'neutral' };
-const TASK_STATUS_TONE: Record<TaskStatus, Tone> = { open: 'neutral', in_progress: 'primary', completed: 'success' };
-const REMINDER_TONE: Record<ReminderStatus, Tone> = { pending: 'neutral', queued: 'primary', sent: 'success', skipped: 'neutral', cancelled: 'neutral', failed: 'danger' };
-const DELIVERY_TONE: Record<string, Tone> = { pending: 'neutral', sent: 'success', logged: 'accent', delivered: 'success', failed: 'danger', skipped: 'warning' };
+const HEARING_TONE: Record<HearingStatus, Tone> = {
+  scheduled: 'primary',
+  held: 'success',
+  adjourned: 'warning',
+  cancelled: 'neutral',
+};
+const TASK_STATUS_TONE: Record<TaskStatus, Tone> = {
+  open: 'neutral',
+  in_progress: 'primary',
+  completed: 'success',
+};
+const REMINDER_TONE: Record<ReminderStatus, Tone> = {
+  pending: 'neutral',
+  queued: 'primary',
+  sent: 'success',
+  skipped: 'neutral',
+  cancelled: 'neutral',
+  failed: 'danger',
+};
+const DELIVERY_TONE: Record<string, Tone> = {
+  pending: 'neutral',
+  sent: 'success',
+  logged: 'accent',
+  delivered: 'success',
+  failed: 'danger',
+  skipped: 'warning',
+};
 
 export function HearingStatusBadge({ status }: { status: HearingStatus }) {
   const { t } = useTranslation();
@@ -42,14 +65,20 @@ export function ReminderStatusBadge({ status }: { status: ReminderStatus }) {
 /** Delivery status on one channel; `logged` is the development adapter (nothing was sent). */
 export function DeliveryStatusBadge({ status, testID }: { status: string; testID?: string }) {
   const { t } = useTranslation();
-  return <Badge tone={DELIVERY_TONE[status] ?? 'neutral'} label={t(`notifications.deliveryStatus.${status}`, { defaultValue: status })} testID={testID} />;
+  return (
+    <Badge
+      tone={DELIVERY_TONE[status] ?? 'neutral'}
+      label={t(`notifications.deliveryStatus.${status}`, {
+        defaultValue: status,
+      })}
+      testID={testID}
+    />
+  );
 }
 
 /** "Sun, 20 Dec 2026 · 10:30 am" for a hearing. */
 export function hearingWhen(hearing: Pick<Hearing, 'hearing_date' | 'hearing_time'>, language: string | undefined): string {
-  return [formatDayWithWeekday(hearing.hearing_date, language), formatTime(hearing.hearing_time, language)]
-    .filter(Boolean)
-    .join(' · ');
+  return [formatDayWithWeekday(hearing.hearing_date, language), formatTime(hearing.hearing_time, language)].filter(Boolean).join(' · ');
 }
 
 /** "District Court · Court 4" */
@@ -60,7 +89,16 @@ export function hearingPlace(hearing: Pick<Hearing, 'court_name' | 'courtroom'>)
 /** "Due 20 Dec · 5:00 pm", or "No due date". */
 export function taskDue(task: Pick<Task, 'due_date' | 'due_time'>, t: TFunction, language: string | undefined): string {
   if (!task.due_date) return t('tasks.noDueDate');
-  const when = [formatDay(task.due_date, language, { day: 'numeric', month: 'short', year: 'numeric' }), formatTime(task.due_time, language)].filter(Boolean).join(' · ');
+  const when = [
+    formatDay(task.due_date, language, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }),
+    formatTime(task.due_time, language),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return t('tasks.dueOn', { date: when });
 }
 
@@ -70,7 +108,17 @@ function RowLink({ style: _linkStyle, first, ...props }: PressableProps & { firs
 }
 
 /** One hearing in an agenda or a list, linking to its detail. */
-export function HearingRow({ hearing, first, showCase = true, showDate = false }: { hearing: Hearing; first?: boolean; showCase?: boolean; showDate?: boolean }) {
+export function HearingRow({
+  hearing,
+  first,
+  showCase = true,
+  showDate = false,
+}: {
+  hearing: Hearing;
+  first?: boolean;
+  showCase?: boolean;
+  showDate?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const time = formatTime(hearing.hearing_time, i18n.language);
   const title = showCase && hearing.case ? hearing.case.title : t('hearings.hearingOn', { date: hearingWhen(hearing, i18n.language) });
@@ -170,7 +218,11 @@ export function RowList({ children, label, testID }: { children: ReactNode; labe
   );
 }
 
-export type PickedCase = { uuid: string; title: string; case_number: string | null };
+export type PickedCase = {
+  uuid: string;
+  title: string;
+  case_number: string | null;
+};
 
 /** Search the advocate's active cases and pick one (hearing and task forms). */
 export function CasePicker({
@@ -210,7 +262,9 @@ export function CasePicker({
           {!locked ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('hearings.form.changeCase', { title: value.title })}
+              accessibilityLabel={t('hearings.form.changeCase', {
+                title: value.title,
+              })}
               hitSlop={tokens.space.sm}
               onPress={() => onChange(null)}
             >
@@ -241,85 +295,127 @@ export function CasePicker({
         hint={hint ?? (optional ? t('tasks.form.caseOptional') : undefined)}
         autoCorrect={false}
       />
-      <View style={styles.results} accessibilityLabel={t('hearings.form.caseResults')} testID="case-results">
-        {items.length === 0 ? (
-          <Text variant="small" style={styles.result}>
-            {results.isFetching ? t('practice.loading') : t('hearings.form.noCaseResults')}
-          </Text>
-        ) : (
-          items.map((item, index) => (
-            <Pressable
-              key={item.uuid}
-              accessibilityRole="button"
-              accessibilityLabel={t('hearings.form.chooseCase', { title: item.title })}
-              onPress={() => onChange({ uuid: item.uuid, title: item.title, case_number: item.case_number })}
-              style={({ pressed }) => [styles.result, index > 0 && styles.divider, pressed && styles.pressed]}
-            >
-              <View style={styles.flex}>
-                <Text weight="medium">{item.title}</Text>
-                <Text variant="small">{[item.case_number, item.court_name].filter(Boolean).join(' · ')}</Text>
-              </View>
-              <Plus size={18} color={c.primary} />
-            </Pressable>
-          ))
-        )}
-      </View>
+      {items.length === 0 && q.trim() === '' && !results.isFetching ? null : (
+        <View style={styles.results} accessibilityLabel={t('hearings.form.caseResults')} testID="case-results">
+          {items.length === 0 ? (
+            <Text variant="small" style={styles.result}>
+              {results.isFetching ? t('practice.loading') : t('hearings.form.noCaseResults')}
+            </Text>
+          ) : (
+            items.map((item, index) => (
+              <Pressable
+                key={item.uuid}
+                accessibilityRole="button"
+                accessibilityLabel={t('hearings.form.chooseCase', {
+                  title: item.title,
+                })}
+                onPress={() =>
+                  onChange({
+                    uuid: item.uuid,
+                    title: item.title,
+                    case_number: item.case_number,
+                  })
+                }
+                style={({ pressed }) => [styles.result, index > 0 && styles.divider, pressed && styles.pressed]}
+              >
+                <View style={styles.flex}>
+                  <Text weight="medium">{item.title}</Text>
+                  <Text variant="small">{[item.case_number, item.court_name].filter(Boolean).join(' · ')}</Text>
+                </View>
+                <Plus size={18} color={c.primary} />
+              </Pressable>
+            ))
+          )}
+        </View>
+      )}
     </View>
   );
 }
 
-export const hearingStyles = themedStyles(() => StyleSheet.create({
-  listCard: { paddingVertical: tokens.space.xs },
-}));
+export const hearingStyles = themedStyles(() =>
+  StyleSheet.create({
+    listCard: { paddingVertical: tokens.space.xs },
+  }),
+);
 
-const styles = themedStyles(() => StyleSheet.create({
-  flex: { flex: 1, gap: tokens.space.xxs },
-  field: { gap: tokens.space.xs + 2 },
-  list: {},
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm + 4,
-    paddingHorizontal: tokens.space.md,
-    paddingVertical: tokens.space.sm + 4,
-    minHeight: tokens.layout.touchTarget + 12,
-  },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
-  pressed: { backgroundColor: c.primarySoft },
-  time: { minWidth: 64 },
-  taskRow: { flexDirection: 'row', alignItems: 'center', paddingLeft: tokens.space.xs },
-  taskLink: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm,
-    paddingRight: tokens.space.md,
-    paddingLeft: tokens.space.xs,
-    paddingVertical: tokens.space.sm + 4,
-    minHeight: tokens.layout.touchTarget + 12,
-  },
-  checkTarget: { width: tokens.layout.touchTarget, height: tokens.layout.touchTarget, alignItems: 'center', justifyContent: 'center' },
-  check: {
-    width: 22,
-    height: 22,
-    borderRadius: tokens.radius.sm,
-    borderWidth: 2,
-    borderColor: c.borderStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: c.surface,
-  },
-  checkDone: { backgroundColor: c.success, borderColor: c.success },
-  doneText: { textDecorationLine: 'line-through', color: c.muted },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.xs + 2, marginTop: tokens.space.xxs },
-  picked: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: tokens.space.sm,
-    padding: tokens.space.sm + 4,
-    borderRadius: tokens.radius.control,
-    backgroundColor: c.primarySoft,
-  },
-  results: { borderWidth: 1, borderColor: c.border, borderRadius: tokens.radius.control, overflow: 'hidden' },
-  result: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, paddingHorizontal: tokens.space.sm + 4, paddingVertical: tokens.space.sm + 2 },
-}));
+const styles = themedStyles(() =>
+  StyleSheet.create({
+    flex: { flex: 1, gap: tokens.space.xxs },
+    field: { gap: tokens.space.xs + 2 },
+    list: {},
+    row: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: tokens.space.sm + 4,
+      paddingHorizontal: tokens.space.md,
+      paddingVertical: tokens.space.sm + 4,
+      minHeight: tokens.layout.touchTarget + 12,
+    },
+    divider: {
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: c.border,
+    },
+    pressed: { backgroundColor: c.primarySoft },
+    time: { minWidth: 64 },
+    taskRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingLeft: tokens.space.xs,
+    },
+    taskLink: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: tokens.space.sm,
+      paddingRight: tokens.space.md,
+      paddingLeft: tokens.space.xs,
+      paddingVertical: tokens.space.sm + 4,
+      minHeight: tokens.layout.touchTarget + 12,
+    },
+    checkTarget: {
+      width: tokens.layout.touchTarget,
+      height: tokens.layout.touchTarget,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    check: {
+      width: 22,
+      height: 22,
+      borderRadius: tokens.radius.sm,
+      borderWidth: 2,
+      borderColor: c.borderStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: c.surface,
+    },
+    checkDone: { backgroundColor: c.success, borderColor: c.success },
+    doneText: { textDecorationLine: 'line-through', color: c.muted },
+    badges: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: tokens.space.xs + 2,
+      marginTop: tokens.space.xxs,
+    },
+    picked: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: tokens.space.sm,
+      padding: tokens.space.sm + 4,
+      borderRadius: tokens.radius.control,
+      backgroundColor: c.primarySoft,
+    },
+    results: {
+      borderWidth: 1,
+      borderColor: c.border,
+      borderRadius: tokens.radius.control,
+      overflow: 'hidden',
+    },
+    result: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: tokens.space.sm,
+      paddingHorizontal: tokens.space.sm + 4,
+      paddingVertical: tokens.space.sm + 2,
+    },
+  }),
+);

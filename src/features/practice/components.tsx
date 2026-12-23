@@ -1,7 +1,7 @@
 import { Link, type Href } from 'expo-router';
 import { Archive, ChevronLeft, ChevronRight, Eye, FilterX, Lock } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type PressableProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
@@ -135,6 +135,8 @@ export function ChoiceChips<T extends string>({
   onChange,
   hint,
   error,
+  scrollable = false,
+  hideLabel = false,
   testID,
 }: {
   label: string;
@@ -143,12 +145,18 @@ export function ChoiceChips<T extends string>({
   onChange: (value: T) => void;
   hint?: string;
   error?: string;
+  /** One row that scrolls sideways instead of wrapping (list filters with many options). */
+  scrollable?: boolean;
+  /** The label is still read by screen readers (the group's name) but not shown. */
+  hideLabel?: boolean;
   testID?: string;
 }) {
+  const Group = scrollable ? ScrollView : View;
+  const groupProps = scrollable ? { horizontal: true, showsHorizontalScrollIndicator: false, contentContainerStyle: [styles.chips, styles.chipsRow] } : { style: styles.chips };
   return (
     <View style={styles.field}>
-      <Text variant="label">{label}</Text>
-      <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={label} testID={testID}>
+      {hideLabel ? null : <Text variant="label">{label}</Text>}
+      <Group {...groupProps} accessibilityRole="radiogroup" accessibilityLabel={label} testID={testID}>
         {options.map((option) => {
           const selected = option.value === value;
           return (
@@ -169,7 +177,7 @@ export function ChoiceChips<T extends string>({
             </Pressable>
           );
         })}
-      </View>
+      </Group>
       {error ? (
         <Text variant="small" tone="danger">
           {error}
@@ -309,6 +317,7 @@ const styles = themedStyles(() => StyleSheet.create({
   pagerButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
   field: { gap: tokens.space.xs + 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
+  chipsRow: { flexWrap: 'nowrap', paddingVertical: tokens.space.xxs, paddingHorizontal: tokens.space.xxs },
   chip: {
     minHeight: tokens.layout.touchTarget - 4,
     maxWidth: '100%',

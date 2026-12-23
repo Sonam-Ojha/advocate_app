@@ -28,7 +28,7 @@ export function AuthorLine({ author, at, onOpen }: { author: CommunityAuthor | n
           {author?.verified ? <BadgeCheck size={14} color={c.primary} accessibilityLabel={t('community.verified')} /> : null}
         </View>
         <Text variant="caption" numberOfLines={1}>
-          {[author?.headline, author?.city, inboxTime(at, i18n.language, t)].filter(Boolean).join(' · ')}
+          {[inboxTime(at, i18n.language, t)].filter(Boolean).join(' · ')}
         </Text>
       </View>
     </>

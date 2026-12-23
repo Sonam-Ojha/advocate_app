@@ -46,7 +46,6 @@ describe('feature availability from auth/me (Phase 16)', () => {
     const user = advocate({ ai_assistant: { enabled: false, reason: 'verification_required' }, community: { enabled: true, reason: null } });
     expect(featureState(user, 'ai_assistant')).toEqual({ enabled: false, reason: 'verification_required' });
     expect(featureEnabled(user, 'community')).toBe(true);
-    expect(featureEnabled(user, 'network')).toBe(true);
     expect(featureEnabled(makeUser(['advocate']), 'ai_assistant')).toBe(true);
     expect(featureFlags(user)).toEqual({ ai_assistant: false, community: true });
   });
@@ -65,20 +64,19 @@ describe('feature availability from auth/me (Phase 16)', () => {
     expect(screen.queryByTestId('fab-ai')).toBeNull();
   });
 
-  it('explains an unavailable feature in More and hides community links', async () => {
+  it('keeps Legal AI, groups and community out of More', async () => {
     mockApiHandler(() => undefined);
     const user = advocate({
       ai_assistant: { enabled: false, reason: 'verification_required' },
-      network: { enabled: false, reason: 'restricted' },
       community: { enabled: false, reason: 'disabled' },
     });
     await renderRouter(routes(user), { initialUrl: '/advocate/settings' });
     // Legal AI is not listed in More at all (it opens from the home screen button).
-    const network = await screen.findByTestId('network-section');
+    await screen.findByTestId('more-menu');
     expect(screen.queryByTestId('legal-ai-section')).toBeNull();
     expect(screen.queryByTestId('more-legal-ai')).toBeNull();
-    expect(within(network).getByText(/not available for your account/)).toBeTruthy();
-    expect(within(network).queryByTestId('legal-ai-unavailable-verify')).toBeNull();
+    // The advocate network was removed from the app (2026-12-22).
+    expect(screen.queryByTestId('more-network')).toBeNull();
     // Groups and Community open from the Chat tabs only.
     expect(screen.queryByTestId('more-community')).toBeNull();
     expect(screen.queryByTestId('more-groups')).toBeNull();

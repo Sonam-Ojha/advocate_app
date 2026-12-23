@@ -142,19 +142,15 @@
     "title": "Settings",
     "description": "Your profile, language, password and signed-in devices.",
     "profileTitle": "Profile",
-    "profileDescription": "Your name and contact details.",
     "name": "Full name",
     "email": "Email address",
     "phone": "Mobile number",
-    "phoneNote": "Changing the mobile number will be available in a later phase.",
     "notSet": "Not set",
     "verified": "Verified",
     "notVerified": "Not verified",
     "language": "Language",
-    "languageHint": "Used in the apps and in messages we send you.",
     "save": "Save changes",
     "advocateTitle": "Advocate details",
-    "advocateDescription": "Optional professional details. Verification is not required to use the workspace.",
     "enrollmentNumber": "Bar enrolment number",
     "barCouncil": "State Bar Council",
     "verification": "Verification",
@@ -164,8 +160,8 @@
       "verified": "Verified"
     },
     "passwordTitle": "Password",
-    "passwordDescription": "Use at least {{min}} characters. Changing it signs out your other devices.",
-    "setPasswordDescription": "You sign in with mobile OTP. Set a password to also sign in with your email.",
+    "passwordDescription": "At least {{min}} characters. Your other devices will be signed out.",
+    "setPasswordDescription": "Add one to also sign in with your email.",
     "passwordNeedsEmail": "Add an email address to your profile before setting a password.",
     "currentPassword": "Current password",
     "newPassword": "New password",
@@ -173,7 +169,6 @@
     "updatePassword": "Update password",
     "setPassword": "Set password",
     "devicesTitle": "Mobile app sign-ins",
-    "devicesDescription": "Devices signed in to the mobile app. Sign out any device you don't recognise.",
     "noDevices": "No mobile app sign-ins.",
     "devicesError": "Signed-in devices could not be loaded.",
     "lastUsed": "Last used {{date}}",
@@ -182,15 +177,14 @@
     "signOutDevice": "Sign out",
     "signOutDeviceLabel": "Sign out {{name}}",
     "sessionTitle": "Sign out",
-    "sessionDescription": "Sign out of this device, or of every device signed in to the mobile app.",
     "signOut": "Sign out",
     "signOutEverywhere": "Sign out everywhere",
-    "signOutEverywhereNote": "Every phone and tablet signed in to the app will need to sign in again.",
+    "signOutEverywhereNote": "Sign out everywhere: every phone and tablet will need to sign in again.",
     "saved": "Your changes have been saved.",
     "passwordSaved": "Your password has been updated. Other devices have been signed out.",
     "emailVerification": {
       "title": "Email verification",
-      "description": "Verify {{email}} with a one-time code so invitations sent to this address reach you.",
+      "description": "Verify {{email}} with a one-time code.",
       "send": "Send code",
       "resend": "Send a new code",
       "sent": "We sent a code to {{email}}. Enter it below.",
@@ -207,7 +201,6 @@
     },
     "deviceSignedOut": "The device was signed out.",
     "devicesTitleAll": "Signed-in devices",
-    "devicesDescriptionAll": "Phones and tablets signed in to the mobile app, and browsers signed in to the website. Sign out any you don't recognise.",
     "noDevicesAll": "No sign-ins.",
     "kindApp": "Mobile app",
     "kindWeb": "Website",
@@ -217,8 +210,9 @@
     "endWebMessage": "This browser is signed out of the website on its next request.",
     "webSessionEnded": "The website session was ended.",
     "endFailed": "The sign-in could not be ended. Try again.",
-    "sessionDescriptionAll": "Sign out of this device, or of every device and website session.",
-    "signOutEverywhereNoteAll": "Sign out everywhere also ends your website sessions: every phone, tablet and browser will need to sign in again."
+    "signOutEverywhereNoteAll": "Sign out everywhere also ends your website sessions.",
+    "passwordIsSet": "Set",
+    "personalTitle": "Personal details"
   },
   "dashboard": {
     "advocateTitle": "Advocate dashboard",
@@ -228,7 +222,6 @@
     "welcome": "Welcome, {{name}}",
     "advocateIntro": "Your practice at a glance.",
     "clientIntro": "Your cases, hearings and documents in one place.",
-    "practiceLabel": "Practice: {{name}}",
     "loading": "Loading your dashboard…",
     "loadError": "Your dashboard could not be loaded.",
     "retry": "Try again",
@@ -283,11 +276,6 @@
         "thisWeek": "Last 7 days",
         "shared": "Shared",
         "empty": "No documents yet. Upload or scan from Quick actions."
-      },
-      "court_tracker": {
-        "title": "Live court tracker",
-        "description": "Your matters listed today and the court room board",
-        "unavailable": "The court tracker is not available for this practice right now."
       },
       "legal_ai": {
         "title": "Legal AI",
@@ -567,10 +555,6 @@
       "hearing_adjourned_next": "Hearing of {{date}} adjourned to {{next}}",
       "hearing_reason": "Reason: {{reason}}",
       "hearing_cancelled": "Hearing of {{date}} cancelled",
-      "court_record_status": "Court status updated ({{source}})",
-      "court_record_refresh": "Court record fetched ({{source}})",
-      "court_record_hearing": "Court hearing history updated ({{source}})",
-      "court_record_order": "Court orders updated ({{source}})",
       "case_referred": "Referred to {{to}} ({{reference}})",
       "fee_issued": "Invoice {{number}} issued",
       "fee_payment_recorded": "Payment recorded (receipt {{number}})"
@@ -655,7 +639,6 @@
       "create": "Create case",
       "newTitle": "New case",
       "editTitle": "Edit case",
-      "formDescription": "Only the title, category, status, priority and at least one client are required.",
       "search": "Search cases",
       "searchPlaceholder": "Title, case number, CNR, party or court",
       "columnCase": "Case",
@@ -677,18 +660,13 @@
       "sectionParties": "Parties",
       "sectionActs": "Acts and sections",
       "caseTitle": "Case title",
-      "caseTitleHint": "For example: Sharma v. State of Uttar Pradesh",
       "caseNumber": "Case number",
-      "caseNumberHint": "As listed by the court, e.g. Crl.A. 123/2024",
       "cnr": "CNR number",
-      "cnrHint": "16 characters from eCourts, e.g. DLHC010012342024",
       "filingYear": "Filing year",
       "category": "Category",
       "caseType": "Case type",
-      "caseTypeHint": "The court's case type, e.g. O.S., W.P.(C), Crl.A.",
       "status": "Status",
       "priority": "Priority",
-      "priorityHint": "Only you see the priority.",
       "filedOn": "Filed on",
       "nextHearing": "Next hearing date",
       "court": "Court",
@@ -700,7 +678,6 @@
       "petitioner": "Petitioner / plaintiff",
       "respondent": "Respondent / defendant",
       "opposingAdvocate": "Opposing advocate",
-      "clientsHint": "A case can have several clients; a client can have several cases.",
       "findClient": "Find a client",
       "selectedClients": "Selected clients",
       "removeClient": "Remove {{name}}",
@@ -708,7 +685,6 @@
       "clientResults": "Matching clients",
       "noClientResults": "No other matching clients.",
       "createClientFirst": "Client not in the list? Add the client first",
-      "actsHint": "Each Act with the sections invoked, e.g. Bharatiya Nyaya Sanhita, 2023 — 318, 316(2).",
       "act": "Act",
       "actPlaceholder": "e.g. Bharatiya Nyaya Sanhita, 2023",
       "sectionsPlaceholder": "e.g. 318, 316(2)",
@@ -717,7 +693,6 @@
       "removeAct": "Remove Act {{number}}",
       "noActs": "No Acts added.",
       "descriptionLabel": "Description",
-      "descriptionHint": "Background and strategy. Only your practice sees this.",
       "archiveConfirm": "Archive this case? It leaves your lists and the client portal; you can restore it.",
       "restoreConfirm": "Restore this case?",
       "archivedNotice": "This case is archived and hidden from the client portal. Restore it to make changes.",
@@ -725,7 +700,18 @@
       "nextHearingHint": "Moves the next scheduled hearing (or schedules one); clearing it cancels that hearing.",
       "count_one": "{{count}} case",
       "count_other": "{{count}} cases",
-      "showArchived": "Show archived"
+      "showArchived": "Show archived",
+      "form": {
+        "titlePlaceholder": "e.g. Sharma v. State of UP",
+        "numberPlaceholder": "e.g. Crl.A. 123/2024",
+        "yearPlaceholder": "e.g. 2024",
+        "cnrPlaceholder": "16 characters, e.g. DLHC010012342024",
+        "typePlaceholder": "e.g. O.S., W.P.(C), Crl.A.",
+        "courtPlaceholder": "e.g. District Court, Lucknow",
+        "sectionStatus": "Category and status",
+        "sectionDates": "Dates",
+        "descriptionPlaceholder": "Background and strategy. Only your practice sees this."
+      }
     },
     "notes": {
       "title": "Notes",
@@ -819,7 +805,6 @@
   },
   "documents": {
     "title": "Documents",
-    "description": "Case documents: upload, scan, search, share with clients and keep every version.",
     "add": "Add documents",
     "search": "Search",
     "searchPlaceholder": "Title, tag, file name or text inside the document",
@@ -891,7 +876,11 @@
       "shared": "Shared with clients",
       "sharedYes": "Shared",
       "sharedNo": "Not shared",
-      "text": "Searchable text"
+      "text": "Searchable text",
+      "open": "Filters",
+      "title": "Filter documents",
+      "clear": "Clear",
+      "done": "Show results"
     },
     "folders": {
       "title": "Folders",
@@ -913,7 +902,6 @@
     },
     "addPage": {
       "title": "Add documents",
-      "description": "Upload files or scan paper documents into a case.",
       "case": "Case",
       "findCase": "Find a case",
       "caseResults": "Cases",
@@ -924,7 +912,8 @@
       "how": "How to add",
       "upload": "Upload files",
       "scan": "Scan pages",
-      "backToCase": "Back to the case"
+      "backToCase": "Back to the case",
+      "noCasesYet": "No open cases yet"
     },
     "upload": {
       "dropzone": "Drop files here or choose files",
@@ -1113,7 +1102,9 @@
       "caseSection": "Documents",
       "caseSectionHint": "Files and scans for this case.",
       "viewAllCase": "All documents of this case"
-    }
+    },
+    "count_one": "{{count}} document",
+    "count_other": "{{count}} documents"
   },
   "hearings": {
     "sections": "Calendar or tasks",
@@ -1141,7 +1132,8 @@
       "hearingCount_other": "{{count}} hearings",
       "taskCount_one": "{{count}} task due",
       "taskCount_other": "{{count}} tasks due",
-      "nothing": "No hearings or task deadlines."
+      "nothing": "No hearings or task deadlines.",
+      "addTask": "Task"
     },
     "fields": {
       "case": "Case",
@@ -1160,7 +1152,6 @@
     "form": {
       "newTitle": "Schedule hearing",
       "editTitle": "Edit hearing",
-      "description": "Case and date are required. Reminders go out automatically before the date.",
       "sectionWhen": "Case and date",
       "sectionCourt": "Court",
       "changeCase": "Choose another case instead of {{title}}",
@@ -1170,13 +1161,11 @@
       "caseRequired": "Choose the case.",
       "dateRequired": "Choose the hearing date.",
       "dateLocked": "The outcome of this hearing is recorded, so its date and time can no longer change.",
-      "timeHint": "Optional. Practice time zone.",
-      "courtHint": "Leave blank to use the case's court and judge.",
       "courtroomPlaceholder": "e.g. Court 4",
       "purposePlaceholder": "e.g. Arguments, Evidence, Framing of charges",
-      "notesHint": "Only your practice sees these notes; clients never do.",
-      "assigneeHint": "The member who attends; they also get the reminders.",
-      "notAssigned": "Not assigned"
+      "notAssigned": "Not assigned",
+      "courtPlaceholder": "Case's court if left blank",
+      "notesPlaceholder": "Private to your practice"
     },
     "detail": {
       "title": "Hearing",
@@ -1289,7 +1278,9 @@
       "today": "Today",
       "week": "Next 7 days",
       "upcoming": "Upcoming",
-      "none": "No date"
+      "none": "No date",
+      "open": "Filters",
+      "title": "Filter tasks"
     },
     "form": {
       "newTitle": "New task",
@@ -1326,52 +1317,33 @@
     },
     "categories": {
       "hearing_reminders": {
-        "title": "Hearing reminders",
-        "description": "Before each hearing, at the times your practice set."
+        "title": "Hearing reminders"
       },
       "hearing_updates": {
-        "title": "Hearing updates",
-        "description": "When a hearing is scheduled, moved, adjourned or cancelled."
+        "title": "Hearing updates"
       },
       "chamber_updates": {
-        "title": "Chamber updates",
-        "description": "Chamber invitations, role changes and work assigned to you."
+        "title": "Chamber updates"
       },
       "subscription": {
-        "title": "Subscription and payments",
-        "description": "Expiry reminders, payments and changes to your access."
-      },
-      "court_updates": {
-        "title": "Court tracker",
-        "description": "When the court room is close to your matter or has called it (reported by advocates in court)."
-      },
-      "network_updates": {
-        "title": "Advocate network",
-        "description": "Connection requests and case referrals."
+        "title": "Subscription and payments"
       },
       "account_updates": {
-        "title": "Account and support",
-        "description": "Replies to your support tickets and feedback, verification and account requests."
+        "title": "Account and support"
       },
       "messages": {
-        "title": "Messages",
-        "description": "New messages in your conversations and groups (never the message text in a push)."
+        "title": "Messages"
       },
       "community": {
-        "title": "Community",
-        "description": "Replies and reactions to your community posts and moderation decisions about them."
+        "title": "Community"
       }
     },
     "preferences": {
       "title": "Notifications",
-      "description": "Choose how you hear about hearings.",
-      "locked": "Always on",
-      "unavailable": "Not available yet on this service.",
       "switchLabel": "{{channel}} for {{category}}"
     },
     "history": {
       "title": "Delivery history",
-      "description": "Messages sent to you, newest first.",
       "empty": "Nothing sent yet.",
       "loggedNote": "“Test mode” means the service is not connected to a real provider yet: the message was only logged, nothing reached you."
     },
@@ -1393,7 +1365,6 @@
   },
   "reminderSettings": {
     "title": "Hearing reminders",
-    "description": "When reminders go out to you and your clients before each hearing.",
     "none": "None",
     "dayChip_one": "{{count}} day before",
     "dayChip_other": "{{count}} days before",
@@ -1405,8 +1376,6 @@
     "timezone": "Practice time zone: {{timezone}}",
     "saved": "Reminder settings saved. Upcoming reminders were re-planned.",
     "defaultsBadge": "Using the defaults",
-    "advocateHint": "To the advocate responsible for the case. Up to 5, 1–30 days before.",
-    "clientHint": "To clients on the case who use the portal.",
     "clientReminders": "Send reminders to clients",
     "save": "Save reminder settings",
     "reset": "Reset to defaults",
@@ -1526,22 +1495,17 @@
       "pending_other": "{{count}} invitations waiting"
     },
     "home": {
-      "description": "Chambers you own or belong to. Your independent practice stays yours.",
-      "isolation": "Each practice keeps its own clients, cases, hearings and documents. Nothing moves between your independent practice and a chamber.",
       "invitationsTitle": "Invitations",
-      "invitationsDescription": "Chambers that invited you. Joining adds the chamber to your practice switcher.",
       "noInvitations": "No invitations waiting.",
       "mineTitle": "My chambers",
-      "mineDescription": "Open a chamber to see its members, roles and work.",
       "create": "Create chamber",
       "emptyTitle": "No chambers yet",
-      "emptyDescription": "Create a chamber to work with junior advocates and staff, or accept an invitation.",
+      "emptyDescription": "Create one, or accept an invitation.",
       "current": "Working here",
       "members_one": "{{count}} member",
       "members_other": "{{count}} members",
-      "matchingNote": "Invitations reach you through your verified mobile number or your account email.",
-      "verifyEmail": "Invitations sent to your email address appear here only after you verify the email in Settings.",
-      "verifyEmailAction": "Verify email in Settings"
+      "verifyEmail": "Verify your email to see invitations sent to it.",
+      "verifyEmailAction": "Verify email"
     },
     "form": {
       "newTitle": "Create chamber",
@@ -1771,8 +1735,7 @@
   "ai": {
     "title": "Legal AI assistant",
     "disclaimer": {
-      "title": "General information only",
-      "body": "Answers are general legal information, not legal advice. Verify them with primary sources (bare acts, judgments) before relying on them. General questions do not include your cases, clients or documents."
+      "short": "General legal information, not legal advice. Verify with primary sources."
     },
     "unavailable": {
       "title": "The assistant cannot answer right now",
@@ -1853,7 +1816,9 @@
       "partial": "Only part of this long document was read for this answer.",
       "writing": "Writing…",
       "readingSources_one": "Reading {{count}} source…",
-      "readingSources_other": "Reading {{count}} sources…"
+      "readingSources_other": "Reading {{count}} sources…",
+      "copy": "Copy answer",
+      "copied": "Answer copied"
     },
     "composer": {
       "label": "Your question",
@@ -1862,30 +1827,28 @@
       "length": "{{count}} / {{max}} characters",
       "stop": "Stop the answer",
       "placeholderCase": "Ask about this case…",
-      "placeholderDocument": "Ask about this document…"
+      "placeholderDocument": "Ask about this document…",
+      "attach": "Ask about a case, document or law"
     },
     "conversation": {
-      "newTitle": "New conversation",
       "language": "Answer language",
-      "emptyTitle": "Ask your first question",
-      "emptyDescription": "For example, how limitation periods work or what a provision of a statute means. Do not include confidential client details.",
-      "options": "Rename or delete",
-      "hideOptions": "Hide options",
+      "options": "Conversation options",
       "titleLabel": "Conversation title",
       "rename": "Rename",
       "delete": "Delete conversation",
       "deleteQuestion": "Delete this conversation and all its messages? This cannot be undone.",
-      "deleteConfirm": "Delete"
+      "deleteConfirm": "Delete",
+      "greeting": "Hi, {{name}}",
+      "greetingNoName": "Hi there"
     },
     "home": {
-      "description": "Ask general legal questions in English or Hindi. Each conversation keeps its history.",
       "new": "New conversation",
       "search": "Search conversations",
       "searchPlaceholder": "Conversation title",
       "noMatchesTitle": "No matching conversations",
       "noMatches": "Try a different word.",
       "emptyTitle": "No conversations yet",
-      "emptyDescription": "Start a conversation to ask your first question.",
+      "emptyDescription": "Your chats appear here.",
       "messages_one": "{{count}} message",
       "messages_other": "{{count}} messages",
       "kindFilter": "Show",
@@ -1902,8 +1865,7 @@
       "document": "About a document"
     },
     "limitations": {
-      "title": "Check before you rely on it",
-      "body": "AI answers can be incomplete or wrong and are not legal advice. A reference is “verified” only when it was found in the legal reference library or the case’s own documents; anything marked “not verified” must be checked against the official source."
+      "short": "AI can be wrong. Check anything marked “not verified”."
     },
     "citations": {
       "title": "Legal references in this answer",
@@ -1949,8 +1911,7 @@
       "unavailable": "Document search is not available right now."
     },
     "caseAi": {
-      "unavailableTitle": "Case and document questions are unavailable",
-      "unavailable": "Case and document data is answered only by the local AI model and never goes to external providers. The local model is not available right now.",
+      "unavailable": "Case and document questions are off: case data never goes to external providers, and the local AI model is not running.",
       "unavailableShort": "Needs the local AI model, which is not available right now."
     },
     "new": {
@@ -1961,11 +1922,6 @@
         "document": "About a document",
         "law": "Explain a law section"
       },
-      "hints": {
-        "case": "The local AI model reads this case’s details, hearings, notes and the passages of its documents most relevant to your question.",
-        "document": "The local AI model reads the text of this document.",
-        "law": "Uses the general assistant. If the act is in the legal reference library, the answer is based on its text."
-      },
       "case": "Case",
       "document": "Document",
       "documentSearch": "Search this case’s documents",
@@ -1974,12 +1930,12 @@
       "chooseDocument": "Choose {{title}}",
       "changeDocument": "Change document {{title}}",
       "documentNoText": "This document has no readable text yet, so the assistant cannot read it.",
-      "orAsk": "Or type your own question below.",
       "act": "Act",
       "actPlaceholder": "e.g. BNS, Indian Contract Act",
       "section": "Section",
       "sectionPlaceholder": "e.g. 103",
-      "contextUnavailable": "This case or document could not be opened. Choose another one."
+      "contextUnavailable": "This case or document could not be opened. Choose another one.",
+      "backToGeneral": "Back to a general question"
     },
     "context": {
       "openCase": "Open case {{title}}",
@@ -2041,6 +1997,22 @@
       "showMore": "Show more of the text",
       "showLess": "Show less",
       "bodyTruncated": "This is the beginning of the judgment. Read the rest at the official source."
+    },
+    "suggestions": {
+      "s1": "What is the limitation period for a money recovery suit?",
+      "s2": "How does anticipatory bail work under the BNSS?",
+      "s3": "What is the procedure in a cheque bounce case under Section 138?"
+    },
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "header": {
+      "name": "Legal AI",
+      "subtitle": "Your legal assistant"
+    },
+    "history": {
+      "title": "Chat history"
     }
   },
   "billing": {
@@ -2156,10 +2128,7 @@
       "ai_assistant": "AI assistant",
       "legal_ai": "Legal AI on your cases and documents",
       "chambers": "Chambers and team members",
-      "networking": "Connections and case referrals",
       "legal_knowledge": "Legal knowledge base",
-      "case_referrals": "Case referrals",
-      "court_tracker": "Court tracker",
       "community": "Community",
       "groups": "Groups",
       "advanced_analytics": "Advanced analytics"
@@ -2175,8 +2144,7 @@
       "ai_monthly_tokens": "AI tokens per month",
       "chamber_members": "Chamber members",
       "junior_advocates": "Junior advocates",
-      "groups": "Groups",
-      "case_referrals_monthly": "Case referrals per month"
+      "groups": "Groups"
     },
     "plans": {
       "emptyTitle": "No plans yet",
@@ -2364,591 +2332,6 @@
       "failed": "This refund did not complete."
     }
   },
-  "courts": {
-    "title": "Court tracker",
-    "description": "What each court room is hearing now, where your matters are listed today, and the courts on the shared list.",
-    "tabsLabel": "Court tracker sections",
-    "tabs": {
-      "board": "Live board",
-      "list": "My cause list",
-      "courts": "Courts"
-    },
-    "source": {
-      "official": "Official court data",
-      "sandbox": "Sandbox test data",
-      "manual": "Entered by hand",
-      "community": "Reported by advocates"
-    },
-    "legend": {
-      "title": "Where this information comes from",
-      "community": "An advocate in the court room reported it. It is not from the court and may be late or wrong.",
-      "manual": "Typed in by you or your team from the court's website, cause list or order.",
-      "official": "Received from the court's own system through an authorised data service."
-    },
-    "roomStatus": {
-      "in_progress": "Hearing matters",
-      "break": "On a break",
-      "risen": "Court has risen",
-      "not_sitting": "Not sitting today"
-    },
-    "position": {
-      "now": "Being heard now",
-      "approaching": "Coming up soon",
-      "waiting": "Waiting",
-      "passed": "Item already passed",
-      "unknown": "No update from this room",
-      "ahead_one": "{{count}} item ahead",
-      "ahead_other": "{{count}} items ahead"
-    },
-    "board": {
-      "item": "Item {{number}}",
-      "justNow": "just now",
-      "minutesAgo_one": "{{count}} min ago",
-      "minutesAgo_other": "{{count}} min ago",
-      "hoursAgo_one": "{{count}} h ago",
-      "hoursAgo_other": "{{count}} h ago",
-      "updatedAt": "Updated {{time}} · {{ago}}",
-      "reportedBy": "by {{name}}",
-      "stale": "This update is old and may be out of date.",
-      "noUpdate": "No update for this room today.",
-      "myMatters": "Your matters in this room today",
-      "openRoom": "Open room and report",
-      "noOfficialFeed": "No official court feed is connected. Everything on this board is reported by advocates present in court.",
-      "show": "Show",
-      "showMine": "My rooms and rooms with updates today",
-      "date": "Board for {{date}}",
-      "autoRefresh": "refreshes every 30 seconds",
-      "emptyTitle": "Nothing on the board yet",
-      "empty": "Add the court room and item number of a matter listed today (case page, Court tab), or open a court room from the Courts tab and report what it is hearing.",
-      "emptyCourtTitle": "No court rooms yet",
-      "emptyCourt": "This court has no court rooms on the list. Add one from the Courts tab."
-    },
-    "providerErrors": {
-      "not_configured": "The court data service is not set up.",
-      "case_not_found": "The court data service has no case with this CNR number.",
-      "unauthorized": "The court data service refused the access key.",
-      "rate_limited": "The court data service is receiving too many requests. Try again later.",
-      "timeout": "The court data service took too long to answer.",
-      "unreachable": "The court data service could not be reached.",
-      "provider_error": "The court data service reported an error.",
-      "bad_response": "The court data service sent an answer that could not be read.",
-      "not_allowed": "This court data service cannot be used here."
-    },
-    "picker": {
-      "search": "Search courts",
-      "searchPlaceholder": "Court name or city",
-      "court": "Court",
-      "chooseCourt": "Choose a court",
-      "noCourts": "No court found. Add it below.",
-      "room": "Court room",
-      "chooseRoom": "Choose a court room",
-      "noRooms": "No court rooms listed yet.",
-      "addCourt": "Add a court",
-      "addRoom": "Add a court room",
-      "sharedNote": "The list of courts is shared by all advocates. Use the court's full official name.",
-      "courtName": "Court name",
-      "courtNamePlaceholder": "e.g. District Court, Saket",
-      "courtType": "Type of court",
-      "city": "City",
-      "state": "State",
-      "saveCourt": "Add court",
-      "roomFor": "New court room in {{court}}",
-      "roomName": "Court room",
-      "roomNamePlaceholder": "e.g. Court No. 5",
-      "judge": "Judge (optional)",
-      "saveRoom": "Add court room"
-    },
-    "type": {
-      "supreme_court": "Supreme Court",
-      "high_court": "High Court",
-      "district_court": "District court",
-      "tribunal": "Tribunal",
-      "consumer_forum": "Consumer commission",
-      "other": "Other"
-    },
-    "report": {
-      "title": "Report what the court is hearing",
-      "description": "Help advocates waiting outside: say which item the court is on now.",
-      "blocked": "You cannot report on the live board. Contact support if you think this is a mistake.",
-      "approval_required": "Only approved advocates can report on the live board. Contact support to ask for approval.",
-      "itemRequired": "Enter the item number or the case number being heard.",
-      "referenceInvalid": "Enter a case number (it must contain a number), not a name.",
-      "saved": "Reported. Other advocates can see it now.",
-      "status": "The court is",
-      "item": "Item number",
-      "reference": "Case number (optional)",
-      "referenceHint": "As on the cause list, e.g. W.P.(C) 1234/2024",
-      "note": "Note (optional)",
-      "noteHint": "e.g. Lunch till 2:15, or passing over to the supplementary list",
-      "submit": "Report",
-      "next": "Now on item {{number}}",
-      "privacy": "Your name is shown with the report. Report only what is on the public cause list: item and case numbers, never a party's name or what was said in court."
-    },
-    "record": {
-      "tab": "Court",
-      "diaryNote": "The court record never changes your diary. Schedule hearings from the Hearings tab so reminders go out.",
-      "providerTitle": "Court data from {{provider}}",
-      "providerHint": "Status, hearing history and orders are fetched by CNR number {{cnr}}.",
-      "cnrMissing": "This case has no CNR number yet.",
-      "sandboxHint": "This is a development sandbox: the data is invented.",
-      "refresh": "Fetch from court",
-      "addCnr": "Add CNR number",
-      "refreshed": "Court record updated.",
-      "manualTitle": "Court data is entered by hand",
-      "manualBody": "No official court data service is connected. Check the court's own service and enter the status, hearings and orders here.",
-      "cnr": "CNR number: {{cnr}}",
-      "openEcourts": "Open eCourts case status (official site)",
-      "sms": "Or send an SMS \"{{text}}\" to {{number}}.",
-      "statusTitle": "Case status in court",
-      "statusDescription": "What the court's record says about this case.",
-      "edit": "Edit",
-      "enter": "Enter status",
-      "enteredBy": "Entered by {{name}} · {{when}}",
-      "fetchedAt": "Fetched {{when}}",
-      "lastSyncFailed": "The last fetch failed: {{reason}}",
-      "notInDiaryTitle": "Next date is not in your diary",
-      "notInDiary": "The court record shows the next date as {{date}}, but no hearing is scheduled for that day.",
-      "emptyTitle": "No court status yet",
-      "emptyDescription": "Enter the status from the court's website or the last order.",
-      "formHint": "Copy the details as the court shows them. Leave a field empty if you do not know it.",
-      "overwriteHint": "Saving replaces the fetched status with what you enter and marks it as entered by hand.",
-      "save": "Save"
-    },
-    "fields": {
-      "court_status": "Case status",
-      "stage": "Stage of case",
-      "registration_number": "Registration number",
-      "filing_number": "Filing number",
-      "court_and_judge": "Court and judge",
-      "disposal_nature": "Nature of disposal",
-      "first_hearing_date": "First hearing date",
-      "next_hearing_date": "Next hearing date",
-      "decision_date": "Decision date"
-    },
-    "causeList": {
-      "caseTitle": "Cause list",
-      "caseDescription": "Where this case is listed: court room, day and item number.",
-      "add": "Add listing",
-      "emptyTitle": "No listings",
-      "caseEmpty": "Add the court room and item number from the cause list. On the day, the live board shows how far the court is from this matter and alerts you when it is close.",
-      "remove": "Remove",
-      "removeQuestion": "Remove this listing?",
-      "roomRequired": "Choose the court room.",
-      "dateRequired": "Choose the date.",
-      "itemRequired": "Enter the item number.",
-      "formHint": "Copy the court room and item number from the court's cause list.",
-      "date": "Listed on",
-      "item": "Item number",
-      "notes": "Note (optional)",
-      "save": "Save listing",
-      "intro": "Your matters on the cause list for the next 30 days, entered by you or your team. Today's entries show how far the court room is from each matter.",
-      "empty": "Open a case, go to its Court tab and add the court room and item number from the cause list."
-    },
-    "history": {
-      "title": "Hearing history in court",
-      "description": "What happened on each date, as recorded by the court.",
-      "add": "Add entry",
-      "emptyTitle": "No hearing history",
-      "empty": "Add what happened on each date from the court's record.",
-      "nextDate": "Next date: {{date}}",
-      "addedBy": "Added by {{name}}",
-      "edit": "Edit",
-      "delete": "Delete",
-      "deleteQuestion": "Delete this entry?",
-      "dateRequired": "Choose the date.",
-      "date": "Hearing date",
-      "entryTitle": "Purpose",
-      "next": "Next date",
-      "judge": "Judge",
-      "details": "What happened"
-    },
-    "orders": {
-      "title": "Court orders",
-      "description": "Orders and judgments passed in this case.",
-      "add": "Add order",
-      "emptyTitle": "No orders",
-      "empty": "Add each order with its date. You can link to the order on the court's website.",
-      "openLink": "Open order",
-      "linkInvalid": "The link must start with https://",
-      "link": "Link to the order",
-      "linkHint": "From the court's website (https://…)",
-      "date": "Order date",
-      "entryTitle": "Title",
-      "details": "Summary"
-    },
-    "room": {
-      "nowTitle": "Now",
-      "historyTitle": "Today's updates",
-      "historyDescription": "Every report for this room today, newest first."
-    },
-    "directory": {
-      "intro": "Courts and court rooms on the shared list. Open a court room to see its board or to report what it is hearing.",
-      "emptyTitle": "No courts found",
-      "empty": "Add the court below. It becomes available to every advocate.",
-      "addHint": "Add a court that is not on the list yet.",
-      "rooms": "Court rooms"
-    },
-    "widget": {
-      "listedToday": "Your matters listed today",
-      "roomsReporting": "Rooms with updates today",
-      "empty": "None of your matters has a cause list entry for today.",
-      "roomAt": "court is on {{item}}",
-      "source": "Board updates are reported by advocates in court, not by the court."
-    },
-    "segment": "Court"
-  },
-  "network": {
-    "actions": {
-      "accept": "Accept",
-      "connect": "Connect",
-      "decline": "Decline",
-      "remove": "Remove connection",
-      "removeQuestion": "Remove {{name}} from your connections?",
-      "withdraw": "Withdraw",
-      "message": "Message (optional)",
-      "messageHint": "Up to {{count}} characters. Sent with your request.",
-      "sendRequest": "Send request",
-      "withdrawQuestion": "Withdraw your request to {{name}}?",
-      "declineQuestion": "Decline the request from {{name}}?"
-    },
-    "advocate": {
-      "contactHint": "Shown as this advocate allows.",
-      "title": "Advocate",
-      "about": "About",
-      "practice": "Practice",
-      "contact": "Contact details",
-      "contactConnectionsOnly": "Shared with connections only",
-      "contactNotShared": "Not shared",
-      "connection": "Connection",
-      "yourProfile": "This is your profile",
-      "yourProfileHint": "This is how other advocates see you.",
-      "stateHint": {
-        "none": "You are not connected. A connection can see the contact details this advocate shares with connections.",
-        "pending_sent": "You sent a connection request. It is waiting for an answer.",
-        "pending_received": "This advocate sent you a connection request.",
-        "connected": "You are connected."
-      }
-    },
-    "connections": {
-      "show": "Show",
-      "title": "Connections",
-      "description": "Advocates you are connected with, and the requests waiting for an answer.",
-      "message": "Message: {{message}}",
-      "requested": "Requested on {{date}}",
-      "since": "Connected since {{date}}",
-      "viewProfile": "View profile",
-      "empty": {
-        "connections": {
-          "title": "No connections yet",
-          "description": "Find an advocate and send a connection request."
-        },
-        "received": {
-          "title": "No requests waiting for you",
-          "description": "Requests from other advocates will appear here."
-        },
-        "sent": {
-          "title": "No requests waiting for an answer",
-          "description": "Requests you send stay here until they are answered."
-        }
-      }
-    },
-    "description": "Find other advocates, connect with them and refer matters.",
-    "experience_one": "{{count}} year in practice",
-    "experience_other": "{{count}} years in practice",
-    "profile": {
-      "about": "About",
-      "contactHint": "Choose who can see each detail. Hidden details are never sent to other advocates.",
-      "description": "What other advocates see about you. Clients never see this profile.",
-      "emailVisibility": "Who can see the email address",
-      "headlineHint": "One line, for example “Civil and property matters”.",
-      "listingHint": "Listed profiles appear in advocate search.",
-      "phoneVisibility": "Who can see the phone number",
-      "removeItem": "Remove {{item}}",
-      "removePhoto": "Remove photo",
-      "title": "My network profile",
-      "verification": "Professional verification",
-      "saved": "Profile saved.",
-      "listing": "Directory listing",
-      "isListed": "List my profile in the advocate directory",
-      "isListedHint": "When this is off, only your connections and advocates you exchange referrals with can open your profile.",
-      "incomplete": "Add your city, state and at least one practice area before listing your profile.",
-      "verificationNote": "Set by the platform after checking your enrolment. It cannot be changed here.",
-      "photo": "Photo",
-      "photoHint": "Shown to advocates who can open your profile.",
-      "choosePhoto": "Choose photo",
-      "takePhoto": "Take photo",
-      "removePhotoQuestion": "Remove your profile photo?",
-      "cameraDenied": "Camera access is off. Allow it in your device settings to take a photo.",
-      "photosDenied": "Photo access is off. Allow it in your device settings to choose a photo.",
-      "yearHint": "Used to show your years of experience.",
-      "areasHint": "Choose the kinds of matters you take.",
-      "experience": "Courts, qualifications and languages",
-      "addCourt": "Add a court",
-      "addQualification": "Add a qualification",
-      "addLanguage": "Add a language",
-      "addItem": "Add",
-      "listEmpty": "Nothing added yet.",
-      "listFull": "You can add up to {{count}}.",
-      "contact": "Contact details",
-      "accountValue": "If empty, your account's is used: {{value}}",
-      "errors": {
-        "year": "Enter a year from {{from}} to this year.",
-        "phone": "Enter a phone number of 6 to 20 digits."
-      }
-    },
-    "title": "Advocate network",
-    "verified": "Verified",
-    "settings": {
-      "title": "Advocate network",
-      "description": "Find other advocates, connect with them and refer matters with your client's consent.",
-      "open": "Open advocate network"
-    },
-    "availability": {
-      "available": "Available",
-      "limited": "Limited availability",
-      "unavailable": "Not taking new matters"
-    },
-    "verification": {
-      "unverified": "Not verified",
-      "pending": "Verification pending",
-      "verified": "Verified",
-      "rejected": "Not verified"
-    },
-    "visibility": {
-      "hidden": "Nobody",
-      "connections": "My connections only",
-      "network": "Every advocate on the network"
-    },
-    "connectionState": {
-      "connected": "Connected",
-      "pending_sent": "Request sent",
-      "pending_received": "Request received"
-    },
-    "box": {
-      "connections": "Connections",
-      "received": "Requests received",
-      "sent": "Requests sent"
-    },
-    "home": {
-      "listed": "Listed in the directory",
-      "incomplete": "Profile incomplete",
-      "incompleteHint": "Your profile is missing some details. Complete it so other advocates know your work.",
-      "notListedTitle": "Your profile is not in the directory",
-      "notListedDescription": "Other advocates cannot find you in search. Open your profile to list it.",
-      "setUpProfile": "Open my profile",
-      "connections": "Connections",
-      "reviewRequests_one": "{{count}} request is waiting for your answer",
-      "reviewRequests_other": "{{count}} requests are waiting for your answer"
-    },
-    "nav": {
-      "find": "Find advocates",
-      "findHint": "By name, place, court and practice area",
-      "connections": "Connections",
-      "connectionsHint": "Your connections and the requests waiting",
-      "referrals": "Referrals",
-      "referralsHint": "Matters referred to you and by you",
-      "newReferral": "Refer a case",
-      "newReferralHint": "Share a matter with another advocate, with the client's consent",
-      "profile": "My profile",
-      "profileHint": "What other advocates see about you"
-    },
-    "find": {
-      "title": "Find advocates",
-      "description": "Only advocates who chose to be listed appear here. Phone numbers and email addresses are shown only as each advocate allows.",
-      "search": "Name",
-      "searchPlaceholder": "Search by name",
-      "any": "Any",
-      "verifiedOnly": "Verified advocates only",
-      "verifiedOnlyHint": "The badge is given by the platform after checking an advocate's enrolment.",
-      "connectedOnly": "My connections only",
-      "count_one": "{{count}} advocate",
-      "count_other": "{{count}} advocates",
-      "emptyTitle": "No advocates are listed yet",
-      "emptyDescription": "Advocates appear here when they list their profile in the directory.",
-      "noMatchesTitle": "No advocates match",
-      "noMatchesDescription": "Try a different name, place or practice area."
-    },
-    "fields": {
-      "city": "City",
-      "state": "State",
-      "court": "Court",
-      "practiceArea": "Practice area",
-      "availability": "Availability",
-      "practiceAreas": "Practice areas",
-      "courts": "Courts",
-      "qualifications": "Qualifications",
-      "languages": "Languages",
-      "practicingSince": "Practising since (year)",
-      "headline": "Headline",
-      "about": "About",
-      "availabilityNote": "Availability note",
-      "phone": "Professional phone",
-      "email": "Professional email",
-      "officeAddress": "Office address"
-    },
-    "files": {
-      "choose": "Choose files"
-    }
-  },
-  "referrals": {
-    "anyStatus": "Any status",
-    "box": {
-      "received": "Received",
-      "sent": "Sent"
-    },
-    "dashboard": {
-      "completed": "Completed",
-      "title": "Referrals",
-      "description": "Referrals received and sent, by where they stand.",
-      "receivedPending": "Waiting for your answer",
-      "receivedAccepted": "Accepted by you",
-      "receivedTotal": "Received in all",
-      "sentPending": "Sent, waiting",
-      "sentAccepted": "Sent, accepted",
-      "sentRejected": "Sent, declined",
-      "sentTotal": "Sent in all",
-      "ofTotal": "of {{count}} in all"
-    },
-    "description": "Matters other advocates referred to you, and matters you referred.",
-    "form": {
-      "advocateUnavailable": "This advocate is not available.",
-      "caseDocuments": "Documents of the case",
-      "changeAdvocate": "Change",
-      "choose": "Choose {{name}}",
-      "consent": "I confirm that the client has agreed to share this case information and these documents with the advocate above.",
-      "consentNote": "How consent was given (optional)",
-      "consentNoteHint": "For example “Agreed by phone on 12 January”. Stored with the referral.",
-      "consentRequired": "Confirm the client's consent before sending.",
-      "description": "Share a matter with another advocate. They see the details now and the documents only after they accept.",
-      "descriptionHint": "The facts, the stage of the matter and what help is needed.",
-      "documentsHint": "Up to {{count}} documents in all. Copies are made for this referral.",
-      "noCaseDocuments": "This case has no documents that can be shared.",
-      "noConnections": "You have no connections yet. Search the directory above.",
-      "restrictedNote": "Restricted documents are never shared in a referral.",
-      "sectionAdvocate": "Advocate",
-      "sectionDocuments": "Documents",
-      "send": "Send referral",
-      "title": "Refer a case",
-      "searchAdvocate": "Search the directory",
-      "searchAdvocateHint": "One of your connections, or any advocate listed in the directory.",
-      "yourConnections": "Your connections",
-      "sectionCase": "Matter",
-      "caseHint": "Share only what the other advocate needs to decide.",
-      "linkCase": "Case in your practice (optional)",
-      "titleHint": "A short name for the matter. Leave out details the other advocate does not need yet.",
-      "linkCaseForDocuments": "Choose a case above to share copies of its documents.",
-      "uploads": "Upload files",
-      "uploadsHint": "The other advocate sees how many documents are attached, and can open them only after accepting.",
-      "consentHint": "Case information is confidential. Refer a matter only after your client has agreed to share it with this advocate.",
-      "errors": {
-        "advocate": "Choose the advocate you are referring this matter to.",
-        "title": "Enter a title of at least 3 characters.",
-        "caseType": "Choose the case type.",
-        "description": "Describe the matter in at least 10 characters.",
-        "consent": "Confirm the client's consent before sending.",
-        "tooManyFiles": "Share at most {{count}} documents in all."
-      }
-    },
-    "new": "Refer a case",
-    "statusFilter": "Status",
-    "title": "Case referrals",
-    "status": {
-      "pending": "Waiting for an answer",
-      "accepted": "Accepted",
-      "rejected": "Declined",
-      "withdrawn": "Withdrawn",
-      "completed": "Completed"
-    },
-    "show": "Show",
-    "refer": "Refer a case",
-    "noMatchesTitle": "No referrals with this status",
-    "empty": {
-      "received": {
-        "title": "No referrals received yet",
-        "description": "When another advocate refers a matter to you, it appears here."
-      },
-      "sent": {
-        "title": "No referrals sent yet",
-        "description": "Refer a matter to a connection or to any advocate in the directory."
-      }
-    },
-    "fromAdvocate": "From {{name}}",
-    "toAdvocate": "To {{name}}",
-    "documents_one": "{{count}} document",
-    "documents_other": "{{count}} documents",
-    "detailTitle": "Referral",
-    "direction": {
-      "received": "Received",
-      "sent": "Sent"
-    },
-    "fields": {
-      "title": "Title",
-      "caseType": "Case type",
-      "caseReference": "Case reference",
-      "caseReferenceOptional": "Case reference (optional)",
-      "court": "Court",
-      "courtOptional": "Court (optional)",
-      "description": "Description",
-      "sentAt": "Sent on",
-      "respondedAt": "Answered on",
-      "closedAt": "Closed on"
-    },
-    "responseNote": "Note with the answer",
-    "referredBy": "Referred by",
-    "referredTo": "Referred to",
-    "consent": {
-      "title": "Client's consent",
-      "confirmed": "Client's consent confirmed",
-      "notRecorded": "Consent not recorded",
-      "byYouAt": "You confirmed the client's consent on {{date}}.",
-      "bySenderAt": "The referring advocate confirmed the client's consent on {{date}}.",
-      "noDate": "The date of the confirmation is not recorded."
-    },
-    "linkedCase": "Your case",
-    "linkedCaseHint": "Only you see this link. The other advocate never gets access to your case.",
-    "actions": {
-      "title": "Actions",
-      "respondHint": "Accepting lets you open the documents. Declining closes the referral.",
-      "note": "Note (optional)",
-      "noteHint": "Sent to the referring advocate with your answer.",
-      "accept": "Accept",
-      "decline": "Decline",
-      "declineQuestion": "Decline this referral? It will be closed.",
-      "withdraw": "Withdraw referral",
-      "withdrawQuestion": "Withdraw this referral? The other advocate will no longer be able to open it.",
-      "complete": "Mark as completed",
-      "completeQuestion": "Mark this referral as completed? It cannot be reopened."
-    },
-    "files": {
-      "title": "Documents",
-      "afterAccept_one": "{{count}} document is attached. You can open it after you accept the referral.",
-      "afterAccept_other": "{{count}} documents are attached. You can open them after you accept the referral.",
-      "empty": "No documents are attached.",
-      "fromCase": "Copied from the case",
-      "uploaded": "Uploaded",
-      "manageHint": "These are copies made for this referral. The receiving advocate has no access to the sender's case.",
-      "add": "Add document",
-      "remove": "Remove",
-      "removeQuestion": "Remove “{{name}}” from this referral?"
-    },
-    "history": {
-      "title": "History",
-      "description": "The complete record of this referral.",
-      "empty": "Nothing recorded yet.",
-      "you": "You"
-    },
-    "event": {
-      "created": "Referral sent",
-      "file_added": "Document added",
-      "file_removed": "Document removed",
-      "viewed": "Referral opened",
-      "accepted": "Referral accepted",
-      "rejected": "Referral declined",
-      "withdrawn": "Referral withdrawn",
-      "completed": "Marked as completed",
-      "file_downloaded": "Document downloaded"
-    }
-  },
   "shell": {
     "drawer": {
       "open": "Open menu",
@@ -2958,7 +2341,7 @@
       "daysLeft_one": "{{count}} day left",
       "daysLeft_other": "{{count}} days left",
       "readOnly": "Read-only mode: your data stays available.",
-      "appearance": "Appearance"
+      "themeSystem": "System"
     },
     "notifications": {
       "title": "Notifications",
@@ -2973,30 +2356,24 @@
     "display": {
       "title": "Appearance",
       "fontSize": "Text size",
-      "hint": "Changes the size of text across the app on this device.",
       "sizes": {
         "small": "Small",
         "default": "Default",
         "large": "Large",
         "xlarge": "Extra large"
-      },
-      "preview": "Preview",
-      "previewHeading": "Next hearing tomorrow",
-      "previewBody": "Your case is listed at item 14 in court room 3.",
-      "previewSmall": "Updated a minute ago"
+      }
     },
     "fab": {
       "ai": "Open the Legal AI assistant"
     },
     "more": {
       "sections": {
-        "account": "Account",
-        "practice": "Practice",
+        "work": "Your work",
         "cases": "Your case",
-        "communication": "Messages and alerts",
-        "app": "App settings",
-        "help": "Help and support",
-        "privacy": "Privacy"
+        "account": "Account and billing",
+        "clientAccount": "Account",
+        "settings": "Settings",
+        "help": "Help and privacy"
       },
       "items": {
         "signIn": "Password and devices",
@@ -3055,7 +2432,7 @@
     },
     "empty": {
       "allTitle": "No conversations yet",
-      "allDescription": "Start a chat with a client, a connection or a chamber colleague.",
+      "allDescription": "Start a chat with a client or a chamber colleague.",
       "allDescriptionClient": "Start a chat with your advocate, or open one from a case.",
       "filterTitle": "Nothing here",
       "filterDescription": "No conversations match this filter.",
@@ -3167,12 +2544,11 @@
     },
     "contacts": {
       "emptyTitle": "No contacts yet",
-      "emptyAdvocate": "Your clients, connections and chamber colleagues appear here.",
+      "emptyAdvocate": "Your clients and chamber colleagues appear here.",
       "emptyClient": "Your advocates appear here once you are linked to a case.",
       "start": "Start a chat with {{name}}",
       "relation": {
         "client": "Client",
-        "connection": "Connection",
         "chamber": "Chamber",
         "advocate": "Advocate"
       }
@@ -3274,7 +2650,7 @@
       "requests": "Requests to join",
       "noRequests": "No requests waiting.",
       "invite": "Invite advocates",
-      "inviteHint": "Only your connections and chamber colleagues can be invited.",
+      "inviteHint": "Only advocates you can already chat with can be invited.",
       "noCandidates": "No one else to invite.",
       "sendInvites_one": "Invite {{count}}",
       "sendInvites_other": "Invite {{count}}",
@@ -3291,14 +2667,6 @@
       "ownerMustTransfer": "As the owner, make someone else the owner before you leave.",
       "notFoundTitle": "Group not found",
       "notFoundDescription": "It may be private or no longer exist."
-    },
-    "hero": {
-      "unreadFrom_one": "{{count}} unread from {{name}}",
-      "unreadFrom_other": "{{count}} unread from {{name}}",
-      "unreadChats_one": "{{count}} unread chat",
-      "unreadChats_other": "{{count}} unread chats",
-      "caughtUp": "You're all caught up",
-      "community": "Talk with fellow advocates"
     }
   },
   "community": {
@@ -3448,9 +2816,6 @@
   },
   "theme": {
     "label": "Theme",
-    "hint": "Light, dark, or the same as your device. Saved to your account.",
-    "now": "Showing the {{scheme}} theme",
-    "languageHint": "The app's language; saved to your account.",
     "options": {
       "system": "Same as device",
       "light": "Light",
@@ -3462,8 +2827,8 @@
     "title": "Search",
     "back": "Go back",
     "label": "Search everything",
-    "placeholder": "Search cases, clients, hearings, documents…",
-    "placeholderClient": "Search your cases, hearings, documents…",
+    "placeholder": "Search cases, clients, documents…",
+    "placeholderClient": "Search your cases and documents…",
     "category": "Show",
     "types": {
       "all": "All",
@@ -3473,8 +2838,6 @@
       "tasks": "Tasks",
       "documents": "Documents",
       "notes": "Notes",
-      "advocates": "Advocates",
-      "referrals": "Referrals",
       "chats": "Chats",
       "groups": "Groups",
       "posts": "Community posts",
@@ -3485,8 +2848,7 @@
       "clear": "Clear history",
       "empty": "Your recent searches will appear here.",
       "run": "Search again for {{query}}",
-      "remove": "Remove {{query}} from recent searches",
-      "privacy": "Recent searches are kept only on this device."
+      "remove": "Remove {{query}} from recent searches"
     },
     "tooShort": {
       "title": "Keep typing",
@@ -3534,7 +2896,6 @@
       "active_cases": "Active cases",
       "pending_tasks": "Pending tasks",
       "recent_clients": "Recent clients",
-      "court_tracker": "Court tracker",
       "recent_documents": "Recent documents",
       "unread_messages": "Unread messages",
       "notifications": "Notifications",
@@ -3629,38 +2990,52 @@
     "title": "App lock",
     "lock": {
       "title": "{{app}} is locked",
-      "body": "Unlock with your fingerprint, face or device passcode.",
+      "body": "Unlock with {{method}} or your device passcode.",
       "prompt": "Unlock {{app}}",
       "cancel": "Cancel",
-      "unlock": "Unlock",
       "signOut": "Sign out and sign in again",
       "cancelled": "Unlock was cancelled. Try again or sign out.",
-      "failed": "Not recognised. Try again, or sign out and sign in normally."
+      "failed": "Not recognised. Try again, or sign out and sign in normally.",
+      "unlockWith": "Unlock with {{method}}",
+      "usePasscode": "Use passcode"
     },
     "settings": {
-      "title": "Unlock with biometrics",
-      "description": "Ask for your fingerprint or face (or the device passcode) when {{app}} opens on this device.",
-      "toggle": "Biometric app lock",
-      "toggleHint": "Locks after a minute in the background.",
-      "privacy": "No password or biometric data is stored by the app. The lock is turned off when you sign out.",
+      "toggle": "Lock the app with {{method}}",
+      "toggleHint": "Asks again after 1 minute in the background.",
       "confirmOn": "Confirm to turn on the app lock",
       "confirmOff": "Confirm to turn off the app lock",
       "turnedOn": "App lock is on.",
       "turnedOff": "App lock is off.",
-      "notChanged": "Not confirmed. Nothing was changed."
+      "notChanged": "Not confirmed. Nothing was changed.",
+      "on": "On",
+      "off": "Off"
     },
     "unavailable": {
-      "web": "The app lock is not available in the browser. Use the mobile app.",
+      "web": "App lock works in the mobile app, not in the browser.",
       "no_hardware": "This device has no fingerprint or face sensor.",
       "not_enrolled": "No fingerprint or face is set up on this device. Add one in the device settings first.",
       "error": "Biometrics could not be checked on this device."
+    },
+    "methods": {
+      "faceId": "Face ID",
+      "touchId": "Touch ID",
+      "face": "Face unlock",
+      "fingerprint": "Fingerprint",
+      "iris": "Iris scan",
+      "biometric": "Face or fingerprint"
     }
   },
   "support": {
     "title": "Support",
     "description": "Ask the platform team for help. Replies arrive here and as a notification.",
+    "yourTickets": "Your tickets",
     "new": "New ticket",
     "newTitle": "New support ticket",
+    "form": {
+      "topicTitle": "What do you need help with?",
+      "detailsTitle": "Tell us more",
+      "filesTitle": "Attachments (optional)"
+    },
     "ticketTitle": "Support ticket",
     "statusFilter": "Status",
     "anyStatus": "Any",
@@ -3724,7 +3099,6 @@
       "technical": "Technical problem",
       "verification": "Advocate verification",
       "ai": "Legal AI",
-      "courts": "Court tracker",
       "other": "Something else"
     },
     "files": {
@@ -3810,9 +3184,14 @@
   "accountDeletion": {
     "title": "Delete my account",
     "whatHappensTitle": "What happens",
-    "whatHappens": "Your account is closed straight away and you are signed out on every device. Your data is not erased: cases, documents and payments stay as they are.",
+    "points": {
+      "closed": "Your account is closed straight away.",
+      "signedOut": "You are signed out on every device.",
+      "dataKept": "Your data is not erased: cases, documents and payments stay as they are."
+    },
     "formTitle": "Delete my account",
     "formDescription": "This closes your account now.",
+    "confirmTitle": "Confirm deletion",
     "reason": "Reason (optional)",
     "reasonHint": "Tell us why you are leaving, if you like.",
     "confirm": "I understand that my account will be closed now",

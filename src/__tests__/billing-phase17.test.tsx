@@ -46,7 +46,7 @@ function access(overrides: Partial<SubscriptionAccess> = {}): SubscriptionAccess
     mode: 'full',
     status: 'active',
     plan: { uuid: 'plan-1', code: 'pro-monthly', name: 'Professional', billing_cycle: 'monthly' },
-    features: ['ai_assistant', 'legal_ai', 'court_tracker'],
+    features: ['ai_assistant', 'legal_ai'],
     limits: { active_cases: 50, clients: null, storage_mb: 1024 },
     ends_at: '2027-03-10T06:30:00+00:00',
     grace_ends_at: null,

@@ -1,16 +1,19 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { Save } from 'lucide-react-native';
-import { useState } from 'react';
+import { CalendarClock, Gavel, Landmark, NotebookPen, Save, type LucideIcon } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, DateField, Notice, TextField, TimeField, useToast } from '@/components/ui';
+import { Button, Card, DateField, IconTile, Notice, TextField, TimeField, useToast, type Tone } from '@/components/ui';
 import { fieldErrors, formError } from '@/features/auth/formErrors';
 import { useTeamMembers } from '@/features/chambers/AssignmentSections';
-import { ChoiceChips, QueryState, Section, practiceStyles as s } from '@/features/practice/components';
+import { ChoiceChips, QueryState, practiceStyles as s } from '@/features/practice/components';
 import { useCase } from '@/features/practice/queries';
 import { isIsoDate } from '@/lib/dates';
+import { themedStyles } from '@/theme/themedStyles';
+import { tokens } from '@/theme/tokens';
 
 import { CasePicker, type PickedCase } from '../components';
 import { useHearing, useScheduleHearing, useUpdateHearing } from '../queries';
@@ -134,10 +137,9 @@ function HearingForm({ title, hearing, initialCase, initialDate }: { title: stri
   return (
     <Screen testID="hearing-form">
       <Stack.Screen options={{ title }} />
-      <Text variant="small">{t('hearings.form.description')}</Text>
       {message ? <Notice tone="danger" message={message} /> : null}
 
-      <Section title={t('hearings.form.sectionWhen')}>
+      <FormCard icon={CalendarClock} title={t('hearings.form.sectionWhen')}>
         <CasePicker
           label={t('hearings.fields.case')}
           value={picked}
@@ -146,31 +148,42 @@ function HearingForm({ title, hearing, initialCase, initialDate }: { title: stri
           error={errors.case}
         />
         {!scheduled ? <Notice message={t('hearings.form.dateLocked')} /> : null}
-        <DateField label={t('hearings.fields.date')} value={values.date} onChange={set('date')} error={errors.hearing_date} disabled={!scheduled} testID="hearing-date" />
-        <TimeField
-          label={t('hearings.fields.time')}
-          value={values.time}
-          onChange={set('time')}
-          error={errors.hearing_time}
-          hint={t('hearings.form.timeHint')}
-          optional
-          disabled={!scheduled}
-          testID="hearing-time"
-        />
-      </Section>
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <DateField label={t('hearings.fields.date')} value={values.date} onChange={set('date')} error={errors.hearing_date} disabled={!scheduled} testID="hearing-date" />
+          </View>
+          <View style={styles.half}>
+            <TimeField
+              label={t('hearings.fields.time')}
+              value={values.time}
+              onChange={set('time')}
+              error={errors.hearing_time}
+              optional
+              disabled={!scheduled}
+              testID="hearing-time"
+            />
+          </View>
+        </View>
+      </FormCard>
 
-      <Section title={t('hearings.form.sectionCourt')}>
-        <TextField label={t('hearings.fields.court')} hint={hearing ? undefined : t('hearings.form.courtHint')} {...field('court', 'court_name')} />
-        <TextField label={t('hearings.fields.courtroom')} placeholder={t('hearings.form.courtroomPlaceholder')} {...field('courtroom', 'courtroom')} />
-        <TextField label={t('hearings.fields.judge')} {...field('judge', 'judge_name')} />
+      <FormCard icon={Landmark} tone="warning" title={t('hearings.form.sectionCourt')}>
+        <TextField label={t('hearings.fields.court')} placeholder={hearing ? undefined : t('hearings.form.courtPlaceholder')} {...field('court', 'court_name')} />
+        <View style={styles.pair}>
+          <View style={styles.half}>
+            <TextField label={t('hearings.fields.courtroom')} placeholder={t('hearings.form.courtroomPlaceholder')} {...field('courtroom', 'courtroom')} />
+          </View>
+          <View style={styles.half}>
+            <TextField label={t('hearings.fields.judge')} {...field('judge', 'judge_name')} />
+          </View>
+        </View>
         <TextField label={t('hearings.fields.purpose')} placeholder={t('hearings.form.purposePlaceholder')} {...field('purpose', 'purpose')} />
         {assignable ? (
           <ChoiceChips<string>
             label={t('hearings.fields.assignee')}
-            hint={t('hearings.form.assigneeHint')}
             value={assignee}
             onChange={setAssignee}
             error={errors.assigned_to}
+            scrollable
             testID="hearing-assignee"
             options={[
               { value: '', label: t('hearings.form.notAssigned') },
@@ -178,18 +191,18 @@ function HearingForm({ title, hearing, initialCase, initialDate }: { title: stri
             ]}
           />
         ) : null}
-      </Section>
+      </FormCard>
 
       {!scheduled ? (
-        <Section title={t('hearings.outcome.title')}>
+        <FormCard icon={Gavel} tone="success" title={t('hearings.outcome.title')}>
           <TextField label={t('hearings.fields.outcome')} multiline style={s.multiline} {...field('outcome', 'outcome')} />
           {hearing?.status === 'adjourned' ? <TextField label={t('hearings.fields.reason')} {...field('reason', 'adjournment_reason')} /> : null}
-        </Section>
+        </FormCard>
       ) : null}
 
-      <Section title={t('hearings.fields.notes')} description={t('hearings.form.notesHint')}>
-        <TextField label={t('hearings.fields.notes')} multiline style={s.multiline} {...field('notes', 'notes')} />
-      </Section>
+      <FormCard icon={NotebookPen} tone="accent" title={t('hearings.fields.notes')}>
+        <TextField label={t('hearings.fields.notes')} hideLabel placeholder={t('hearings.form.notesPlaceholder')} multiline style={s.multiline} {...field('notes', 'notes')} />
+      </FormCard>
 
       <Button
         title={hearing ? t('practice.saveChanges') : t('hearings.schedule')}
@@ -202,3 +215,26 @@ function HearingForm({ title, hearing, initialCase, initialDate }: { title: stri
     </Screen>
   );
 }
+
+/** A form card with an icon and a title (redesign 2026-12-23: no descriptions). */
+function FormCard({ icon, tone = 'primary', title, children }: { icon: LucideIcon; tone?: Tone; title: string; children: ReactNode }) {
+  return (
+    <Card padding="lg">
+      <View style={styles.cardHead}>
+        <IconTile icon={icon} tone={tone} size="sm" />
+        <Text variant="heading" accessibilityRole="header" style={styles.cardTitle} numberOfLines={1}>
+          {title}
+        </Text>
+      </View>
+      {children}
+    </Card>
+  );
+}
+
+const styles = themedStyles(() => StyleSheet.create({
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 2 },
+  cardTitle: { flex: 1 },
+  // Two short fields side by side; they wrap on very narrow screens.
+  pair: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm + 4 },
+  half: { flexGrow: 1, flexBasis: 130, minWidth: 0 },
+}));

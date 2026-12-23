@@ -7,19 +7,18 @@
  * is not available those options are shown but disabled with an honest notice.
  */
 import { useRouter } from 'expo-router';
-import { BookOpenText, Briefcase, ClipboardList, FileSearch, FileText, ListChecks, MessageCircleQuestion, ScrollText, X } from 'lucide-react-native';
+import { BookOpenText, Briefcase, Check, ClipboardList, FileSearch, FileText, ListChecks, MessageCircle, MessageCircleQuestion, ScrollText, X, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Button, Card, Notice, SegmentedControl, TextField } from '@/components/ui';
+import { BottomSheet, Button, Card, IconTile, Notice, SegmentedControl, TextField, type Tone } from '@/components/ui';
 import { TextStatusBadge } from '@/features/documents/components';
 import { useDocument, useDocuments } from '@/features/documents/queries';
 import { documentRoutes } from '@/features/documents/routes';
 import type { TextStatus } from '@/features/documents/types';
 import { CasePicker, type PickedCase } from '@/features/hearings/components';
-import { ChoiceChips } from '@/features/practice/components';
 import { useDebouncedValue } from '@/features/practice/hooks';
 import { useCase } from '@/features/practice/queries';
 import { practiceRoutes } from '@/features/practice/routes';
@@ -56,8 +55,21 @@ export function actionsFor(status: AiStatus | undefined, kind: AiConversationKin
  * State of the new-conversation setup. `?case=` preselects a case, `?document=`
  * a document (and its case); the user can change both.
  */
-export function useNewConversationSetup({ caseParam, documentParam, language: initialLanguage }: { caseParam: string; documentParam: string; language: AiLanguage }) {
-  const [mode, setMode] = useState<SetupMode>(documentParam ? 'document' : caseParam ? 'case' : 'general');
+export function useNewConversationSetup({
+  caseParam,
+  documentParam,
+  modeParam = '',
+  language: initialLanguage,
+}: {
+  caseParam: string;
+  documentParam: string;
+  /** `?mode=case|document|law` from the AI home shortcuts. */
+  modeParam?: string;
+  language: AiLanguage;
+}) {
+  const [mode, setMode] = useState<SetupMode>(
+    documentParam ? 'document' : caseParam ? 'case' : modeParam === 'case' || modeParam === 'document' || modeParam === 'law' ? modeParam : 'general',
+  );
   const [language, setLanguage] = useState<AiLanguage>(initialLanguage);
   const caseQuery = useCase(documentParam ? '' : caseParam);
   const documentQuery = useDocument(documentParam);
@@ -128,7 +140,7 @@ export function SearchModeNote({ status }: { status: AiStatus | undefined }) {
 /** Honest notice: case and document data stay on the local AI model, which is not available now. */
 export function CaseAiUnavailableNotice() {
   const { t } = useTranslation();
-  return <Notice tone="warning" title={t('ai.caseAi.unavailableTitle')} message={t('ai.caseAi.unavailable')} testID="ai-case-unavailable" />;
+  return <Notice tone="warning" message={t('ai.caseAi.unavailable')} testID="ai-case-unavailable" />;
 }
 
 /** Buttons for the prepared tasks of a kind. */
@@ -229,9 +241,77 @@ function DocumentPicker({ caseUuid, value, onChange }: { caseUuid: string; value
   );
 }
 
+/** The look of each setup mode: in the "+" sheet and on the setup card. */
+export const MODE_LOOK: Record<SetupMode, { icon: LucideIcon; tone: Tone }> = {
+  general: { icon: MessageCircle, tone: 'primary' },
+  case: { icon: Briefcase, tone: 'accent' },
+  document: { icon: FileText, tone: 'warning' },
+  law: { icon: ScrollText, tone: 'success' },
+};
+
 /**
- * New conversation: what it is about, the answer language, the case / document
- * and the prepared tasks (or the act and section to explain).
+ * The "+" sheet of a new chat (2026-12-23, like a messaging app's attach menu): what the question is about
+ * and the answer language. Case and document questions need the local AI model; without it they are shown
+ * but disabled with an honest notice. Choosing a kind closes the sheet.
+ */
+export function SetupSheet({ setup, status, open, onClose }: { setup: NewConversationSetup; status: AiStatus | undefined; open: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
+  const caseAiOff = Boolean(status && !status.case_ai_available);
+  const modes: SetupMode[] = ['general', 'case', 'document', 'law'];
+  return (
+    <BottomSheet visible={open} onClose={onClose} title={t('ai.new.about')} testID="ai-setup-sheet">
+      <View style={styles.sheet}>
+        <View accessibilityRole="radiogroup" accessibilityLabel={t('ai.new.about')} testID="ai-new-mode">
+          {modes.map((mode, index) => {
+            const disabled = caseAiOff && (mode === 'case' || mode === 'document');
+            const selected = setup.mode === mode;
+            const look = MODE_LOOK[mode];
+            return (
+              <Pressable
+                key={mode}
+                accessibilityRole="radio"
+                accessibilityLabel={t(`ai.new.modes.${mode}`)}
+                accessibilityState={{ selected, checked: selected, disabled }}
+                disabled={disabled}
+                onPress={() => {
+                  setup.setMode(mode);
+                  onClose();
+                }}
+                style={({ pressed }) => [styles.modeRow, index > 0 && styles.divider, pressed && styles.pressed, disabled && styles.off]}
+                testID={`ai-mode-${mode}`}
+              >
+                <IconTile icon={look.icon} tone={look.tone} size="sm" />
+                <Text weight={selected ? 'semibold' : 'medium'} style={styles.flex}>
+                  {t(`ai.new.modes.${mode}`)}
+                </Text>
+                {selected ? <Check size={18} color={c.primary} /> : null}
+              </Pressable>
+            );
+          })}
+        </View>
+        {caseAiOff ? <CaseAiUnavailableNotice /> : null}
+        <View style={styles.field}>
+          <Text variant="label">{t('ai.conversation.language')}</Text>
+          <SegmentedControl<AiLanguage>
+            label={t('ai.conversation.language')}
+            value={setup.language}
+            onChange={setup.setLanguage}
+            options={[
+              { value: 'en', label: t('ai.languages.en') },
+              { value: 'hi', label: t('ai.languages.hi') },
+            ]}
+            testID="ai-language"
+          />
+        </View>
+      </View>
+    </BottomSheet>
+  );
+}
+
+/**
+ * New conversation about a case, a document or a law section: the chosen kind (with a way back to a general
+ * question), the case / document and the prepared tasks, or the act and section to explain. Nothing for a
+ * general question: that one is asked straight in the composer.
  */
 export function NewConversationCard({
   setup,
@@ -249,44 +329,37 @@ export function NewConversationCard({
   onAction: (action: AiAction, params?: AiActionParams) => void;
 }) {
   const { t } = useTranslation();
-  // Without a status the API decides; a known "no local AI" disables case and document questions.
-  const caseAiOff = Boolean(status && !status.case_ai_available);
   const act = setup.act.trim();
   const section = setup.section.trim();
+  if (setup.mode === 'general' && !setup.loading && !setup.loadFailed) return null;
+  const look = MODE_LOOK[setup.mode];
 
   return (
-    <Card padding="lg" testID="ai-new-setup">
-      <ChoiceChips<SetupMode>
-        label={t('ai.new.about')}
-        value={setup.mode}
-        onChange={setup.setMode}
-        options={[
-          { value: 'general', label: t('ai.new.modes.general') },
-          { value: 'case', label: t('ai.new.modes.case'), disabled: caseAiOff },
-          { value: 'document', label: t('ai.new.modes.document'), disabled: caseAiOff },
-          { value: 'law', label: t('ai.new.modes.law') },
-        ]}
-        testID="ai-new-mode"
-      />
-      {caseAiOff ? <CaseAiUnavailableNotice /> : null}
-
-      <SegmentedControl<AiLanguage>
-        label={t('ai.conversation.language')}
-        value={setup.language}
-        onChange={setup.setLanguage}
-        options={[
-          { value: 'en', label: t('ai.languages.en') },
-          { value: 'hi', label: t('ai.languages.hi') },
-        ]}
-        testID="ai-language"
-      />
+    <Card padding="md" testID="ai-new-setup">
+      {setup.mode !== 'general' ? (
+        <View style={styles.modeHead}>
+          <IconTile icon={look.icon} tone={look.tone} size="sm" />
+          <Text weight="semibold" style={styles.flex} testID="ai-setup-mode">
+            {t(`ai.new.modes.${setup.mode}`)}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('ai.new.backToGeneral')}
+            hitSlop={tokens.space.sm}
+            onPress={() => setup.setMode('general')}
+            style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
+            testID="ai-setup-clear"
+          >
+            <X size={18} color={c.muted} />
+          </Pressable>
+        </View>
+      ) : null}
 
       {setup.loadFailed ? <Notice tone="danger" message={t('ai.new.contextUnavailable')} testID="ai-context-unavailable" /> : null}
       {setup.loading ? <Text variant="small">{t('practice.loading')}</Text> : null}
 
       {setup.mode === 'case' || setup.mode === 'document' ? (
         <>
-          <Text variant="small">{t(`ai.new.hints.${setup.mode}`)}</Text>
           <CasePicker label={t('ai.new.case')} value={setup.pickedCase} onChange={setup.setCase} />
           {setup.mode === 'document' && setup.pickedCase ? (
             <DocumentPicker caseUuid={setup.pickedCase.uuid} value={setup.pickedDocument} onChange={setup.setDocument} />
@@ -295,7 +368,6 @@ export function NewConversationCard({
             <>
               <SearchModeNote status={status} />
               <ActionButtons actions={actionsFor(status, setup.kind)} onRun={(action) => onAction(action)} disabled={blocked || pending} pendingAction={pendingAction} />
-              <Text variant="caption">{t('ai.new.orAsk')}</Text>
             </>
           ) : null}
         </>
@@ -303,7 +375,6 @@ export function NewConversationCard({
 
       {setup.mode === 'law' ? (
         <View style={styles.field} testID="ai-law-form">
-          <Text variant="small">{t('ai.new.hints.law')}</Text>
           <TextField label={t('ai.new.act')} placeholder={t('ai.new.actPlaceholder')} value={setup.act} onChangeText={setup.setAct} maxLength={120} autoCorrect={false} testID="ai-law-act" />
           <TextField
             label={t('ai.new.section')}
@@ -317,10 +388,10 @@ export function NewConversationCard({
           <Button
             title={t('ai.actions.explain_law')}
             icon={BookOpenText}
+            block
             disabled={blocked || pending || act === '' || section === ''}
             loading={pendingAction === 'explain_law'}
             onPress={() => onAction('explain_law', { act, section })}
-            style={styles.alignStart}
             testID="ai-law-submit"
           />
         </View>
@@ -352,8 +423,10 @@ export function ConversationContextCard({
   const router = useRouter();
   const kind = conversation.kind ?? 'general';
   const context = conversation.context ?? { case: null, document: null };
+  // A general question has nothing to show here (2026-12-22).
+  if (kind === 'general' && !context.case && !context.document) return null;
   return (
-    <Card padding="lg" testID="ai-context">
+    <Card padding="md" testID="ai-context">
       <KindBadge kind={kind} testID="ai-kind" />
       {context.case ? (
         <Pressable
@@ -413,4 +486,9 @@ const styles = themedStyles(() => StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border },
   pressed: { backgroundColor: c.primarySoft },
   contextRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: tokens.layout.touchTarget },
+  sheet: { gap: tokens.space.md },
+  modeRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4, minHeight: tokens.layout.touchTarget + 8, paddingHorizontal: tokens.space.xs },
+  modeHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 2 },
+  clear: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  off: { opacity: 0.45 },
 }));

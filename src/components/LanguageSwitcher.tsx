@@ -11,11 +11,10 @@ import { tokens } from '@/theme/tokens';
 import { Text } from './Text';
 import { themedStyles } from '@/theme/themedStyles';
 
-/** Segmented language picker (each option shows its native name). */
-export function LanguageSwitcher() {
-  const { t, i18n } = useTranslation();
+/** The app's language and a setter that also saves it to the signed-in profile. */
+export function useLanguageChoice(): [string, (code: string) => void] {
+  const { i18n } = useTranslation();
   const { user, setUser } = useAuth();
-
   const change = (code: string) => {
     void setAppLocale(code);
     // Signed in: the choice is saved to the profile and follows the user to other devices.
@@ -23,6 +22,13 @@ export function LanguageSwitcher() {
       accountApi.updateProfile({ locale: code }).then(setUser, () => undefined);
     }
   };
+  return [i18n.language, change];
+}
+
+/** Segmented language picker (each option shows its native name). */
+export function LanguageSwitcher() {
+  const { t, i18n } = useTranslation();
+  const [, change] = useLanguageChoice();
 
   return (
     <View style={styles.wrap}>

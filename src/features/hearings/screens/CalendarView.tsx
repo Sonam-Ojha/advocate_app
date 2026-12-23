@@ -1,6 +1,6 @@
-import { Link } from 'expo-router';
-import { CalendarPlus, ChevronLeft, ChevronRight, ListPlus } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { Link, router } from 'expo-router';
+import { CalendarPlus, ChevronLeft, ChevronRight, Plus } from 'lucide-react-native';
+import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +11,8 @@ import { Badge, Button, Card, SegmentedControl } from '@/components/ui';
 import { QueryState, practiceStyles as s } from '@/features/practice/components';
 import { todayIso } from '@/features/practice/format';
 import { addDays, addMonths, daysBetween, formatDay, monthGrid, startOfWeek, weekdayNames } from '@/lib/dates';
+import { fabClearance } from '@/features/shell/fab';
+import { useFloatingAction } from '@/features/shell/useFloatingAction';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { tokens } from '@/theme/tokens';
 
@@ -47,6 +49,8 @@ type DayItems = { hearings: Hearing[]; tasks: Task[] };
 /**
  * Hearings calendar (Day / Week / Month) with task deadlines. On tablets the
  * month grid and the selected day's agenda sit side by side.
+ * Redesigned 2026-12-22: the view switch, title, Today and arrows sit in the calendar card; "Schedule hearing" is the
+ * floating button and "Task" is added from the day's agenda.
  */
 export function CalendarView({ initialDate }: { initialDate?: string }) {
   const { t, i18n } = useTranslation();
@@ -80,12 +84,23 @@ export function CalendarView({ initialDate }: { initialDate?: string }) {
         ? `${formatDay(from, i18n.language, { day: 'numeric', month: 'short' })} – ${formatDay(to, i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}`
         : formatDay(anchor, i18n.language, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-  const agenda = (day: string) => (
-    <Agenda day={day} items={itemsOn(day)} onToggle={(uuid, done) => toggle.mutate({ uuid, done })} pendingTask={toggle.isPending ? toggle.variables?.uuid : undefined} />
+  // New hearings and tasks start on the chosen day unless it has passed.
+  const startDate = anchor >= today ? anchor : undefined;
+  const schedule = useCallback(() => router.push(hearingRoutes.newHearing({ date: startDate })), [startDate]);
+  useFloatingAction({ key: 'hearings-schedule', label: t('hearings.schedule'), icon: CalendarPlus, onPress: schedule, testID: 'schedule-hearing', enabled: can('hearings.manage') });
+
+  const agenda = (day: string, addTask = false) => (
+    <Agenda
+      day={day}
+      items={itemsOn(day)}
+      onToggle={(uuid, done) => toggle.mutate({ uuid, done })}
+      pendingTask={toggle.isPending ? toggle.variables?.uuid : undefined}
+      addTask={addTask ? day : undefined}
+    />
   );
 
-  return (
-    <View style={styles.view} testID="hearings-calendar">
+  const header = (
+    <View style={styles.cardHead}>
       <SegmentedControl<CalendarMode>
         label={t('hearings.calendar.viewLabel')}
         value={mode}
@@ -98,6 +113,22 @@ export function CalendarView({ initialDate }: { initialDate?: string }) {
         ]}
       />
       <View style={styles.toolbar}>
+        <Text variant="heading" style={styles.title} numberOfLines={1} accessibilityRole="header" accessibilityLiveRegion="polite" testID="calendar-title">
+          {title}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('hearings.calendar.today')}
+          accessibilityState={{ disabled: anchor === today }}
+          disabled={anchor === today}
+          onPress={() => setAnchor(today)}
+          style={({ pressed }) => [styles.todayPill, anchor === today && styles.todayPillOff, pressed && styles.iconPressed]}
+          testID="calendar-today"
+        >
+          <Text variant="caption" weight="semibold" style={{ color: anchor === today ? c.muted : c.primary }}>
+            {t('hearings.calendar.today')}
+          </Text>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('hearings.calendar.previous')}
@@ -105,11 +136,8 @@ export function CalendarView({ initialDate }: { initialDate?: string }) {
           style={({ pressed }) => [styles.iconButton, pressed && styles.iconPressed]}
           testID="calendar-previous"
         >
-          <ChevronLeft size={20} color={c.primary} />
+          <ChevronLeft size={20} color={c.foreground} />
         </Pressable>
-        <Text variant="heading" style={styles.title} accessibilityRole="header" accessibilityLiveRegion="polite" testID="calendar-title">
-          {title}
-        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('hearings.calendar.next')}
@@ -117,21 +145,14 @@ export function CalendarView({ initialDate }: { initialDate?: string }) {
           style={({ pressed }) => [styles.iconButton, pressed && styles.iconPressed]}
           testID="calendar-next"
         >
-          <ChevronRight size={20} color={c.primary} />
+          <ChevronRight size={20} color={c.foreground} />
         </Pressable>
       </View>
-      <View style={s.wrapRow}>
-        <Button title={t('hearings.calendar.today')} variant="secondary" size="sm" disabled={anchor === today} onPress={() => setAnchor(today)} testID="calendar-today" />
-        {can('hearings.manage') ? (
-          <Link href={hearingRoutes.newHearing({ date: anchor >= today ? anchor : undefined })} asChild>
-            <Button title={t('hearings.schedule')} size="sm" icon={CalendarPlus} testID="schedule-hearing" />
-          </Link>
-        ) : null}
-        <Link href={taskRoutes.newTask({ date: anchor >= today ? anchor : undefined })} asChild>
-          <Button title={t('tasks.add')} variant="secondary" size="sm" icon={ListPlus} />
-        </Link>
-      </View>
+    </View>
+  );
 
+  return (
+    <View style={styles.view} testID="hearings-calendar">
       {hearings.isError || tasks.isError ? (
         <QueryState
           isPending={false}
@@ -147,18 +168,22 @@ export function CalendarView({ initialDate }: { initialDate?: string }) {
 
       {mode === 'month' ? (
         <View style={[styles.split, layout.columns > 1 && styles.splitWide]}>
-          <Card style={layout.columns > 1 ? styles.gridWide : undefined}>
+          <Card style={[styles.calendarCard, layout.columns > 1 && styles.gridWide]}>
+            {header}
             <MonthGrid anchor={anchor} today={today} selected={anchor} itemsOn={itemsOn} onSelect={setAnchor} />
-            <View style={s.wrapRow}>
+            <View style={styles.legends}>
               <Legend color={c.primary} label={t('hearings.calendar.legendHearing')} />
               <Legend color={c.warning} label={t('hearings.calendar.legendTask')} />
             </View>
           </Card>
-          <View style={layout.columns > 1 ? styles.agendaWide : undefined}>{agenda(anchor)}</View>
+          <View style={layout.columns > 1 ? styles.agendaWide : undefined}>{agenda(anchor, true)}</View>
         </View>
-      ) : null}
+      ) : (
+        <Card style={styles.calendarCard}>{header}</Card>
+      )}
       {mode === 'week' ? <View style={styles.view}>{daysBetween(from, to).map((day) => <View key={day}>{agenda(day)}</View>)}</View> : null}
-      {mode === 'day' ? agenda(anchor) : null}
+      {mode === 'day' ? agenda(anchor, true) : null}
+      {can('hearings.manage') ? <View style={styles.fabRoom} /> : null}
     </View>
   );
 }
@@ -238,7 +263,20 @@ function MonthGrid({
 }
 
 /** One day's hearings and task deadlines. */
-function Agenda({ day, items, onToggle, pendingTask }: { day: string; items: DayItems; onToggle: (uuid: string, done: boolean) => void; pendingTask?: string }) {
+function Agenda({
+  day,
+  items,
+  onToggle,
+  pendingTask,
+  addTask,
+}: {
+  day: string;
+  items: DayItems;
+  onToggle: (uuid: string, done: boolean) => void;
+  pendingTask?: string;
+  /** Shows "+ Task" for this date (today or later; a past day adds a task without a date). */
+  addTask?: string;
+}) {
   const { t, i18n } = useTranslation();
   const today = todayIso();
   const empty = items.hearings.length === 0 && items.tasks.length === 0;
@@ -248,7 +286,16 @@ function Agenda({ day, items, onToggle, pendingTask }: { day: string; items: Day
         <Text variant="label" weight="semibold" accessibilityRole="header" style={s.flex}>
           {formatDay(day, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}
         </Text>
-        {day === today ? <Badge tone="primary" label={t('hearings.calendar.today')} /> : null}
+        {day === today ? (
+          <View>
+            <Badge tone="primary" label={t('hearings.calendar.today')} />
+          </View>
+        ) : null}
+        {addTask !== undefined ? (
+          <Link href={taskRoutes.newTask({ date: addTask >= today ? addTask : undefined })} asChild>
+            <Button title={t('hearings.calendar.addTask')} variant="ghost" size="sm" icon={Plus} testID="calendar-new-task" />
+          </Link>
+        ) : null}
       </View>
       {empty ? (
         <Text variant="small" style={styles.agendaEmpty}>
@@ -276,18 +323,28 @@ function Agenda({ day, items, onToggle, pendingTask }: { day: string; items: Day
 
 const styles = themedStyles(() => StyleSheet.create({
   view: { gap: tokens.space.md },
-  toolbar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
-  title: { flex: 1, textAlign: 'center' },
+  calendarCard: { gap: tokens.space.sm + 4 },
+  cardHead: { gap: tokens.space.sm + 4 },
+  toolbar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.xs },
+  title: { flex: 1, minWidth: 0 },
+  todayPill: {
+    paddingHorizontal: tokens.space.sm + 2,
+    minHeight: 32,
+    justifyContent: 'center',
+    borderRadius: tokens.radius.pill,
+    backgroundColor: c.primarySoft,
+  },
+  todayPillOff: { backgroundColor: c.surfaceMuted },
   iconButton: {
-    width: tokens.layout.touchTarget,
-    height: tokens.layout.touchTarget,
+    width: 36,
+    height: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: tokens.radius.control,
-    borderWidth: 1,
-    borderColor: c.border,
-    backgroundColor: c.surface,
+    borderRadius: tokens.radius.pill,
+    backgroundColor: c.surfaceMuted,
   },
+  legends: { flexDirection: 'row', justifyContent: 'center', gap: tokens.space.md },
+  fabRoom: { height: fabClearance(1) },
   iconPressed: { backgroundColor: c.primarySoft },
   split: { gap: tokens.space.md },
   splitWide: { flexDirection: 'row', alignItems: 'flex-start' },
@@ -306,7 +363,7 @@ const styles = themedStyles(() => StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  cellToday: { borderColor: c.primary },
+  cellToday: { backgroundColor: c.primarySoft, borderColor: c.primarySoft },
   cellSelected: { backgroundColor: c.primary, borderColor: c.primary },
   dots: { flexDirection: 'row', gap: 3, minHeight: 6 },
   dot: { width: 6, height: 6, borderRadius: tokens.radius.pill },
@@ -316,7 +373,8 @@ const styles = themedStyles(() => StyleSheet.create({
     alignItems: 'center',
     gap: tokens.space.sm,
     paddingHorizontal: tokens.space.md,
-    paddingVertical: tokens.space.sm + 4,
+    paddingVertical: tokens.space.sm,
+    minHeight: tokens.layout.touchTarget + 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: c.border,
   },

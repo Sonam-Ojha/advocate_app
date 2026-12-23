@@ -3,7 +3,8 @@
  * colour, so the hand-over is seamless).
  *
  * The story is balance: on deep ink, a gold hairline seal and a pair of scales draw themselves
- * stroke by stroke; the beam arrives tilted and swings level; then the name settles in below.
+ * stroke by stroke; the beam arrives tilted and swings level; then the name rises in from the bottom of the
+ * screen (owner request 2026-12-23).
  * The layer then lifts away and calls `onDone`. With "Reduce motion" on it shows the finished mark and only fades.
  */
 import { useEffect, useState, type ComponentProps } from 'react';
@@ -85,7 +86,7 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
             ]),
             Animated.sequence([
               Animated.delay(1250),
-              Animated.timing(title, { toValue: 1, duration: 600, easing: ease, useNativeDriver: native }),
+              Animated.timing(title, { toValue: 1, duration: 800, easing: ease, useNativeDriver: native }),
             ]),
           ]),
           Animated.delay(550),
@@ -182,22 +183,24 @@ export function AnimatedSplash({ onDone }: { onDone: () => void }) {
           </Animated.View>
         </View>
 
-        <Animated.View style={[styles.titleBox, rise(title, 14)]}>
-          <Text variant="display" weight="semibold" style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
-            {appName}
-          </Text>
-        </Animated.View>
       </View>
+
+      {/* The name rises in from below, near the bottom of the screen. */}
+      <Animated.View style={[styles.titleBox, rise(title, 72)]}>
+        <Text variant="display" weight="semibold" style={styles.name} numberOfLines={1} adjustsFontSizeToFit>
+          {appName}
+        </Text>
+      </Animated.View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { zIndex: 1000, elevation: 1000, backgroundColor: INK },
-  // Centred a little above the middle, where the mark is.
-  glow: { position: 'absolute', left: '50%', top: '44%', width: GLOW, height: GLOW, marginLeft: -GLOW / 2, marginTop: -GLOW / 2 },
+  // Centred on the mark, in the middle of the screen.
+  glow: { position: 'absolute', left: '50%', top: '50%', width: GLOW, height: GLOW, marginLeft: -GLOW / 2, marginTop: -GLOW / 2 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.space.xl },
-  markBox: { width: MARK, height: MARK, alignItems: 'center', justifyContent: 'center', marginBottom: tokens.space.xxl * 2 },
+  markBox: { width: MARK, height: MARK, alignItems: 'center', justifyContent: 'center' },
   guilloche: {
     position: 'absolute',
     width: MARK + 72,
@@ -210,6 +213,6 @@ const styles = StyleSheet.create({
   guillocheOuter: { width: MARK + 168, height: MARK + 168, borderRadius: (MARK + 168) / 2, opacity: 0.04 },
   // The beam layer's centre sits on the pivot: PIVOT_Y on the body's grid, in points.
   beam: { position: 'absolute', top: ((PIVOT_Y - 80) * MARK) / 160, left: 0, width: MARK, height: MARK },
-  titleBox: { maxWidth: '100%' },
+  titleBox: { position: 'absolute', left: tokens.space.xl, right: tokens.space.xl, bottom: tokens.space.xxl * 2, alignItems: 'center' },
   name: { color: tokens.palette.surface, fontSize: 30, lineHeight: 38, letterSpacing: 0.2, textAlign: 'center' },
 });

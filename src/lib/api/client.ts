@@ -29,7 +29,17 @@ export interface RequestOptions extends Omit<RequestInit, 'body'> {
   token?: string | null;
 }
 
-let currentToken: string | null = null;
+/**
+ * Development only: Fast Refresh runs this module again when a file it imports changes (a locale file, say),
+ * which reset the token to null while the screens stayed signed in, so every request went out without it
+ * and failed with 401 until a reload (2026-12-22). The token is kept on `globalThis` to survive that.
+ */
+const devState =
+  process.env.NODE_ENV === 'development'
+    ? ((globalThis as { __lwApiToken?: { token: string | null } }).__lwApiToken ??= { token: null })
+    : null;
+
+let currentToken: string | null = devState?.token ?? null;
 let onUnauthorized: (() => void) | null = null;
 let onPracticeUnavailable: (() => void) | null = null;
 let onSubscriptionRefusal: (() => void) | null = null;
@@ -37,6 +47,7 @@ let onSubscriptionRefusal: (() => void) | null = null;
 /** Token used for every request (set by the AuthProvider after sign-in). */
 export function setAuthToken(token: string | null): void {
   currentToken = token;
+  if (devState) devState.token = token;
 }
 
 /** Token of the signed-in user, for requests that cannot go through apiRequest (file downloads). */

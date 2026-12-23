@@ -14,7 +14,7 @@ import ClientLayout from '@/app/client/_layout';
 import ClientSettingsScreen from '@/app/client/settings';
 import { SectionStack } from '@/navigation/SectionStack';
 import AdvocateSignInSettings from '@/app/advocate/settings/sign-in';
-import ClientProfileSettings from '@/app/client/settings/profile';
+import ClientDisplaySettings from '@/app/client/settings/display';
 import Index from '@/app/index';
 import type { AuthUser, TokenSession } from '@/features/auth/types';
 import { setAuthToken } from '@/lib/api/client';
@@ -48,7 +48,7 @@ function routes(root: () => React.JSX.Element) {
     'client/index': () => <Text>client-home</Text>,
     'client/settings/_layout': SectionStack,
     'client/settings/index': ClientSettingsScreen,
-    'client/settings/profile': ClientProfileSettings,
+    'client/settings/display': ClientDisplaySettings,
   };
 }
 
@@ -215,7 +215,7 @@ describe('session restore and sign-out', () => {
     expect(await loadSession()).toBeNull();
   });
 
-  it('signs out from settings: revokes the token and returns to welcome', async () => {
+  it('signs out from the side menu: revokes the token and returns to welcome', async () => {
     await saveSession({ token: '1|lw_saved', expiresAt: null });
     const fetchMock = mockApi({
       'GET /auth/me': ok(makeUser(['client'])),
@@ -225,8 +225,9 @@ describe('session restore and sign-out', () => {
     await renderRouter(routes(restoringRoot()), { initialUrl: '/' });
     await waitFor(() => expect(screen).toHavePathname('/client'));
 
-    await fireEvent.press(screen.getAllByText('More')[0]);
-    await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
+    // Sign out lives in the side menu (not on the More screen).
+    await fireEvent.press(await screen.findByTestId('open-profile-drawer'));
+    await fireEvent.press(await screen.findByTestId('drawer-sign-out'));
 
     await waitFor(() => expect(screen).toHavePathname('/welcome'));
     const [, init] = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/auth/logout'))!;
@@ -255,11 +256,12 @@ describe('account settings', () => {
   it('saves the language choice to the profile', async () => {
     const user = makeUser(['client']);
     const fetchMock = mockApi({ 'GET /account/devices': ok([]), 'PATCH /account/profile': ok({ ...user, locale: 'hi' }) });
-    await renderRouter(routes(rootLayoutFor(user)), { initialUrl: '/client/settings/profile' });
+    // The language is chosen in More → Display (removed from the profile, 2026-12-23).
+    await renderRouter(routes(rootLayoutFor(user)), { initialUrl: '/client/settings/display' });
 
     await fireEvent.press(screen.getByTestId('locale-hi'));
     await waitFor(() => expect(requestBody(fetchMock, '/account/profile')).toEqual({ locale: 'hi' }));
-    expect((await screen.findAllByText('प्रोफ़ाइल')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('डैशबोर्ड')).length).toBeGreaterThan(0);
   });
 
   it('tells a Super Admin to use the web panel', async () => {

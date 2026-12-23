@@ -1,17 +1,13 @@
 /**
- * Header of the chat home (phones), in the familiar messenger layout: a top bar (menu, title with
- * the unread summary, the "+" for a new chat / group / post), section tabs with an underline, then
- * whatever the section puts under it (search field, filter chips).
+ * Top of the chat home (phones), under the app's standard header (title, the "+" action, search and the bell;
+ * 2026-12-22): section tabs with an underline, then whatever the section puts under it (search field, filter chips).
  */
-import type { LucideIcon } from 'lucide-react-native';
-import { Menu, Search, X } from 'lucide-react-native';
+import { Search, X } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { useProfileDrawer } from '@/features/shell/ProfileDrawer';
 import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
 
@@ -26,60 +22,15 @@ export function ChatHero<T extends string>({
   tabs,
   tab,
   onTab,
-  title,
-  subtitle,
-  actionLabel,
-  actionIcon: ActionIcon,
-  onAction,
   children,
 }: {
   tabs?: HeroTab<T>[];
   tab?: T;
   onTab?: (value: T) => void;
-  title: string;
-  subtitle?: string;
-  actionLabel: string;
-  actionIcon: LucideIcon;
-  onAction: () => void;
   children?: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
-  const drawer = useProfileDrawer();
   return (
-    <View style={[styles.hero, { paddingTop: insets.top + tokens.space.xs }]} testID="chat-hero">
-      <View style={styles.toolbar}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('shell.drawer.open')}
-          onPress={drawer.open}
-          hitSlop={4}
-          style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
-          testID="open-profile-drawer"
-        >
-          <Menu size={24} color={c.foreground} />
-        </Pressable>
-        <View style={styles.titles}>
-          <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text variant="caption" tone="muted" numberOfLines={1} testID="chat-hero-subtitle">
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={actionLabel}
-          onPress={onAction}
-          style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
-          testID="chat-hero-action"
-        >
-          <ActionIcon size={22} color={c.primaryForeground} />
-        </Pressable>
-      </View>
-
+    <View style={styles.hero} testID="chat-hero">
       {tabs && tabs.length > 1 ? (
         <View style={styles.tabs} accessibilityRole="tablist" testID="chat-sections">
           {tabs.map((item) => {
@@ -184,13 +135,7 @@ export function HeroPills({ pills, label, radio, testID }: { pills: HeroPill[]; 
 const styles = themedStyles(() =>
   StyleSheet.create({
     hero: { backgroundColor: c.surface, paddingHorizontal: tokens.space.md, paddingBottom: tokens.space.sm + 4, gap: tokens.space.sm + 4 },
-    toolbar: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm, minHeight: 52 },
-    iconButton: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginLeft: -tokens.space.xs },
     pressed: { opacity: 0.7 },
-    titles: { flex: 1, minWidth: 0 },
-    title: { color: c.foreground, fontSize: tokens.fontSize.xl + 2, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 },
-    action: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primary },
-    actionPressed: { backgroundColor: c.primaryHover },
     tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border, marginHorizontal: -tokens.space.md },
     tab: { flex: 1, alignItems: 'center', paddingTop: tokens.space.sm, gap: tokens.space.sm },
     underline: { alignSelf: 'stretch', marginHorizontal: tokens.space.md, height: 3, borderTopLeftRadius: 3, borderTopRightRadius: 3 },

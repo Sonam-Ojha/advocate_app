@@ -22,6 +22,20 @@ export interface BiometricSupport {
   kinds: BiometricKind[];
 }
 
+/** What the device calls its biometric: Face ID / Touch ID on iPhone, face unlock / fingerprint on Android. */
+export type BiometricMethod = 'faceId' | 'touchId' | 'face' | 'fingerprint' | 'iris' | 'biometric';
+
+export function biometricMethod(kinds: BiometricKind[], os: string = Platform.OS): BiometricMethod {
+  if (os === 'ios') return kinds.includes('fingerprint') && !kinds.includes('face') ? 'touchId' : 'faceId';
+  if (os === 'android') {
+    if (kinds.includes('fingerprint')) return 'fingerprint';
+    if (kinds.includes('face')) return 'face';
+    if (kinds.includes('iris')) return 'iris';
+    return 'fingerprint';
+  }
+  return 'biometric';
+}
+
 export async function biometricSupport(): Promise<BiometricSupport> {
   if (Platform.OS === 'web') return { available: false, reason: 'web', kinds: [] };
   try {
@@ -45,10 +59,14 @@ export interface UnlockResult {
   error: string | null;
 }
 
-/** Shows the system prompt (biometrics, with the device passcode as fallback). */
-export async function authenticate(promptMessage: string, cancelLabel: string): Promise<UnlockResult> {
+/**
+ * Shows the system prompt: Face ID / Touch ID on iPhone (needs the NSFaceIDUsageDescription from app.config's
+ * expo-local-authentication plugin, so a development or store build, not Expo Go), fingerprint / face on Android,
+ * with the device passcode as fallback (`fallbackLabel` names that button on iPhone).
+ */
+export async function authenticate(promptMessage: string, cancelLabel: string, fallbackLabel?: string): Promise<UnlockResult> {
   try {
-    const result = await LocalAuthentication.authenticateAsync({ promptMessage, cancelLabel, disableDeviceFallback: false });
+    const result = await LocalAuthentication.authenticateAsync({ promptMessage, cancelLabel, fallbackLabel, disableDeviceFallback: false });
     return result.success ? { success: true, error: null } : { success: false, error: result.error ?? 'unknown' };
   } catch {
     return { success: false, error: 'unknown' };

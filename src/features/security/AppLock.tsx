@@ -17,7 +17,7 @@ import { useBranding } from '@/features/branding/context';
 import { themedStyles } from '@/theme/themedStyles';
 import { tokens } from '@/theme/tokens';
 
-import { authenticate, biometricSupport, LOCK_AFTER_BACKGROUND_MS, lockNow, markUnlocked, startLock, useLock, type BiometricKind } from './biometric';
+import { authenticate, biometricMethod, biometricSupport, LOCK_AFTER_BACKGROUND_MS, lockNow, markUnlocked, startLock, useLock, type BiometricKind } from './biometric';
 
 export function AppLock() {
   const { t } = useTranslation();
@@ -62,7 +62,7 @@ export function AppLock() {
   const unlock = useCallback(async () => {
     setBusy(true);
     setFailed(null);
-    const result = await authenticate(t('security.lock.prompt', { app: branding.appName }), t('security.lock.cancel'));
+    const result = await authenticate(t('security.lock.prompt', { app: branding.appName }), t('security.lock.cancel'), t('security.lock.usePasscode'));
     setBusy(false);
     if (result.success) markUnlocked();
     else setFailed(result.error === 'user_cancel' || result.error === 'system_cancel' || result.error === 'app_cancel' ? t('security.lock.cancelled') : t('security.lock.failed'));
@@ -79,7 +79,8 @@ export function AppLock() {
   if (!show) return null;
   if (state === 'checking') return <View style={[StyleSheet.absoluteFill, styles.cover]} testID="app-lock-checking" />;
 
-  const Icon = kinds.includes('face') ? ScanFace : Fingerprint;
+  const method = biometricMethod(kinds);
+  const Icon = method === 'faceId' || method === 'face' ? ScanFace : Fingerprint;
   return (
     <View
       style={[StyleSheet.absoluteFill, styles.cover, { paddingTop: insets.top + tokens.space.xl, paddingBottom: insets.bottom + tokens.space.lg }]}
@@ -88,18 +89,21 @@ export function AppLock() {
     >
       <View style={styles.center}>
         <View style={styles.badge}>
-          <LockKeyhole size={tokens.iconSize.xl} color={tokens.color.primary} />
+          <Icon size={44} color={tokens.color.primary} />
+          <View style={styles.lockDot}>
+            <LockKeyhole size={14} color={tokens.color.primaryForeground} />
+          </View>
         </View>
         <Text variant="title" style={styles.text} accessibilityRole="header">
           {t('security.lock.title', { app: branding.appName })}
         </Text>
         <Text variant="muted" style={styles.text}>
-          {t('security.lock.body')}
+          {t('security.lock.body', { method: t(`security.methods.${method}`) })}
         </Text>
         {failed ? <Notice tone="warning" message={failed} testID="app-lock-error" /> : null}
       </View>
       <View style={styles.actions}>
-        <Button title={t('security.lock.unlock')} icon={Icon} block loading={busy} onPress={() => void unlock()} testID="app-lock-unlock" />
+        <Button title={t('security.lock.unlockWith', { method: t(`security.methods.${method}`) })} icon={Icon} block loading={busy} onPress={() => void unlock()} testID="app-lock-unlock" />
         <Button
           title={t('security.lock.signOut')}
           variant="ghost"
@@ -120,7 +124,20 @@ const styles = themedStyles(() =>
   StyleSheet.create({
     cover: { backgroundColor: tokens.color.background, zIndex: 1000, elevation: 1000, paddingHorizontal: tokens.space.lg, justifyContent: 'space-between' },
     center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: tokens.space.md, maxWidth: 420, width: '100%', alignSelf: 'center' },
-    badge: { width: tokens.space.xxl + tokens.space.md, height: tokens.space.xxl + tokens.space.md, borderRadius: tokens.radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color.primarySoft },
+    badge: { width: 96, height: 96, borderRadius: tokens.radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.color.primarySoft },
+    lockDot: {
+      position: 'absolute',
+      right: 2,
+      bottom: 2,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: tokens.color.primary,
+      borderWidth: 3,
+      borderColor: tokens.color.background,
+    },
     text: { textAlign: 'center' },
     actions: { gap: tokens.space.sm, maxWidth: 420, width: '100%', alignSelf: 'center' },
   }),

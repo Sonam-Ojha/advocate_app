@@ -1,11 +1,13 @@
 import { Link, type Href } from 'expo-router';
-import { ArrowRight, Mail, Phone } from 'lucide-react-native';
+import { ArrowRight, Briefcase, CalendarClock, Mail, Phone, Plus, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
-import { Button } from '@/components/ui';
+import { Button, type Tone } from '@/components/ui';
+import { softTone } from '@/components/ui/tones';
+import { useCurrentPractice } from '@/features/chambers/queries';
 import { CaseStatusBadge, LinkRow } from '@/features/practice/components';
 import { hearingRoutes } from '@/features/hearings/routes';
 import { formatTime } from '@/lib/dates';
@@ -13,7 +15,7 @@ import { formatDate, relativeDay } from '@/features/practice/format';
 import { practiceRoutes } from '@/features/practice/routes';
 import { CategoryBadge, FileTile } from '@/features/documents/components';
 import { documentRoutes } from '@/features/documents/routes';
-import { formatDateTime } from './format';
+import { formatDateTime, intlLocale } from './format';
 import { tokens } from '@/theme/tokens';
 
 import type {
@@ -33,11 +35,19 @@ const c = tokens.color;
 export function Figures({ items }: { items: { label: string; value: number; danger?: boolean }[] }) {
   return (
     <View style={styles.figures}>
-      {items.map((item) => (
-        <View key={item.label} style={styles.figure} accessible accessibilityLabel={`${item.label}: ${item.value}`} testID={`figure-${item.label}`}>
-          <Text variant="caption">{item.label}</Text>
-          <Text variant="title" tone={item.danger ? 'danger' : 'default'}>
+      {items.map((item, index) => (
+        <View
+          key={item.label}
+          style={[styles.figure, index > 0 && styles.figureDivider]}
+          accessible
+          accessibilityLabel={`${item.label}: ${item.value}`}
+          testID={`figure-${item.label}`}
+        >
+          <Text variant="heading" weight="bold" tone={item.danger ? 'danger' : 'default'}>
             {item.value}
+          </Text>
+          <Text variant="caption" numberOfLines={1} style={styles.figureLabel}>
+            {item.label}
           </Text>
         </View>
       ))}
@@ -66,33 +76,130 @@ export function ViewAll({ href }: { href: Href }) {
   );
 }
 
+/** A friendly empty state: an icon, the honest message and, when the person may, the button that fills it. */
+function EmptyCta({ icon: Icon, message, cta }: { icon: LucideIcon; message: string; cta?: { label: string; href: Href } }) {
+  return (
+    <View style={styles.emptyCta}>
+      <View style={styles.emptyIcon}>
+        <Icon size={22} color={c.primary} />
+      </View>
+      <Text variant="small" style={styles.emptyText}>
+        {message}
+      </Text>
+      {cta ? (
+        <Link href={cta.href} asChild>
+          <Button title={cta.label} variant="secondary" size="sm" icon={Plus} style={styles.centre} />
+        </Link>
+      ) : null}
+    </View>
+  );
+}
+
+/** Case counts: the total, a bar split by status and a legend (each figure readable on its own). */
+function CaseBreakdown({ data }: { data: CasesWidgetData }) {
+  const { t } = useTranslation();
+  const parts = [
+    { key: 'active', label: t('practice.status.active'), count: data.active, color: c.primary },
+    { key: 'pending', label: t('practice.status.pending'), count: data.pending, color: c.warning },
+    { key: 'closed', label: t('practice.status.closed'), count: data.closed, color: c.borderStrong },
+  ];
+  const total = t('dashboard.figures.total');
+  return (
+    <View style={styles.breakdown}>
+      <View style={styles.breakdownTop}>
+        <View accessible accessibilityLabel={`${total}: ${data.total}`} testID={`figure-${total}`} style={styles.breakdownTotal}>
+          <Text style={styles.bigNumber} weight="bold">
+            {data.total}
+          </Text>
+          <Text variant="caption">{total}</Text>
+        </View>
+        <View style={styles.legend}>
+          {parts.map((part) => (
+            <View key={part.key} style={styles.legendItem} accessible accessibilityLabel={`${part.label}: ${part.count}`} testID={`figure-${part.label}`}>
+              <View style={[styles.legendDot, { backgroundColor: part.color }]} />
+              <Text variant="caption" numberOfLines={1} style={styles.legendLabel}>
+                {part.label}
+              </Text>
+              <Text variant="label" weight="bold">
+                {part.count}
+              </Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.bar} aria-hidden>
+        {data.total > 0
+          ? parts.filter((part) => part.count > 0).map((part) => <View key={part.key} style={[styles.barPart, { flex: part.count, backgroundColor: part.color }]} />)
+          : null}
+      </View>
+    </View>
+  );
+}
+
+/** Hearing counts as three tinted tiles; "Date passed" turns red only when there are some. */
+function HearingFigures({ data }: { data: HearingsWidgetData }) {
+  const { t } = useTranslation();
+  const items: { label: string; value: number; tone: Tone }[] = [
+    { label: t('practice.relative.today'), value: data.today, tone: 'primary' },
+    { label: t('dashboard.figures.thisWeek'), value: data.this_week, tone: 'warning' },
+    { label: t('dashboard.figures.overdue'), value: data.overdue, tone: data.overdue > 0 ? 'danger' : 'neutral' },
+  ];
+  return (
+    <View style={styles.toneFigures}>
+      {items.map((item) => (
+        <View
+          key={item.label}
+          style={[styles.toneFigure, { backgroundColor: softTone[item.tone].background }]}
+          accessible
+          accessibilityLabel={`${item.label}: ${item.value}`}
+          testID={`figure-${item.label}`}
+        >
+          <Text style={[styles.bigNumber, { color: item.tone === 'neutral' ? c.foreground : softTone[item.tone].foreground }]} weight="bold">
+            {item.value}
+          </Text>
+          <Text variant="caption" numberOfLines={1}>
+            {item.label}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function AdvocateCases({ data }: { data: CasesWidgetData }) {
   const { t, i18n } = useTranslation();
+  const { can } = useCurrentPractice();
   return (
     <>
-      <Figures
-        items={[
-          { label: t('dashboard.figures.total'), value: data.total },
-          { label: t('practice.status.active'), value: data.active },
-          { label: t('practice.status.pending'), value: data.pending },
-          { label: t('practice.status.closed'), value: data.closed },
-        ]}
-      />
+      <CaseBreakdown data={data} />
       {data.recent.length === 0 ? (
-        <EmptyLine>{t('dashboard.widgets.cases.empty')}</EmptyLine>
+        <EmptyCta
+          icon={Briefcase}
+          message={t('dashboard.widgets.cases.empty')}
+          cta={can('cases.manage') ? { label: t('dashboard.quickActions.new_case'), href: practiceRoutes.newCase } : undefined}
+        />
       ) : (
         <List>
           {data.recent.map((item, index) => (
             <LinkRow key={item.uuid} href={practiceRoutes.case(item.uuid)} first={index === 0} label={item.title}>
-              <Text weight="semibold" numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text variant="caption" numberOfLines={1}>
-                {[item.case_number, item.clients.join(', '), item.next_hearing_date ? formatDate(item.next_hearing_date, i18n.language) : null]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </Text>
-              <CaseStatusBadge status={item.status} />
+              <View style={styles.rowWithLead}>
+                <View style={styles.avatar}>
+                  <Text weight="bold" style={styles.avatarText}>
+                    {initials(item.title)}
+                  </Text>
+                </View>
+                <View style={styles.rowText}>
+                  <Text weight="semibold" numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text variant="caption" numberOfLines={1}>
+                    {[item.case_number, item.clients.join(', '), item.next_hearing_date ? formatDate(item.next_hearing_date, i18n.language) : null]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </Text>
+                  <CaseStatusBadge status={item.status} />
+                </View>
+              </View>
             </LinkRow>
           ))}
         </List>
@@ -103,17 +210,16 @@ export function AdvocateCases({ data }: { data: CasesWidgetData }) {
 
 export function AdvocateHearings({ data }: { data: HearingsWidgetData }) {
   const { t, i18n } = useTranslation();
+  const { can } = useCurrentPractice();
   return (
     <>
-      <Figures
-        items={[
-          { label: t('practice.relative.today'), value: data.today },
-          { label: t('dashboard.figures.thisWeek'), value: data.this_week },
-          { label: t('dashboard.figures.overdue'), value: data.overdue, danger: data.overdue > 0 },
-        ]}
-      />
+      <HearingFigures data={data} />
       {data.items.length === 0 ? (
-        <EmptyLine>{t('dashboard.widgets.hearings.empty')}</EmptyLine>
+        <EmptyCta
+          icon={CalendarClock}
+          message={t('dashboard.widgets.hearings.empty')}
+          cta={can('hearings.manage') ? { label: t('dashboard.quickActions.schedule_hearing'), href: hearingRoutes.newHearing() } : undefined}
+        />
       ) : (
         <List>
           {data.items.map((item, index) => (
@@ -123,21 +229,50 @@ export function AdvocateHearings({ data }: { data: HearingsWidgetData }) {
               first={index === 0}
               label={item.title}
             >
-              <Text weight="semibold" numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text variant="caption" numberOfLines={1}>
-                {[item.case_number, item.court_name, item.courtroom, item.purpose].filter(Boolean).join(' · ')}
-              </Text>
-              <Text variant="label" tone="primary">
-                {[formatDate(item.date, i18n.language), formatTime(item.time, i18n.language), relativeDay(item.date, t)].filter(Boolean).join(' · ')}
-              </Text>
+              <View style={styles.rowWithLead}>
+                <DateBadge date={item.date} language={i18n.language} />
+                <View style={styles.rowText}>
+                  <Text weight="semibold" numberOfLines={1}>
+                    {item.title}
+                  </Text>
+                  <Text variant="caption" numberOfLines={1}>
+                    {[item.case_number, item.court_name, item.courtroom, item.purpose].filter(Boolean).join(' · ')}
+                  </Text>
+                  <Text variant="label" tone="primary">
+                    {[formatTime(item.time, i18n.language), relativeDay(item.date, t)].filter(Boolean).join(' · ')}
+                  </Text>
+                </View>
+              </View>
             </LinkRow>
           ))}
         </List>
       )}
     </>
   );
+}
+
+/** Day and short month of a hearing date ("23", "DEC"), in a soft violet square. */
+function DateBadge({ date, language }: { date: string; language: string | undefined }) {
+  const [y, m, d] = date.slice(0, 10).split('-').map(Number);
+  const month = new Intl.DateTimeFormat(intlLocale(language), { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)));
+  return (
+    <View style={styles.dateBadge} accessible={false}>
+      <Text weight="semibold" style={styles.dateMonth}>
+        {month.toUpperCase()}
+      </Text>
+      <Text weight="bold" style={styles.dateDay}>
+        {d}
+      </Text>
+    </View>
+  );
+}
+
+/** Up to two initials of a case title ("Sharma v. State of UP" → "SS"), skipping "v." and "vs.". */
+function initials(title: string): string {
+  // Latin letters, digits and Devanagari; skips punctuation-led words and "v." / "vs.".
+  const words = title.split(/\s+/).filter((word) => /^[A-Za-z0-9ऀ-ॿ]/.test(word) && !/^vs?\.?$/i.test(word));
+  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+  return letters.map((word) => word.charAt(0).toUpperCase()).join('') || '#';
 }
 
 export function ClientMyCases({ data }: { data: MyCasesWidgetData }) {
@@ -237,8 +372,42 @@ const styles = themedStyles(() => StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.xs + 2 },
   docRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
   flex: { flex: 1 },
-  figures: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
-  figure: { flexGrow: 1, flexBasis: '22%', minWidth: 72, gap: tokens.space.xxs, padding: tokens.space.sm + 4, borderRadius: tokens.radius.control, backgroundColor: c.background },
+  figures: { flexDirection: 'row', paddingVertical: tokens.space.sm + 4, borderRadius: 14, backgroundColor: c.background },
+  figure: { flex: 1, minWidth: 0, alignItems: 'center', gap: tokens.space.xxs, paddingHorizontal: tokens.space.xs },
+  figureDivider: { borderLeftWidth: 1, borderLeftColor: c.border },
+  figureLabel: { textAlign: 'center' },
+  bigNumber: { fontSize: 24, lineHeight: 30, color: c.foreground },
+  toneFigures: { flexDirection: 'row', gap: tokens.space.sm },
+  toneFigure: { flex: 1, minWidth: 0, gap: tokens.space.xxs, paddingVertical: tokens.space.sm + 4, paddingHorizontal: tokens.space.sm + 4, borderRadius: 14 },
+  breakdown: { gap: tokens.space.sm + 4, padding: tokens.space.md, borderRadius: 14, backgroundColor: c.background },
+  breakdownTop: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md },
+  breakdownTotal: { minWidth: 64 },
+  legend: { flex: 1, minWidth: 0, gap: tokens.space.xs },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  legendDot: { width: 8, height: 8, borderRadius: 2 },
+  legendLabel: { flex: 1, minWidth: 0 },
+  centre: { alignSelf: 'center' },
+  bar: { flexDirection: 'row', gap: 3, height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: c.border },
+  barPart: { height: 8, borderRadius: 4 },
+  emptyCta: {
+    alignItems: 'center',
+    gap: tokens.space.sm + 2,
+    paddingVertical: tokens.space.md + 4,
+    paddingHorizontal: tokens.space.md,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderColor: c.borderStrong,
+  },
+  emptyIcon: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarySoft },
+  emptyText: { textAlign: 'center' },
+  rowWithLead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4 },
+  rowText: { flex: 1, minWidth: 0, gap: tokens.space.xxs },
+  avatar: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
+  avatarText: { fontSize: 14, color: c.accentStrong },
+  dateBadge: { width: 46, height: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarySoft },
+  dateMonth: { fontSize: 10, lineHeight: 12, color: c.primary },
+  dateDay: { fontSize: 18, lineHeight: 22, color: c.primary },
   empty: {
     padding: tokens.space.md,
     borderRadius: tokens.radius.control,

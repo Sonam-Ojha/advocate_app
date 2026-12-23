@@ -1,6 +1,6 @@
 /**
  * Single-choice pickers over the practice's records (Phase 13: fee, payment,
- * income / expense and referral forms). One searchable list, one chosen value
+ * income / expense forms). One searchable list, one chosen value
  * shown as a chip that can be cleared.
  */
 import { Check, Square, SquareCheck, X } from 'lucide-react-native';
