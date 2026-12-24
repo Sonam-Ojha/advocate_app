@@ -1196,7 +1196,19 @@
       "nextDateHint": "Must be after this hearing's date.",
       "save": "Save outcome",
       "nextDateRequired": "Choose the next hearing date.",
-      "nextDateAfter": "The next hearing must be after this hearing's date."
+      "nextDateAfter": "The next hearing must be after this hearing's date.",
+      "quickTitle": "What happened?",
+      "quickDates": "Next date",
+      "in1Week": "In 1 week",
+      "in2Weeks": "In 2 weeks",
+      "in1Month": "In 1 month",
+      "more": "Add time, purpose or courtroom",
+      "savedTitle": "Saved",
+      "savedNext": "Next hearing: {{date}}",
+      "savedClients": "Clients who use the app are told automatically.",
+      "whatsapp": "Send on WhatsApp",
+      "whatsappMessage": "{{case}}: the next hearing is on {{date}}.",
+      "done": "Done"
     },
     "reminders": {
       "title": "Reminders",
@@ -1242,6 +1254,11 @@
       "empty": "No hearings yet.",
       "outcome": "Outcome: {{outcome}}",
       "reason": "Reason: {{reason}}"
+    },
+    "pending": {
+      "title_one": "Next date pending: {{count}} hearing",
+      "title_other": "Next dates pending: {{count}} hearings",
+      "add": "Add"
     }
   },
   "tasks": {
@@ -2672,6 +2689,52 @@
       "ownerMustTransfer": "As the owner, make someone else the owner before you leave.",
       "notFoundTitle": "Group not found",
       "notFoundDescription": "It may be private or no longer exist."
+    },
+    "wallpaper": {
+      "title": "Chat wallpaper",
+      "change": "Change",
+      "scope": "Apply to",
+      "thisChat": "This chat",
+      "thisChatNamed": "Only {{name}}",
+      "allChats": "All chats",
+      "sampleTheirs": "Good morning! Is the hearing today?",
+      "sampleMine": "Yes, at 10:30 in Court 4.",
+      "colors": "Colours",
+      "default": "Default",
+      "color": {
+        "mint": "Mint",
+        "sky": "Sky",
+        "lavender": "Lavender",
+        "peach": "Peach",
+        "sand": "Sand",
+        "rose": "Rose",
+        "slate": "Slate"
+      },
+      "patterns": "Pattern",
+      "pattern": {
+        "none": "None",
+        "dots": "Dots",
+        "lines": "Lines",
+        "grid": "Grid",
+        "legal": "Legal",
+        "fun": "Fun",
+        "nature": "Nature",
+        "space": "Space",
+        "travel": "Travel",
+        "waves": "Waves",
+        "zigzag": "Zigzag",
+        "honeycomb": "Honeycomb",
+        "diamonds": "Diamonds",
+        "bubbles": "Bubbles",
+        "plus": "Plus",
+        "confetti": "Confetti"
+      },
+      "photo": "Your photo",
+      "choosePhoto": "Choose from gallery",
+      "dim": "Dim the photo",
+      "useAll": "Use the wallpaper of all chats",
+      "saveError": "The wallpaper could not be saved. Try a smaller photo.",
+      "doodles": "Doodles"
     }
   },
   "community": {

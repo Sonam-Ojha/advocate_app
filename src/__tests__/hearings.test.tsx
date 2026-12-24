@@ -1,6 +1,6 @@
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { act } from 'react';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
 import CaseDetail from '@/app/advocate/cases/[uuid]/index';
@@ -17,6 +17,8 @@ import MyCaseDetail from '@/app/client/cases/[uuid]';
 import MyCasesLayout from '@/app/client/cases/_layout';
 import type { AuthUser } from '@/features/auth/types';
 import { calendarRange, stepAnchor } from '@/features/hearings/screens/CalendarView';
+import { quickDate } from '@/features/hearings/QuickOutcome';
+import { notificationHref } from '@/features/notifications/push';
 import { buildOutcome, type OutcomeDraft } from '@/features/hearings/screens/HearingDetailScreen';
 import { hearingPayload } from '@/features/hearings/screens/HearingFormScreen';
 import type { Hearing, Reminder, Task } from '@/features/hearings/types';
@@ -419,6 +421,53 @@ describe('hearing detail and outcome', () => {
     expect(screen.getByText(/A cancelled hearing has no next date/)).toBeTruthy();
     expect(screen.queryByTestId('schedule-next')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Next hearing date' })).toBeNull();
+  });
+});
+
+describe('quick outcome', () => {
+  it('sets the next date in one tap and offers to send it on WhatsApp', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const next = quickDate('2026-12-08', 14);
+    let hearing = makeHearing();
+    const mock = mockApi(({ method, path }) => {
+      if (method === 'GET' && path === '/hearings/hearing-1') return ok({ hearing });
+      if (method === 'GET' && path === '/hearings/hearing-1/reminders') return ok({ items: [] });
+      if (method === 'POST' && path === '/hearings/hearing-1/outcome') {
+        hearing = makeHearing({ status: 'adjourned', next: { uuid: 'hearing-2', hearing_date: next, status: 'scheduled' } });
+        return ok({ hearing });
+      }
+    });
+    await renderRouter(routes(advocate()), { initialUrl: '/advocate/hearings/hearing-1' });
+
+    await fireEvent.press(await screen.findByTestId('record-outcome'));
+    // Adjourned is the usual answer: chosen already, the next date one tap away.
+    expect(within(screen.getByTestId('outcome-status')).getByRole('radio', { name: 'Adjourned' })).toBeSelected();
+    await fireEvent.press(within(screen.getByTestId('next-date-quick')).getByRole('radio', { name: 'In 2 weeks' }));
+    await fireEvent.press(screen.getByTestId('save-outcome'));
+
+    expect(await screen.findByTestId('outcome-saved')).toBeTruthy();
+    expect(bodyOf(mock, 'POST', '/hearings/hearing-1/outcome')).toEqual({
+      status: 'adjourned',
+      outcome: null,
+      adjournment_reason: null,
+      next_hearing: { hearing_date: next, hearing_time: null, purpose: null, courtroom: null },
+    });
+    await fireEvent.press(screen.getByTestId('outcome-whatsapp'));
+    expect(open).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/wa\.me\/\?text=Sharma%20v\.%20State%20of%20UP/));
+    await fireEvent.press(screen.getByTestId('outcome-done'));
+    await waitFor(() => expect(screen.queryByTestId('outcome-saved')).toBeNull());
+    open.mockRestore();
+  });
+
+  it('opens the dashboard from the morning summary and the hearing from a single missing date', () => {
+    expect(notificationHref({ type: 'daily_digest' }, 'advocate')).toBe('/advocate');
+    expect(notificationHref({ type: 'daily_digest' }, 'client')).toBeNull();
+    expect(notificationHref({ type: 'hearing', hearing: 'h-9', case: 'case-9' }, 'advocate')).toBe('/advocate/hearings/h-9');
+  });
+
+  it('counts one week, two weeks or a month from today, or from a hearing still ahead', () => {
+    expect(quickDate('2026-12-08', 7, '2026-12-24')).toBe('2026-12-31');
+    expect(quickDate('2027-01-10', 30, '2026-12-24')).toBe('2027-02-09');
   });
 });
 

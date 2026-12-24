@@ -18,6 +18,11 @@ export function chatRoutes(role: ChatRole) {
     conversation: (uuid: string) => href(`${base}/${uuid}`),
     info: (uuid: string) => href(`${base}/${uuid}/info`),
     newChat: href(`${base}/new`),
+    /** Chat wallpaper: for every chat, or (with `chat`) for one chat, whose name the screen shows. */
+    wallpaper: (chat?: string, name?: string) => {
+      const query = chat ? `?chat=${encodeURIComponent(chat)}${name ? `&name=${encodeURIComponent(name)}` : ''}` : '';
+      return href(`${base}/wallpaper${query}`);
+    },
     newGroup: href(`${base}/groups/new`),
     discoverGroups: href(`${base}/groups/discover`),
     groupInvitations: href(`${base}/groups/invitations`),

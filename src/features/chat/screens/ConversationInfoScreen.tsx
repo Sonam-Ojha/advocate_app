@@ -16,6 +16,7 @@ import {
   FileText,
   ImageIcon,
   LogOut,
+  Palette,
   Pin,
   PinOff,
   Shield,
@@ -153,6 +154,13 @@ function InfoBody({ info, role }: { info: ConversationDetail; role: ChatRole }) 
             variant="secondary"
             onPress={() => settings.mutate({ archived: !info.archived })}
             testID="toggle-archive"
+          />
+          <Button
+            title={t('chat.wallpaper.title')}
+            icon={Palette}
+            variant="secondary"
+            onPress={() => router.push(routes.wallpaper(info.uuid, info.title))}
+            testID="open-wallpaper"
           />
           {info.type === 'direct' && other ? (
             info.blocked ? (

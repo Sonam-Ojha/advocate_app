@@ -27,6 +27,7 @@ export const hearingKeys = {
   reminders: (uuid: string) => ['practice', 'hearings', 'detail', uuid, 'reminders'] as const,
   forCase: (caseUuid: string) => ['practice', 'hearings', 'case', caseUuid] as const,
   myCase: (caseUuid: string) => ['practice', 'hearings', 'my-case', caseUuid] as const,
+  overdue: ['practice', 'hearings', 'overdue'] as const,
   settings: ['practice', 'reminder-settings'] as const,
 };
 
@@ -55,6 +56,15 @@ export function useHearingCalendar(from: string, to: string) {
     queryKey: hearingKeys.calendar(from, to),
     queryFn: () => apiRequest<CalendarRange<Hearing>>(`/hearings${queryString({ from, to })}`),
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Past hearings still without an outcome, oldest first (the dashboard's "Next date pending" card). */
+export function useOverdueHearings(enabled = true) {
+  return useQuery({
+    queryKey: hearingKeys.overdue,
+    queryFn: () => apiRequest<Paginated<Hearing>>(`/hearings${queryString({ scope: 'overdue', per_page: 5 })}`),
+    enabled,
   });
 }
 

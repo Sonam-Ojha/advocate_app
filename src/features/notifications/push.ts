@@ -114,6 +114,8 @@ export function notificationHref(data: Record<string, unknown> | null | undefine
   if (type === 'admin_support_ticket' || type === 'legal_library') return null;
   if (type === 'support_ticket') return id('ticket') ? supportRoutes(role).ticket(id('ticket') as string) : supportRoutes(role).home;
   if (type === 'verification') return role === 'advocate' ? verificationRoutes.home : null;
+  // The morning summary (2026-12-24) opens the dashboard: today's hearing on top, next dates to add below.
+  if (type === 'daily_digest') return role === 'advocate' ? ('/advocate' as Href) : null;
   // Phase 15 (search links): notes, the legal library, clients, tasks and documents.
   if (type === 'note' && id('case')) return role === 'advocate' ? (`${practiceRoutes.case(id('case') as string) as string}?tab=notes` as Href) : practiceRoutes.myCase(id('case') as string);
   if (type === 'library' && id('source')) return role === 'advocate' ? aiRoutes.library(id('source') as string, id('section')) : null;

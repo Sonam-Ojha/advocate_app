@@ -5,8 +5,8 @@
  * Three short cards, each a row of picture tiles: a mini screen per theme, "Aa" at each text size and the language
  * names. No extra explanations: every choice shows its effect straight away.
  */
-import { Stack } from 'expo-router';
-import { Check, Languages, Palette, Type, type LucideIcon } from 'lucide-react-native';
+import { Stack, router } from 'expo-router';
+import { Check, Languages, MessageSquareText, Palette, Type, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,7 +14,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useLanguageChoice } from '@/components/LanguageSwitcher';
 import { Text } from '@/components/Text';
-import { Card, IconTile } from '@/components/ui';
+import { Button, Card, IconTile } from '@/components/ui';
+import { useAuth } from '@/features/auth/context';
+import { ChatBackground } from '@/features/chat/ChatBackground';
+import { chatRoutes } from '@/features/chat/routes';
+import { useWallpapers } from '@/features/chat/wallpaper';
 import { SUPPORTED_LOCALES } from '@/config/locales';
 import { useFontSizeChoice, useThemeChoice } from '@/features/preferences/appearance';
 import { FONT_SIZES } from '@/lib/fontScale';
@@ -32,6 +36,8 @@ export function DisplaySettingsScreen() {
   const [theme, setTheme] = useThemeChoice();
   const [size, setSize] = useFontSizeChoice();
   const [language, setLanguage] = useLanguageChoice();
+  const { hasRole } = useAuth();
+  const { saved: wallpapers } = useWallpapers();
   return (
     <SafeAreaView style={styles.safe} edges={['left', 'right', 'bottom']}>
       <Stack.Screen options={{ title: t('shell.display.title') }} />
@@ -59,6 +65,20 @@ export function DisplaySettingsScreen() {
                 </Tile>
               ))}
             </Tiles>
+          </Group>
+
+          <Group icon={MessageSquareText} title={t('chat.wallpaper.title')} testID="appearance-wallpaper">
+            <View style={styles.wallpaperRow}>
+              <View style={styles.wallpaperSample}>
+                <ChatBackground wallpaper={wallpapers.all} testID="appearance-wallpaper-sample" />
+              </View>
+              <Button
+                title={t('chat.wallpaper.change')}
+                variant="secondary"
+                onPress={() => router.push(chatRoutes(hasRole('advocate') ? 'advocate' : 'client').wallpaper())}
+                testID="open-chat-wallpaper"
+              />
+            </View>
           </Group>
 
           <Group icon={Languages} title={t('language.label')} testID="appearance-language">
@@ -173,6 +193,16 @@ const styles = themedStyles(() => {
     group: { gap: tokens.space.md },
     groupHead: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 2 },
     tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.sm },
+    wallpaperRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.md },
+    wallpaperSample: {
+      width: 56,
+      height: 56,
+      borderRadius: 16,
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: tokens.color.border,
+      backgroundColor: tokens.color.background,
+    },
     tile: {
       flexGrow: 1,
       flexBasis: 0,

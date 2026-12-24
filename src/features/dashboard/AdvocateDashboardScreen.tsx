@@ -41,6 +41,7 @@ import { DashboardHero } from './DashboardHero';
 import { formatToday } from './format';
 import { StatTiles } from './StatTiles';
 import { LockedWidget } from './NewWidgets';
+import { PendingOutcomes } from './PendingOutcomes';
 import { AdvocateCases, AdvocateHearings, ViewAll } from './PracticeWidgets';
 import { useAdvocateDashboard } from './queries';
 import type { QuickAction, QuickActionKey } from './types';
@@ -152,6 +153,7 @@ export function AdvocateDashboardScreen() {
         </>
       ) : null}
 
+      {data ? <PendingOutcomes /> : null}
       {data ? <StatTiles data={data} wide={wide} /> : null}
       {data ? (
         <QuickActions

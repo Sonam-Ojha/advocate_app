@@ -1,69 +1,27 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, BellRing, Briefcase, CalendarCheck, Pencil } from 'lucide-react-native';
-import { useState } from 'react';
+import { ArrowRight, BellRing, Briefcase, Pencil } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 
 import { useCurrentPractice } from '@/features/chambers/queries';
 
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Button, Card, DateField, Notice, SegmentedControl, TextField, TimeField, Switch } from '@/components/ui';
-import { fieldErrors, formError } from '@/features/auth/formErrors';
+import { Button, Card } from '@/components/ui';
 import { formatDateTime } from '@/features/dashboard/format';
 import { DetailRows, QueryState, Section, practiceStyles as s } from '@/features/practice/components';
 import { practiceRoutes } from '@/features/practice/routes';
-import { addDays, formatDay } from '@/lib/dates';
+import { formatDay } from '@/lib/dates';
 import { tokens } from '@/theme/tokens';
 
 import { DeliveryStatusBadge, HearingStatusBadge, ReminderStatusBadge, hearingPlace, hearingWhen } from '../components';
-import { useHearing, useHearingReminders, useRecordOutcome } from '../queries';
+import { RecordOutcomeButton } from '../QuickOutcome';
+import { useHearing, useHearingReminders } from '../queries';
 import { hearingRoutes } from '../routes';
-import type { Hearing, HearingLink, HearingOutcomeInput, HearingOutcomeStatus } from '../types';
+import type { Hearing, HearingLink } from '../types';
 import { themedStyles } from '@/theme/themedStyles';
 
-const blank = (value: string) => (value.trim() === '' ? null : value.trim());
-
-export interface OutcomeDraft {
-  status: HearingOutcomeStatus;
-  outcome: string;
-  reason: string;
-  scheduleNext: boolean;
-  nextDate: string;
-  nextTime: string;
-  nextPurpose: string;
-  nextCourtroom: string;
-}
-
-/**
- * Checks an outcome before it is sent and builds the request body. Rules (same
- * as the API): a cancelled hearing has no next hearing; the next hearing needs
- * a date after this hearing's date.
- */
-export function buildOutcome(draft: OutcomeDraft, hearingDate: string, t: TFunction): { input: HearingOutcomeInput | null; errors: Record<string, string> } {
-  const errors: Record<string, string> = {};
-  const withNext = draft.status !== 'cancelled' && draft.scheduleNext;
-  if (withNext) {
-    if (!draft.nextDate) errors['next_hearing.hearing_date'] = t('hearings.outcome.nextDateRequired');
-    else if (draft.nextDate <= hearingDate) errors['next_hearing.hearing_date'] = t('hearings.outcome.nextDateAfter');
-  }
-  if (Object.keys(errors).length > 0) return { input: null, errors };
-  const input: HearingOutcomeInput = {
-    status: draft.status,
-    outcome: blank(draft.outcome),
-    adjournment_reason: draft.status === 'adjourned' ? blank(draft.reason) : null,
-  };
-  if (withNext) {
-    input.next_hearing = {
-      hearing_date: draft.nextDate,
-      hearing_time: draft.nextTime || null,
-      purpose: blank(draft.nextPurpose),
-      courtroom: blank(draft.nextCourtroom),
-    };
-  }
-  return { input, errors };
-}
+export { buildOutcome, type OutcomeDraft } from '../QuickOutcome';
 
 /** Advocate: one hearing — details, adjournment chain, outcome and reminders. */
 export function HearingDetailScreen() {
@@ -167,108 +125,11 @@ function ChainLink({ label, link }: { label: string; link: HearingLink }) {
 
 function OutcomeForm({ hearing }: { hearing: Hearing }) {
   const { t } = useTranslation();
-  const record = useRecordOutcome(hearing.uuid);
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<OutcomeDraft>({
-    status: 'held',
-    outcome: '',
-    reason: '',
-    scheduleNext: false,
-    nextDate: '',
-    nextTime: '',
-    nextPurpose: '',
-    nextCourtroom: '',
-  });
-  const [localErrors, setLocalErrors] = useState<Record<string, string>>({});
-  const errors = { ...fieldErrors(record.error), ...localErrors };
-  const message = formError(record.error, t('practice.saveError'), t('auth.networkError'));
-  const set = <K extends keyof OutcomeDraft>(key: K) => (value: OutcomeDraft[K]) => setDraft((current) => ({ ...current, [key]: value }));
-
-  if (!open) {
-    return (
-      <Card testID="hearing-outcome">
-        <Text variant="small">{t('hearings.outcome.prompt')}</Text>
-        <Button title={t('hearings.outcome.record')} icon={CalendarCheck} onPress={() => setOpen(true)} testID="record-outcome" />
-      </Card>
-    );
-  }
-
-  const submit = () => {
-    const { input, errors: problems } = buildOutcome(draft, hearing.hearing_date, t);
-    setLocalErrors(problems);
-    if (input) record.mutate(input);
-  };
-
   return (
-    <Section title={t('hearings.outcome.record')} description={t('hearings.outcome.description')} testID="hearing-outcome">
-      {message ? <Notice tone="danger" message={message} /> : null}
-      <SegmentedControl<HearingOutcomeStatus>
-        label={t('hearings.fields.status')}
-        value={draft.status}
-        onChange={(status) => setDraft((current) => ({ ...current, status, scheduleNext: status === 'adjourned' ? true : status === 'cancelled' ? false : current.scheduleNext }))}
-        testID="outcome-status"
-        options={[
-          { value: 'held', label: t('hearings.status.held') },
-          { value: 'adjourned', label: t('hearings.status.adjourned') },
-          { value: 'cancelled', label: t('hearings.status.cancelled') },
-        ]}
-      />
-      <TextField
-        label={t('hearings.fields.outcome')}
-        hint={t('hearings.outcome.outcomeHint')}
-        value={draft.outcome}
-        onChangeText={set('outcome')}
-        error={errors.outcome}
-        multiline
-        style={s.multiline}
-      />
-      {draft.status === 'adjourned' ? (
-        <TextField
-          label={t('hearings.fields.reason')}
-          placeholder={t('hearings.outcome.reasonPlaceholder')}
-          value={draft.reason}
-          onChangeText={set('reason')}
-          error={errors.adjournment_reason}
-        />
-      ) : null}
-      {draft.status === 'cancelled' ? (
-        <Notice message={t('hearings.outcome.cancelledNoNext')} />
-      ) : (
-        <>
-          <View style={s.between}>
-            <Text variant="label" style={s.flex}>
-              {t('hearings.outcome.scheduleNext')}
-            </Text>
-            <Switch
-              value={draft.scheduleNext}
-              onValueChange={set('scheduleNext')}
-              accessibilityLabel={t('hearings.outcome.scheduleNext')}
-              testID="schedule-next"
-            />
-          </View>
-          {draft.scheduleNext ? (
-            <View style={s.gap}>
-              <DateField
-                label={t('hearings.outcome.nextDate')}
-                value={draft.nextDate}
-                onChange={set('nextDate')}
-                minimumDate={addDays(hearing.hearing_date, 1)}
-                error={errors['next_hearing.hearing_date']}
-                hint={t('hearings.outcome.nextDateHint')}
-                testID="next-date"
-              />
-              <TimeField label={t('hearings.fields.time')} value={draft.nextTime} onChange={set('nextTime')} error={errors['next_hearing.hearing_time']} optional testID="next-time" />
-              <TextField label={t('hearings.fields.purpose')} value={draft.nextPurpose} onChangeText={set('nextPurpose')} error={errors['next_hearing.purpose']} />
-              <TextField label={t('hearings.fields.courtroom')} value={draft.nextCourtroom} onChangeText={set('nextCourtroom')} error={errors['next_hearing.courtroom']} />
-            </View>
-          ) : null}
-        </>
-      )}
-      <View style={s.wrapRow}>
-        <Button title={t('practice.cancel')} variant="ghost" size="sm" onPress={() => setOpen(false)} />
-        <Button title={t('hearings.outcome.save')} size="sm" loading={record.isPending} onPress={submit} testID="save-outcome" />
-      </View>
-    </Section>
+    <Card testID="hearing-outcome-prompt">
+      <Text variant="small">{t('hearings.outcome.prompt')}</Text>
+      <RecordOutcomeButton hearing={hearing} />
+    </Card>
   );
 }
 

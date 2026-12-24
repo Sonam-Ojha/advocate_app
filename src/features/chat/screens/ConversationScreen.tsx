@@ -19,6 +19,7 @@ import { useAuth } from '@/features/auth/context';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 import { tokens } from '@/theme/tokens';
 
+import { ChatBackground } from '../ChatBackground';
 import { ConversationAvatar, DaySeparator, MessageBubble, PendingBubble, SystemLine, TypingIndicator } from '../components';
 import { Composer, type ComposerSubmit } from '../Composer';
 import { canStillEdit, dayKey, dayLabel, presenceText } from '../format';
@@ -38,6 +39,7 @@ import {
 import { useConversationEvents } from '../realtime';
 import { chatRoutes, type ChatRole } from '../routes';
 import { ForwardSheet, MessageActionsSheet } from '../sheets';
+import { useChatWallpaper } from '../wallpaper';
 import type { ConversationDetail, Message, PendingMessage, ReplyRef } from '../types';
 import { themedStyles } from '@/theme/themedStyles';
 
@@ -125,6 +127,7 @@ export function ConversationView({ uuid, role, embedded = false }: { uuid: strin
   const older = useLoadOlder(uuid);
   const markRead = useMarkRead(uuid);
   const actions = useMessageActions(uuid);
+  const wallpaper = useChatWallpaper(uuid);
 
   const [replyTo, setReplyTo] = useState<ReplyRef | null>(null);
   const [editing, setEditing] = useState<{ uuid: string; body: string } | null>(null);
@@ -276,6 +279,7 @@ export function ConversationView({ uuid, role, embedded = false }: { uuid: strin
         </View>
       ) : null}
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={keyboardOffset}>
+        <ChatBackground wallpaper={wallpaper} />
         {notFound ? (
           <View style={styles.center}>
             <Card>

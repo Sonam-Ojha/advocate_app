@@ -241,6 +241,48 @@ describe('advocate dashboard', () => {
     expect(screen.queryByTestId('widget-account-setup')).toBeNull();
   });
 
+  it('lists past hearings still without a next date, each one tap from the outcome sheet', async () => {
+    const hearing = {
+      uuid: 'h-9',
+      case: { uuid: 'case-9', title: 'Rao v. State', case_number: null },
+      hearing_date: '2026-12-05',
+      hearing_time: null,
+      court_name: 'High Court',
+      courtroom: null,
+      judge_name: null,
+      purpose: null,
+      status: 'scheduled',
+      outcome: null,
+      adjournment_reason: null,
+      outcome_recorded_at: null,
+      previous: null,
+      next: null,
+      created_at: null,
+      updated_at: null,
+    };
+    mockApi({
+      'GET /dashboard/advocate': ok(advocateDashboard()),
+      'GET /hearings?scope=overdue&per_page=5': ok({ items: [hearing], pagination: { page: 1, per_page: 5, total: 1, last_page: 1 } }),
+    });
+    await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
+
+    const card = await screen.findByTestId('pending-outcomes');
+    expect(within(card).getByText('Next date pending: 1 hearing')).toBeTruthy();
+    expect(within(card).getByText('Rao v. State')).toBeTruthy();
+    await fireEvent.press(within(card).getByTestId('pending-add-h-9'));
+    expect(await screen.findByText('What happened?')).toBeTruthy();
+  });
+
+  it('shows no pending card when every hearing has its outcome', async () => {
+    mockApi({
+      'GET /dashboard/advocate': ok(advocateDashboard()),
+      'GET /hearings?scope=overdue&per_page=5': ok({ items: [], pagination: { page: 1, per_page: 5, total: 0, last_page: 1 } }),
+    });
+    await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
+    expect(await screen.findByText('Welcome, Asha Verma')).toBeTruthy();
+    expect(screen.queryByTestId('pending-outcomes')).toBeNull();
+  });
+
   it('shows real case, hearing and client figures from the API', async () => {
     mockApi({ 'GET /dashboard/advocate': ok(advocateDashboard()) });
     await renderRouter(routes(makeUser(['advocate'])), { initialUrl: '/advocate' });
