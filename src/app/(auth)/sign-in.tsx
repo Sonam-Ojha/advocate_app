@@ -97,7 +97,13 @@ function MobileSignIn({ otpLength }: { otpLength: number }) {
           onPress={() => verify.mutate({ phone: otp.sent!.phone, code })}
         />
       ) : (
-        <Button title={t('auth.sendCode')} icon={Smartphone} loading={otp.sending} block onPress={() => otp.send(phone)} />
+        <>
+          <Button title={t('auth.sendCode')} icon={Smartphone} loading={otp.sending} block onPress={() => otp.send(phone)} />
+          {/* Invited clients sign in with the invited number; the first sign-in makes their account (2026-12-23). */}
+          <Text variant="small" style={styles.hint} testID="client-sign-in-hint">
+            {t('auth.clientSignInHint')}
+          </Text>
+        </>
       )}
     </View>
   );
@@ -105,5 +111,6 @@ function MobileSignIn({ otpLength }: { otpLength: number }) {
 
 const styles = themedStyles(() => StyleSheet.create({
   form: { gap: tokens.space.md },
+  hint: { textAlign: 'center' },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: tokens.space.xs },
 }));

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
-import { Card, EmptyState, TextField } from '@/components/ui';
+import { Card, EmptyState, SearchBar } from '@/components/ui';
 import { ChoiceChips, Pager, QueryState, practiceStyles as s, ClearFiltersButton } from '@/features/practice/components';
 import { useDebouncedValue, usePage } from '@/features/practice/hooks';
 
@@ -13,7 +13,11 @@ import { ClientDocumentRow } from '../components';
 import { useMyDocuments } from '../queries';
 import { DOCUMENT_CATEGORIES, type DocumentCategory } from '../types';
 
-/** Client portal: documents the advocate shared with the client. */
+/**
+ * Client portal: documents the advocate shared with the client. Laid out like the advocate's list (2026-12-23): a count,
+ * the search bar and one scrollable row of categories. Until something is shared only the empty state shows: there is
+ * nothing to search yet.
+ */
 export function MyDocumentsScreen() {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
@@ -23,6 +27,7 @@ export function MyDocumentsScreen() {
   const query = useMyDocuments({ q, category, page });
   const data = query.data;
   const filtered = Boolean(q || category);
+  const nothingShared = Boolean(data && !filtered && data.pagination.total === 0);
   const clearFilters = () => {
     setSearch('');
     setCategory('');
@@ -31,23 +36,31 @@ export function MyDocumentsScreen() {
   return (
     <Screen testID="my-documents-screen" refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
       <Stack.Screen options={{ title: t('documents.client.title') }} />
-      <Text variant="small">{t('documents.client.description')}</Text>
-      <Card>
-        <TextField
-          label={t('documents.search')}
-          placeholder={t('documents.client.searchPlaceholder')}
-          value={search}
-          onChangeText={setSearch}
-          autoCorrect={false}
-          returnKeyType="search"
-        />
-        <ChoiceChips<'' | DocumentCategory>
-          label={t('documents.fields.category')}
-          value={category}
-          onChange={setCategory}
-          options={[{ value: '', label: t('practice.filters.any') }, ...DOCUMENT_CATEGORIES.map((v) => ({ value: v, label: t(`documents.category.${v}`) }))]}
-        />
-      </Card>
+
+      {nothingShared ? null : (
+        <>
+          <Text variant="title" weight="bold">
+            {data ? t('documents.count', { count: data.pagination.total }) : t('documents.client.title')}
+          </Text>
+          <SearchBar
+            label={t('documents.search')}
+            placeholder={t('documents.client.searchPlaceholder')}
+            value={search}
+            onChangeText={setSearch}
+            autoCorrect={false}
+            testID="my-documents-search"
+          />
+          <ChoiceChips<'' | DocumentCategory>
+            label={t('documents.fields.category')}
+            hideLabel
+            scrollable
+            value={category}
+            onChange={setCategory}
+            options={[{ value: '', label: t('practice.filters.stateAll') }, ...DOCUMENT_CATEGORIES.map((v) => ({ value: v, label: t(`documents.category.${v}`) }))]}
+            testID="my-documents-category"
+          />
+        </>
+      )}
 
       <QueryState isPending={query.isPending} isError={query.isError} error={query.error} retrying={query.isFetching} onRetry={() => void query.refetch()} />
 

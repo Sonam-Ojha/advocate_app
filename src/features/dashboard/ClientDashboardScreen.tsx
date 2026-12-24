@@ -1,6 +1,5 @@
 import { Briefcase, CalendarClock, FileText, Gauge, MessagesSquare, Scale, SlidersHorizontal, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
@@ -8,17 +7,15 @@ import { ScreenHeader, SkeletonDashboard } from '@/components/ui';
 import { useDeviceLayout } from '@/navigation/deviceLayout';
 
 import { documentRoutes } from '@/features/documents/routes';
-import { CoachMarks } from '@/features/onboarding/CoachMarks';
 import { practiceRoutes } from '@/features/practice/routes';
 import { usePreferences } from '@/features/preferences/queries';
 import type { DashboardWidgetPreference } from '@/features/preferences/types';
-import { themedStyles } from '@/theme/themedStyles';
-import { tokens } from '@/theme/tokens';
 
 import { CLIENT_WIDGETS, fixedLayout, splitColumns } from './customize';
 import { formatToday } from './format';
 import { ClientCaseStatusChart, LockedWidget } from './NewWidgets';
-import { ClientAdvocates, ClientMyCases, ClientNextHearing, ClientSharedDocuments, ViewAll } from './PracticeWidgets';
+import { ClientDashboardHero } from './DashboardHero';
+import { ClientMyCases, ClientSharedDocuments, ViewAll } from './PracticeWidgets';
 import { useClientDashboard } from './queries';
 import { DashboardError, ModuleWidgetCard, WidgetColumns } from './widgets';
 
@@ -32,9 +29,10 @@ const WIDGET_ICONS: Record<string, LucideIcon> = {
 };
 
 /**
- * Client dashboard (Phase 04; fixed layout since 2026-12-16). Cases linked through accepted
- * invitations, the next hearing date, status counts, the advocate, shared documents,
- * messages, notifications and account setup, in registry order.
+ * Client dashboard (Phase 04; fixed layout since 2026-12-16). A card at the top like the
+ * advocate's (2026-12-23): the greeting, their advocate (call, message, email) and the next
+ * hearing; then cases linked through accepted invitations, status counts and shared
+ * documents. Until the advocate adds a case only the top card and "My cases" show.
  */
 export function ClientDashboardScreen() {
   const { t, i18n } = useTranslation();
@@ -46,9 +44,15 @@ export function ClientDashboardScreen() {
   const wide = layout.columns > 1;
 
 
+  const noCases = data?.widgets.cases.status === 'ready' && data.widgets.cases.data.total === 0;
+  const noDocuments = data?.widgets.documents.status === 'ready' && data.widgets.documents.data.total === 0;
+
   const render = (entry: DashboardWidgetPreference): ReactNode => {
     if (!data) return null;
     const w = data.widgets;
+    // The advocate and the next hearing are on the card at the top.
+    if (entry.key === 'my_advocate' || entry.key === 'next_hearing') return null;
+    if (noCases && (entry.key === 'case_status' || (entry.key === 'shared_documents' && noDocuments))) return null;
     if (!entry.available) return <LockedWidget key={entry.key} widget={entry} title={t(`customize.widgets.${entry.key}`)} icon={WIDGET_ICONS[entry.key] ?? SlidersHorizontal} />;
     switch (entry.key) {
       case 'my_cases':
@@ -62,12 +66,8 @@ export function ClientDashboardScreen() {
             renderData={(d) => <ClientMyCases data={d} />}
           />
         );
-      case 'next_hearing':
-        return <ModuleWidgetCard key={entry.key} widget={w.next_hearing} copyKey="next_hearing" icon={CalendarClock} renderData={(d) => <ClientNextHearing data={d} />} />;
       case 'case_status':
         return <ModuleWidgetCard key={entry.key} widget={w.case_status} copyKey="case_status" icon={Gauge} renderData={(d) => <ClientCaseStatusChart data={d} />} />;
-      case 'my_advocate':
-        return <ModuleWidgetCard key={entry.key} widget={w.advocate} copyKey="advocate" icon={Scale} tone="accent" renderData={(d) => <ClientAdvocates data={d} />} />;
       case 'shared_documents':
         return (
           <ModuleWidgetCard key={entry.key} widget={w.documents} copyKey="shared_documents" icon={FileText} action={<ViewAll href={documentRoutes.myDocuments} />} renderData={(d) => <ClientSharedDocuments data={d} />} />
@@ -83,33 +83,16 @@ export function ClientDashboardScreen() {
 
   return (
     <Screen testID="client-dashboard" refreshing={query.isRefetching} onRefresh={() => void query.refetch()}>
-      <View style={styles.titleRow}>
-        <View style={[styles.flex, wide && styles.flexWide]}>
-          <ScreenHeader
-            title={data ? t('dashboard.welcome', { name: data.user.name }) : t('dashboard.clientTitle')}
-            description={`${formatToday(i18n.language)} · ${t('dashboard.clientIntro')}`}
-          />
-        </View>
-      </View>
+      {data ? (
+        <ClientDashboardHero data={data} subtitle={formatToday(i18n.language)} />
+      ) : (
+        <ScreenHeader title={t('dashboard.clientTitle')} description={formatToday(i18n.language)} />
+      )}
 
       {query.isPending ? <SkeletonDashboard columns={wide ? 2 : 1} testID="dashboard-loading" /> : null}
       {query.isError ? <DashboardError onRetry={() => void query.refetch()} retrying={query.isFetching} error={query.error} /> : null}
-
-      {data ? (
-        <>
-          <CoachMarks role="client" />
-        </>
-      ) : null}
 
       {data ? <WidgetColumns wide={wide} single={cards} left={columns.left} right={columns.right} /> : null}
     </Screen>
   );
 }
-
-const styles = themedStyles(() =>
-  StyleSheet.create({
-    titleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: tokens.space.sm },
-    flex: { minWidth: 0, flexBasis: '100%', flexGrow: 1, flexShrink: 1 },
-    flexWide: { flexBasis: 0 },
-  }),
-);

@@ -90,6 +90,8 @@ describe('mobile sign-in', () => {
     await renderRouter(routes(rootLayoutFor(null)), { initialUrl: '/sign-in' });
 
     expect(screen.getByLabelText('Mobile number')).toBeTruthy();
+    // Invited clients sign in here too: no link to paste.
+    expect(screen.getByTestId('client-sign-in-hint')).toHaveTextContent('Invited by your advocate? Sign in with the mobile number they invited. No link needed.');
     expect(screen.queryByRole('radio', { name: 'Email' })).toBeNull();
     expect(screen.queryByLabelText('Email address')).toBeNull();
     expect(screen.queryByLabelText('Password')).toBeNull();

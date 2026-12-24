@@ -437,6 +437,26 @@ describe('client documents', () => {
     expect(url).toMatch(/\/api\/v1\/my\/documents\/doc-1\/download$/);
   });
 
+  it('searches and filters shared documents in one row, with no tagline', async () => {
+    const mock = mockDocumentsApi(({ method, path }) => (method === 'GET' && path === '/my/documents' ? ok(page([clientDocument])) : undefined));
+    await renderRouter(routes(clientUser()), { initialUrl: '/client/documents' });
+
+    expect(await screen.findByTestId('my-document-row-doc-1')).toBeTruthy();
+    expect(screen.getByText('1 document')).toBeTruthy();
+    expect(screen.queryByText(/has shared with you/)).toBeNull();
+    await fireEvent.press(within(screen.getByTestId('my-documents-category')).getByRole('radio', { name: 'Order' }));
+    await waitFor(() => expect(requests(mock, 'GET', '/my/documents').at(-1)!.url.searchParams.get('category')).toBe('order'));
+  });
+
+  it('shows only the empty state until something is shared', async () => {
+    mockDocumentsApi(({ method, path }) => (method === 'GET' && path === '/my/documents' ? ok(page([])) : undefined));
+    await renderRouter(routes(clientUser()), { initialUrl: '/client/documents' });
+
+    expect(await screen.findByText('No documents shared yet')).toBeTruthy();
+    expect(screen.queryByTestId('my-documents-search')).toBeNull();
+    expect(screen.queryByTestId('my-documents-category')).toBeNull();
+  });
+
   it('shows shared documents on the client’s case', async () => {
     mockDocumentsApi(({ path }) =>
       path === '/my/cases/case-1'

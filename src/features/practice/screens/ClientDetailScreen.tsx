@@ -1,11 +1,12 @@
 import { Link, Stack, useLocalSearchParams } from 'expo-router';
-import { Archive, ArchiveRestore, FolderPlus, Link2, Pencil, Send, Share2, XCircle } from 'lucide-react-native';
-import { Share, View } from 'react-native';
+import { Archive, ArchiveRestore, FolderPlus, Link2, MessageCircle, Pencil, Send, Share2, XCircle } from 'lucide-react-native';
+import { Linking, Share, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/Screen';
 import { Text } from '@/components/Text';
 import { Avatar, Button, Card, Notice } from '@/components/ui';
+import { useAuth } from '@/features/auth/context';
 import { formError } from '@/features/auth/formErrors';
 import { formatDateTime } from '@/features/dashboard/format';
 import { ClientAdvocateSection } from '@/features/chambers/AssignmentSections';
@@ -140,18 +141,37 @@ export function ClientDetailScreen() {
   );
 }
 
+/** A WhatsApp chat with this number and the message typed in (wa.me takes the number in digits only). */
+function whatsAppUrl(phone: string, message: string): string {
+  return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+}
+
 /**
  * Client portal access: create an invitation link (shown once; emailed when
  * the client has an email; SMS waits for an SMS provider), share or revoke it.
+ * With a mobile number the client just signs in with it in the app (2026-12-23):
+ * "Invite on WhatsApp" makes the invitation and opens WhatsApp with a message
+ * in the client's language.
  */
 function InvitationSection({ client, invitations }: { client: Client; invitations: Invitation[] }) {
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const invite = useInviteClient(client.uuid);
   const revoke = useRevokeInvitation(client.uuid);
   const status = client.portal.status;
   const created = invite.data;
   const error = formError(invite.error ?? revoke.error, t('practice.saveError'), t('auth.networkError'));
   const canInvite = !client.archived && status !== 'linked' && Boolean(client.phone || client.email);
+  const phone = client.phone;
+
+  const inviteOnWhatsApp = (number: string) =>
+    invite.mutate(undefined, {
+      onSuccess: ({ link }) => {
+        const inClientLanguage = i18n.getFixedT(client.preferred_locale === 'hi' ? 'hi' : 'en');
+        const message = inClientLanguage('practice.invite.whatsappMessage', { name: client.name, advocate: user?.name ?? '', phone: number, link });
+        void Linking.openURL(whatsAppUrl(number, message)).catch(() => undefined);
+      },
+    });
 
   return (
     <Section title={t('practice.invite.title')} description={t('practice.invite.description')} testID="invitation-panel">
@@ -181,16 +201,24 @@ function InvitationSection({ client, invitations }: { client: Client; invitation
               {created.invitation.email_status === 'sent' ? t('practice.invite.emailSent', { email: created.invitation.email }) : t('practice.invite.emailFailed')}
             </Text>
           ) : null}
-          {created.invitation.phone ? <Text variant="small">{t('practice.invite.smsPending')}</Text> : null}
-          <Text variant="small">{t('practice.invite.shareHint')}</Text>
+          {created.invitation.phone ? (
+            <Text variant="small">{t('practice.invite.phoneHint', { phone: created.invitation.phone })}</Text>
+          ) : (
+            <Text variant="small">{t('practice.invite.shareHint')}</Text>
+          )}
         </Card>
       ) : null}
 
+      {canInvite && phone && !created ? <Text variant="small">{t('practice.invite.phoneHint', { phone })}</Text> : null}
       <View style={s.wrapRow}>
+        {canInvite && phone ? (
+          <Button title={t('practice.invite.whatsapp')} size="sm" icon={MessageCircle} loading={invite.isPending} onPress={() => inviteOnWhatsApp(phone)} testID="invite-whatsapp" />
+        ) : null}
         {canInvite ? (
           <Button
             title={status === 'none' ? t('practice.invite.send') : t('practice.invite.newLink')}
             size="sm"
+            variant={phone ? 'secondary' : 'primary'}
             icon={status === 'none' ? Send : Link2}
             loading={invite.isPending}
             onPress={() => invite.mutate()}

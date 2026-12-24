@@ -442,16 +442,29 @@ describe('client dashboard', () => {
 
     expect(await screen.findByText('Welcome, Ravi Kumar')).toBeTruthy();
     expect(within(screen.getByTestId('widget-my_cases')).getByText('Sharma v. State of UP')).toBeTruthy();
-    const nextHearing = screen.getByTestId('widget-next_hearing');
-    expect(within(nextHearing).getByText('Tomorrow · 10:30 am')).toBeTruthy();
-    expect(within(nextHearing).getByText('District Court · Court 4')).toBeTruthy();
-    expect(within(nextHearing).getByText('Purpose: Evidence')).toBeTruthy();
+    // The advocate and the next hearing are on the card at the top, not in cards of their own.
+    const hero = screen.getByTestId('dashboard-hero');
+    const nextHearing = within(hero).getByTestId('hero-next-hearing');
+    expect(within(nextHearing).getByText('Sharma v. State of UP')).toBeTruthy();
+    expect(within(nextHearing).getByText(/Tomorrow · District Court, Court 4 · Purpose: Evidence/)).toBeTruthy();
     expect(within(screen.getByTestId('widget-case_status')).getByLabelText('Active: 1')).toBeTruthy();
-    const advocate = screen.getByTestId('widget-advocate');
+    const advocate = within(hero).getByTestId('hero-advocate');
+    expect(within(advocate).getByText('Your advocate')).toBeTruthy();
     expect(within(advocate).getByText('Asha Verma')).toBeTruthy();
-    expect(within(advocate).getByRole('button', { name: '+919000000001' })).toBeTruthy();
+    expect(within(advocate).getByText('Verma Chambers')).toBeTruthy();
+    expect(within(advocate).getByRole('button', { name: 'Call +919000000001' })).toBeTruthy();
+    expect(within(advocate).getByRole('link', { name: 'Message Asha Verma' })).toBeTruthy();
+    // No email on file: no email button.
+    expect(within(advocate).queryByRole('button', { name: /^Email/ })).toBeNull();
+    expect(screen.queryByTestId('widget-advocate')).toBeNull();
+    expect(screen.queryByTestId('widget-next_hearing')).toBeNull();
+    // No tip card and no tagline under the greeting.
+    expect(screen.queryByTestId('coach-search')).toBeNull();
+    expect(screen.queryByText(/in one place/)).toBeNull();
     const shared = screen.getByTestId('widget-shared_documents');
-    expect(within(shared).getByText('1 document shared with you')).toBeTruthy();
+    // Named like "My cases"; no count line above the list.
+    expect(within(shared).getByText('My documents')).toBeTruthy();
+    expect(within(shared).queryByText(/shared with you/)).toBeNull();
     expect(within(shared).getByText('Bail order')).toBeTruthy();
   });
 
@@ -463,8 +476,11 @@ describe('client dashboard', () => {
     expect(
       within(screen.getByTestId('widget-my_cases')).getByText('Your cases appear here once your advocate invites you and you accept the invitation.'),
     ).toBeTruthy();
-    expect(within(screen.getByTestId('widget-next_hearing')).getByText('No upcoming hearing date.')).toBeTruthy();
-    expect(within(screen.getByTestId('widget-shared_documents')).getByText('Your advocate has not shared any documents yet.')).toBeTruthy();
+    // No case yet: no hearing on the top card, and empty status and document cards are left out.
+    expect(screen.queryByTestId('hero-next-hearing')).toBeNull();
+    expect(screen.queryByTestId('widget-next_hearing')).toBeNull();
+    expect(screen.queryByTestId('widget-case_status')).toBeNull();
+    expect(screen.queryByTestId('widget-shared_documents')).toBeNull();
     expect(screen.queryByTestId('widget-account-setup')).toBeNull();
     expect(screen.queryByTestId('quick-actions')).toBeNull();
   });

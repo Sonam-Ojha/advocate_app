@@ -58,6 +58,7 @@
     "submitSignIn": "Sign in",
     "phone": "Mobile number",
     "phoneHint": "Indian numbers can be entered without +91.",
+    "clientSignInHint": "Invited by your advocate? Sign in with the mobile number they invited. No link needed.",
     "sendCode": "Send code",
     "code": "One-time code",
     "codeHint": "Enter the {{length}}-digit code sent to {{phone}}.",
@@ -221,7 +222,6 @@
     "reservedTitle": "Coming in a later phase",
     "welcome": "Welcome, {{name}}",
     "advocateIntro": "Your practice at a glance.",
-    "clientIntro": "Your cases, hearings and documents in one place.",
     "loading": "Loading your dashboard…",
     "loadError": "Your dashboard could not be loaded.",
     "retry": "Try again",
@@ -309,18 +309,20 @@
         "unavailable": "The current stage of each case will appear here once your case is added."
       },
       "shared_documents": {
-        "title": "Shared documents",
+        "title": "My documents",
         "description": "Documents your advocate shares with you",
         "unavailable": "Documents your advocate shares will appear here once document sharing is added.",
-        "empty": "Your advocate has not shared any documents yet.",
-        "summary_one": "{{count}} document shared with you",
-        "summary_other": "{{count}} documents shared with you"
+        "empty": "Your advocate has not shared any documents yet."
       },
       "advocate": {
         "title": "My advocate",
         "description": "Your advocate's details",
         "unavailable": "Your advocate's details will appear here once they add you to a case.",
-        "empty": "Your advocate's details appear here once you accept an invitation."
+        "empty": "Your advocate's details appear here once you accept an invitation.",
+        "yours": "Your advocate",
+        "callLabel": "Call {{phone}}",
+        "messageLabel": "Message {{name}}",
+        "emailLabel": "Email {{email}}"
       },
       "chambers": {
         "title": "Chambers",
@@ -623,6 +625,9 @@
       "emailFailed": "The invitation email could not be sent. Share the link instead.",
       "smsPending": "SMS invitations start once an SMS provider is connected; until then, share the link (e.g. on WhatsApp).",
       "shareHint": "The client signs in or registers with this mobile number or email, then accepts.",
+      "phoneHint": "The client just opens the app, taps Sign in and enters {{phone}}. The code comes by SMS; no link needed.",
+      "whatsapp": "Invite on WhatsApp",
+      "whatsappMessage": "Hello {{name}}, {{advocate}} has invited you to follow your case in the AdvocateMate app.\n\nOpen the app, tap Sign in and enter your mobile number {{phone}}. You will get a code by SMS; no password needed.\n\n{{link}}",
       "history": "Invitation history",
       "status": {
         "pending": "Open",
@@ -1074,7 +1079,6 @@
     },
     "client": {
       "title": "My documents",
-      "description": "Documents your advocate has shared with you.",
       "searchPlaceholder": "Search by title",
       "emptyTitle": "No documents shared yet",
       "emptyDescription": "When your advocate shares a document with you, it appears here.",

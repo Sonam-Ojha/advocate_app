@@ -1,7 +1,7 @@
 import { Link, type Href } from 'expo-router';
-import { ArrowRight, Briefcase, CalendarClock, Mail, Phone, Plus, type LucideIcon } from 'lucide-react-native';
+import { ArrowRight, Briefcase, CalendarClock, Plus, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Linking, Pressable, StyleSheet, View, type PressableProps } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Text } from '@/components/Text';
@@ -23,9 +23,7 @@ import type {
   SharedDocumentsWidgetData,
   CasesWidgetData,
   HearingsWidgetData,
-  MyAdvocatesWidgetData,
   MyCasesWidgetData,
-  NextHearingWidgetData,
 } from './types';
 import { themedStyles } from '@/theme/themedStyles';
 
@@ -297,31 +295,6 @@ export function ClientMyCases({ data }: { data: MyCasesWidgetData }) {
   );
 }
 
-export function ClientNextHearing({ data }: { data: NextHearingWidgetData }) {
-  const { t, i18n } = useTranslation();
-  if (!data.case) return <EmptyLine>{t('dashboard.widgets.next_hearing.empty')}</EmptyLine>;
-  return (
-    <Link href={practiceRoutes.myCase(data.case.uuid)} asChild>
-      <HearingCard>
-        <Text variant="title" tone="primary">
-          {formatDate(data.case.date, i18n.language)}
-        </Text>
-        <Text weight="semibold">{[relativeDay(data.case.date, t), formatTime(data.case.time, i18n.language)].filter(Boolean).join(' · ')}</Text>
-        <Text>{data.case.title}</Text>
-        {data.case.court_name || data.case.courtroom ? (
-          <Text variant="caption">{[data.case.court_name, data.case.courtroom].filter(Boolean).join(' · ')}</Text>
-        ) : null}
-        {data.case.purpose ? <Text variant="caption">{t('dashboard.widgets.next_hearing.purpose', { purpose: data.case.purpose })}</Text> : null}
-      </HearingCard>
-    </Link>
-  );
-}
-
-/** Pressable child for `Link asChild` that builds its own style (web drops style functions). */
-function HearingCard({ style: _linkStyle, ...props }: PressableProps) {
-  return <Pressable accessibilityRole="link" {...props} style={({ pressed }) => [styles.hearing, pressed && styles.hearingPressed]} />;
-}
-
 export function ClientCaseStatus({ data }: { data: CaseStatusWidgetData }) {
   const { t } = useTranslation();
   return (
@@ -335,42 +308,10 @@ export function ClientCaseStatus({ data }: { data: CaseStatusWidgetData }) {
   );
 }
 
-export function ClientAdvocates({ data }: { data: MyAdvocatesWidgetData }) {
-  const { t } = useTranslation();
-  if (data.items.length === 0) return <EmptyLine>{t('dashboard.widgets.advocate.empty')}</EmptyLine>;
-  return (
-    <View style={styles.list}>
-      {data.items.map((advocate, index) => (
-        <View key={index} style={styles.advocate}>
-          <Text weight="semibold">{advocate.name}</Text>
-          {advocate.practice ? <Text variant="small">{advocate.practice}</Text> : null}
-          {advocate.phone ? (
-            <Button
-              title={advocate.phone}
-              variant="ghost"
-              size="sm"
-              icon={Phone}
-              onPress={() => void Linking.openURL(`tel:${advocate.phone}`).catch(() => undefined)}
-            />
-          ) : null}
-          {advocate.email ? (
-            <Button
-              title={advocate.email}
-              variant="ghost"
-              size="sm"
-              icon={Mail}
-              onPress={() => void Linking.openURL(`mailto:${advocate.email}`).catch(() => undefined)}
-            />
-          ) : null}
-        </View>
-      ))}
-    </View>
-  );
-}
-
 const styles = themedStyles(() => StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.space.xs + 2 },
-  docRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm },
+  docRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.space.sm + 4 },
+  docText: { gap: tokens.space.xxs, alignItems: 'flex-start' },
   flex: { flex: 1 },
   figures: { flexDirection: 'row', paddingVertical: tokens.space.sm + 4, borderRadius: 14, backgroundColor: c.background },
   figure: { flex: 1, minWidth: 0, alignItems: 'center', gap: tokens.space.xxs, paddingHorizontal: tokens.space.xs },
@@ -417,9 +358,6 @@ const styles = themedStyles(() => StyleSheet.create({
     backgroundColor: c.background,
   },
   list: { marginHorizontal: -tokens.space.lg },
-  hearingPressed: { borderColor: c.primary },
-  hearing: { borderWidth: 1, borderColor: c.primarySoft, gap: tokens.space.xxs, padding: tokens.space.md, borderRadius: tokens.radius.control, backgroundColor: c.primarySoft },
-  advocate: { gap: tokens.space.xxs, paddingHorizontal: tokens.space.lg },
   alignStart: { alignSelf: 'flex-start' },
 }));
 
@@ -433,16 +371,17 @@ function RecentDocuments({ items, href, date }: { items: RecentDocument[]; href:
         <LinkRow key={item.uuid} href={href(item.uuid)} first={index === 0} label={item.title}>
           <View style={styles.docRow}>
             <FileTile extension={item.extension} />
-            <View style={styles.flex}>
+            <View style={[styles.flex, styles.docText]}>
               <Text weight="semibold" numberOfLines={1}>
                 {item.title}
               </Text>
               <Text variant="caption" numberOfLines={1}>
                 {[item.case.title, formatDateTime(date(item), i18n.language)].filter(Boolean).join(' · ')}
               </Text>
+              {/* Under the title, not under the file icon. */}
+              <CategoryBadge category={item.category} />
             </View>
           </View>
-          <CategoryBadge category={item.category} />
         </LinkRow>
       ))}
     </List>
@@ -453,11 +392,6 @@ function RecentDocuments({ items, href, date }: { items: RecentDocument[]; href:
 export function ClientSharedDocuments({ data }: { data: SharedDocumentsWidgetData }) {
   const { t } = useTranslation();
   if (data.recent.length === 0) return <EmptyLine>{t('dashboard.widgets.shared_documents.empty')}</EmptyLine>;
-  return (
-    <>
-      <Text variant="small">{t('dashboard.widgets.shared_documents.summary', { count: data.total })}</Text>
-      <RecentDocuments items={data.recent} href={documentRoutes.myDocument} date={(item) => (item as SharedDocumentsWidgetData['recent'][number]).updated_at} />
-    </>
-  );
+  return <RecentDocuments items={data.recent} href={documentRoutes.myDocument} date={(item) => (item as SharedDocumentsWidgetData['recent'][number]).updated_at} />;
 }
 

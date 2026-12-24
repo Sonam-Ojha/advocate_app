@@ -1,6 +1,6 @@
 import { fireEvent, renderRouter, screen, waitFor, within } from 'expo-router/testing-library';
 import { act } from 'react';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 
 import AdvocateLayout from '@/app/advocate/_layout';
 import CaseDetail from '@/app/advocate/cases/[uuid]/index';
@@ -351,8 +351,41 @@ describe('advocate clients', () => {
 
     await fireEvent.press(screen.getByTestId('create-invitation'));
     expect(await screen.findByTestId('invitation-link-text')).toHaveTextContent('http://localhost:5173/invite/abc123');
-    expect(screen.getByText(/SMS invitations start once an SMS provider is connected/)).toBeTruthy();
+    // With a mobile number no link is needed: the client signs in with it.
+    expect(screen.getByText(/taps Sign in and enters \+919000000002/)).toBeTruthy();
     expect(requests(mock, 'POST', '/clients/client-1/invitation')).toHaveLength(1);
+  });
+
+  it('invites on WhatsApp with a ready message in the client\'s language', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const invitation: Invitation = {
+      uuid: 'inv-1',
+      status: 'pending',
+      phone: '+919000000002',
+      email: null,
+      email_status: 'not_sent',
+      sms_status: 'pending_provider',
+      sent_at: '2026-12-08T10:00:00+00:00',
+      expires_at: '2026-12-15T10:00:00+00:00',
+      accepted_at: null,
+      revoked_at: null,
+    };
+    const mock = mockPracticeApi(({ method, path }) => {
+      if (method === 'GET' && path === '/clients/client-1') return ok({ client: makeClient({ preferred_locale: 'hi' }), cases: [], invitations: [] });
+      if (method === 'POST' && path === '/clients/client-1/invitation') return { status: 201, body: { success: true, data: { invitation, link: 'http://localhost:5173/invite/abc123' } } };
+    });
+    await renderRouter(routes(advocate()), { initialUrl: '/advocate/clients/client-1' });
+
+    await fireEvent.press(await screen.findByTestId('invite-whatsapp'));
+    await waitFor(() => expect(open).toHaveBeenCalledTimes(1));
+    const url = new URL(open.mock.calls[0][0]);
+    expect(`${url.origin}${url.pathname}`).toBe('https://wa.me/919000000002');
+    const message = url.searchParams.get('text') ?? '';
+    expect(message).toContain('साइन इन');
+    expect(message).toContain('+919000000002');
+    expect(message).toContain('http://localhost:5173/invite/abc123');
+    expect(requests(mock, 'POST', '/clients/client-1/invitation')).toHaveLength(1);
+    open.mockRestore();
   });
 
   it('archives a client only after confirmation', async () => {

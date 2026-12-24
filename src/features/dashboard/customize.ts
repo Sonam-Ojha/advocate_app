@@ -11,7 +11,8 @@ export const ADVOCATE_WIDGETS: AdvocateWidgetKey[] = [
   'quick_actions',
 ];
 
-export const CLIENT_WIDGETS: ClientWidgetKey[] = ['next_hearing', 'my_cases', 'case_status', 'my_advocate', 'shared_documents'];
+/** The advocate first: a client should see who handles their case at a glance (2026-12-23). */
+export const CLIENT_WIDGETS: ClientWidgetKey[] = ['my_advocate', 'next_hearing', 'my_cases', 'case_status', 'shared_documents'];
 
 /**
  * The layout to draw now that the dashboard is not customizable (owner rule 2026-12-16): every known widget, visible, in
